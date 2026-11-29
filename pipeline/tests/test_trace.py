@@ -33,7 +33,7 @@ def test_trace_records_every_stage_in_order() -> None:
     assert isinstance(snippet, str) and snippet.startswith('<div class="thread">')
     assert snippet.endswith(">")
     messages = stage(trace, "parsed_messages")["messages"]
-    assert isinstance(messages, list) and len(messages) == 10
+    assert isinstance(messages, list) and len(messages) == 50  # every message of fake-01
 
 
 def test_trace_shows_the_owner_split_hits_and_features() -> None:

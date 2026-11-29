@@ -28,3 +28,14 @@ wave2/
 
 # Planning docs (spec, plans, notes) stay on the owner's machine only. Never commit or push them.
 docs/superpowers/
+
+# Website build output and generated data
+web/dist/
+web/.astro/
+web/public/data/
+web/public/thesis/
+
+# Impeccable design workspace and design-planning docs: local only, like docs/superpowers
+.impeccable/
+PRODUCT.md
+DESIGN.md

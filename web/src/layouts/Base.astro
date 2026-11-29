@@ -1,0 +1,147 @@
+---
+import "../styles/global.css";
+import { ROUTES, t, type Lang, type Page } from "../i18n";
+import { REPO, THESIS_PDF } from "../lib/facts";
+
+interface Props {
+  lang: Lang;
+  page: Page;
+  title?: string;
+}
+const { lang, page, title } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === "en" ? "it" : "en";
+const nav: { page: Page; label: string }[] = [
+  { page: "home", label: s.nav.home },
+  { page: "extraction", label: s.nav.extraction },
+  { page: "data", label: s.nav.data },
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · ${s.htmlTitle}` : s.htmlTitle}</title>
+    <meta name="description" content={s.description} />
+    <link rel="alternate" hreflang={other} href={ROUTES[page][other]} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wrap bar">
+        <a class="wordmark mono" href={ROUTES.home[lang]}>facebook-gender-classifier</a>
+        <nav aria-label="Primary">
+          <ul>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={ROUTES[item.page][lang]} aria-current={item.page === page ? "page" : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li><a href={THESIS_PDF}>{s.nav.thesis}</a></li>
+            <li><a href={REPO}>{s.nav.code}</a></li>
+          </ul>
+        </nav>
+        <div class="levels" role="group" aria-label={s.langLabel}>
+          <span class="mono levels-name" aria-hidden="true">lang</span>
+          <a href={ROUTES[page].en} hreflang="en" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+          <a href={ROUTES[page].it} hreflang="it" aria-current={lang === "it" ? "true" : undefined}>IT</a>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="colophon">
+      <div class="wrap">
+        <p class="caption">{s.caption}</p>
+        <p class="caption">
+          {s.footerSynthetic} {s.footerLicence} <a href={REPO}>github.com/rezart95/facebook-gender-classifier</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .masthead {
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+    padding-block: 0.85rem;
+  }
+  .wordmark {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--ink-2);
+    padding-block: 0.25rem;
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--ink);
+  }
+  .levels {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--rule);
+    font-size: 0.8125rem;
+  }
+  .levels-name {
+    padding: 0.2rem 0.5rem;
+    color: var(--ink-2);
+    border-right: 1px solid var(--rule);
+  }
+  .levels a {
+    padding: 0.2rem 0.6rem;
+    text-decoration: none;
+    color: var(--ink-2);
+    font-weight: 560;
+  }
+  .levels a[aria-current] {
+    background: var(--strip);
+    color: var(--ink);
+  }
+  .colophon {
+    margin-top: clamp(4rem, 10vw, 8rem);
+    border-top: 1px solid var(--rule);
+    padding-block: 1.5rem 2.5rem;
+  }
+  .caption {
+    max-width: 110ch;
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  @media (max-width: 40rem) {
+    .levels {
+      margin-left: 0;
+    }
+  }
+</style>

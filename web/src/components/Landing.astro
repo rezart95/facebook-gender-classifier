@@ -1,0 +1,175 @@
+---
+import { ROUTES, t, type Lang } from "../i18n";
+import { GOLDEN_GAPS, GOLDEN_REPORT, REPO, THESIS_PDF } from "../lib/facts";
+import FigurePair from "./FigurePair.astro";
+import ThenNowFacets from "./ThenNowFacets.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const actions = [
+  { call: 'extract("fake-01")', href: ROUTES.extraction[lang], note: s.actions.extract },
+  { call: 'vignette("tesi-2019")', href: THESIS_PDF, note: s.actions.thesis },
+  { call: "explore(synthetic)", href: ROUTES.data[lang], note: s.actions.explore },
+  { call: 'browseURL("github")', href: REPO, note: s.actions.code },
+];
+---
+
+<section class="wrap opening" aria-labelledby="title">
+  <h1 id="title">{s.title}</h1>
+  <p class="subtitle">{s.subtitle}</p>
+  <ThenNowFacets lang={lang} />
+  <ol class="console actions" aria-label="Next">
+    {
+      actions.map((a, i) => (
+        <li class={i === 0 ? "primary" : i === 1 ? "secondary" : "tertiary"}>
+          <a href={a.href}>
+            <span class="prompt">&gt; </span>
+            <span class="call">{a.call}</span>
+            <span class="comment"> # {a.note}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<section class="wrap notes" aria-labelledby="findings">
+  <h2 id="findings">{s.findingsTitle}</h2>
+  <div class="entries">
+    {
+      s.findings.map((f) => (
+        <article>
+          <h3>{f.head}</h3>
+          <p>{f.body}</p>
+        </article>
+      ))
+    }
+  </div>
+  <p class="more"><a href={GOLDEN_REPORT}>{s.findingsLink}</a> <a href={GOLDEN_GAPS}>{s.gapsLink}</a></p>
+</section>
+
+<section class="wrap figure" aria-labelledby="figure">
+  <h2 id="figure">{s.figureTitle}</h2>
+  <FigurePair lang={lang} />
+</section>
+
+<section class="wrap notes protect" aria-labelledby="protect">
+  <h2 id="protect">{s.protectTitle}</h2>
+  <dl class="entries">
+    {
+      s.protect.map((p) => (
+        <div>
+          <dt>{p.head}</dt>
+          <dd>{p.body}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .opening {
+    padding-block: clamp(2rem, 6vw, 4.5rem) 0;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.85rem);
+    max-width: 30ch;
+    margin: 0 0 0.75rem;
+  }
+  .subtitle {
+    color: var(--ink-2);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+    max-width: 78ch;
+    margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
+  }
+  .actions {
+    list-style: none;
+    margin: clamp(1.75rem, 4vw, 2.5rem) 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+  }
+  .actions a {
+    display: block;
+    padding: 0.3rem 0;
+    text-decoration: none;
+  }
+  .actions .primary {
+    grid-column: 1 / -1;
+    font-size: 1.0625rem;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .actions .primary .call {
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
+  .actions .secondary {
+    grid-column: 1 / -1;
+  }
+  .actions .tertiary {
+    font-size: 0.8125rem;
+  }
+  .actions .call {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: #8c8c8c;
+    text-underline-offset: 0.2em;
+  }
+  .actions a:hover .call {
+    text-decoration-color: var(--ink);
+  }
+  .notes,
+  .figure {
+    margin-top: clamp(4rem, 9vw, 7rem);
+  }
+  h2 {
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+    margin: 0 0 1.75rem;
+  }
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem clamp(1.5rem, 3vw, 3rem);
+    margin: 0;
+  }
+  .protect .entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  h3,
+  dt {
+    font-size: 1.0625rem;
+    font-weight: 640;
+    line-height: 1.3;
+    margin: 0 0 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--ink);
+  }
+  article p,
+  dd {
+    margin: 0;
+    color: var(--ink);
+  }
+  .more {
+    margin-top: 1.75rem;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 56rem) {
+    .entries,
+    .protect .entries {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .actions .comment {
+      display: block;
+      padding-left: 2ch;
+    }
+  }
+</style>

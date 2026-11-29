@@ -1,0 +1,151 @@
+---
+// The 2019 base-R figure beside the same quantity drawn from the synthetic data in ggplot grammar.
+import { t, type Lang } from "../i18n";
+import { kde, readSynthetic } from "../lib/density";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const KEY = "msg_contacts_female_share";
+const { people, values } = readSynthetic(KEY);
+const groups = (["F", "M"] as const).map((g) => ({
+  gender: g,
+  curve: kde(values.filter((v, i): v is number => v !== null && people[i].gender === g), 0, 1),
+}));
+const W = 540, H = 300, L = 46, R = 104, T = 14, B = 40;
+const ymax = Math.max(...groups.flatMap((g) => g.curve.map(([, y]) => y))) * 1.08;
+const px = (x: number) => L + x * (W - L - R);
+const py = (y: number) => T + (1 - y / ymax) * (H - T - B);
+const path = (curve: [number, number][]) => curve.map(([x, y], i) => `${i ? "L" : "M"}${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(" ");
+const xticks = [0, 0.25, 0.5, 0.75, 1];
+const ystep = ymax > 3 ? 1 : 0.5;
+const yticks = Array.from({ length: Math.floor(ymax / ystep) + 1 }, (_, i) => i * ystep);
+const n = (g: string) => values.filter((v, i) => v !== null && people[i].gender === g).length;
+---
+
+<div class="pair">
+  <figure class="then">
+    <img src="/thesis/densitaconfronto.png" width="575" height="344" alt={s.figureQuantity} loading="lazy" />
+    <figcaption><span class="key k2019" aria-hidden="true"></span>{s.figureThen}</figcaption>
+  </figure>
+  <figure class="now">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${s.figureQuantity}: ${s.figureNow}`}>
+      <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="var(--panel)" />
+      {xticks.slice(1).map((x, i) => <line x1={px((x + xticks[i]) / 2)} x2={px((x + xticks[i]) / 2)} y1={T} y2={H - B} class="minor" />)}
+      {xticks.map((x) => <line x1={px(x)} x2={px(x)} y1={T} y2={H - B} class="major" />)}
+      {yticks.map((y) => <line x1={L} x2={W - R} y1={py(y)} y2={py(y)} class="major" />)}
+      {groups.map((g) => <path d={path(g.curve)} class={`curve g-${g.gender}`} />)}
+      {xticks.map((x) => <text x={px(x)} y={H - B + 16} text-anchor="middle" class="tick">{x}</text>)}
+      {yticks.map((y) => <text x={L - 7} y={py(y) + 4} text-anchor="end" class="tick">{y}</text>)}
+      <text x={14} y={T + (H - T - B) / 2} transform={`rotate(-90 14 ${T + (H - T - B) / 2})`} text-anchor="middle" class="axis">{s.densityLabel}</text>
+      <g transform={`translate(${W - R + 12} ${T + 10})`}>
+        <text class="axis" x="0" y="0">gender</text>
+        {groups.map((g, i) => (
+          <g transform={`translate(0 ${16 + i * 20})`}>
+            <rect width="22" height="16" fill="#f2f2f2" />
+            <line x1="3" x2="19" y1="8" y2="8" class={`curve g-${g.gender}`} />
+            <text x="28" y="12" class="tick">{s.genderLabels[g.gender]} ({n(g.gender)})</text>
+          </g>
+        ))}
+      </g>
+    </svg>
+    <figcaption>
+      <span class="key k2026" aria-hidden="true"></span>{s.figureNow}
+      <span class="note">{s.figureNowNote}</span>
+    </figcaption>
+  </figure>
+</div>
+<p class="quantity mono">x = {KEY} <span>· {s.figureQuantity}</span></p>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  figure {
+    margin: 0;
+  }
+  img,
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  img {
+    border: 1px solid var(--rule);
+    background: #fff;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2rem 0.5rem;
+    align-items: baseline;
+  }
+  .note {
+    grid-column: 2;
+    font-size: 0.8125rem;
+  }
+  .key {
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1px solid var(--ink);
+    align-self: center;
+  }
+  .k2019 {
+    background: var(--then);
+  }
+  .k2026 {
+    background: var(--now);
+  }
+  .major {
+    stroke: var(--grid);
+    stroke-width: 1.1;
+  }
+  .minor {
+    stroke: var(--grid);
+    stroke-width: 0.5;
+  }
+  .curve {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+  .g-M {
+    stroke-dasharray: 6 4;
+  }
+  .tick {
+    font-size: 12px;
+    fill: var(--ink-2);
+  }
+  .axis {
+    font-size: 13px;
+    fill: var(--ink);
+  }
+  .quantity {
+    margin: 0.9rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+  .quantity span {
+    font-family: var(--sans);
+  }
+  @media (max-width: 46rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* the 540-unit viewBox draws at about 360px here: scale text back to at least 11px */
+    .tick {
+      font-size: 17px;
+    }
+    .axis {
+      font-size: 18px;
+    }
+  }
+</style>

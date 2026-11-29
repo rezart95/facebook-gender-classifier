@@ -1,0 +1,103 @@
+.explorer .call {
+  font-size: 0.875rem;
+  line-height: 2.1;
+  white-space: normal;
+}
+.explorer .call .indent {
+  padding-left: 2ch;
+}
+.explorer select {
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--ink);
+  background: var(--strip);
+  border: 1px solid var(--strip);
+  padding: 0.15rem 0.4rem;
+  max-width: 100%;
+  cursor: pointer;
+}
+.explorer select:hover {
+  border-color: var(--ink);
+}
+.described {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.9375rem;
+}
+.described div {
+  display: grid;
+  grid-template-columns: minmax(10rem, max-content) 1fr;
+  gap: 0.75rem;
+}
+.described dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.described dd {
+  margin: 0;
+}
+.described .unit {
+  color: var(--ink-2);
+}
+.facet-grid {
+  display: grid;
+  gap: 7px;
+}
+.facet {
+  margin: 0;
+}
+.facet-strip {
+  background: var(--strip);
+  font-size: 0.8125rem;
+  text-align: center;
+  padding: 0.25rem;
+  margin-bottom: 7px;
+}
+.axis-names {
+  grid-column: 1 / -1;
+  margin: 0.4rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.plot .pt {
+  fill: var(--now);
+  fill-opacity: 0.75;
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+.explorer .plot .bar {
+  fill: var(--now);
+  stroke: var(--ink);
+  stroke-width: 0.6;
+}
+.readout {
+  margin-top: 1rem;
+  border: 0;
+  padding-inline: 0;
+}
+@media (max-width: 44rem) {
+  .explorer .call .arg,
+  .explorer .call .indent {
+    display: block;
+    padding-left: 2ch;
+  }
+  .explorer .call br {
+    display: none;
+  }
+  .explorer .call select {
+    max-width: calc(100% - 6ch);
+    width: auto;
+  }
+  .facet-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .described div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.facet .plot .tick {
+  font-size: 8.5px;
+}

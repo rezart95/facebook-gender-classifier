@@ -23,7 +23,7 @@ def fake_profiles(n: int = 3, seed: int = FAKE_SEED, out: Path | None = None) ->
 def trace(
     profile: Path = typer.Option(..., help="A fake profile folder (with index.htm)."),
     out: Path = typer.Option(..., help="Where to write the JSON trace."),
-    messages: int = 10,
+    messages: int = 60,
 ) -> None:
     """Record each pipeline stage on a FAKE profile as JSON, for the animated demo."""
     try:

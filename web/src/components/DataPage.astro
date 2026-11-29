@@ -1,0 +1,49 @@
+---
+import catalogue from "../data/catalogue.json";
+import type { Lang } from "../i18n";
+import { SYNTHETIC_README } from "../lib/facts";
+import DataExplorer from "./explorer/DataExplorer";
+import type { ExplorerStrings } from "./explorer/types";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const copy = {
+  en: {
+    title: "The synthetic dataset",
+    intro:
+      "367 synthetic participants and 577 features: the faithful 2019 features and the survey scales. Every row was drawn from a model of aggregate statistics of the anonymized data, then checked to sit no closer to a real participant than real participants sit to each other. Use it to explore the variables and the code, not to draw conclusions about the study.",
+    readme: "How it was made",
+    s: { mapping: "Plot mapping", facet: "Facet", none: "none", count: "count", loading: "loading the synthetic data…", loadError: "the synthetic data could not be loaded. Reload the page to try again." },
+  },
+  it: {
+    title: "Il dataset sintetico",
+    intro:
+      "367 partecipanti sintetici e 577 variabili: le variabili fedeli al 2019 e le scale dei questionari. Ogni riga è generata da un modello di statistiche aggregate dei dati anonimizzati, poi verificata perché non sia più vicina a un partecipante reale di quanto i partecipanti reali lo siano tra loro. Serve a esplorare le variabili e il codice, non a trarre conclusioni sullo studio.",
+    readme: "Come è stato costruito",
+    s: { mapping: "Mappatura del grafico", facet: "Faccette", none: "nessuna", count: "conteggio", loading: "caricamento dei dati sintetici…", loadError: "impossibile caricare i dati sintetici. Ricarica la pagina per riprovare." },
+  },
+}[lang];
+const features = catalogue.features.map((f) => ({ key: f.key, family: f.family, unit: f.unit, label: f[lang] }));
+const s: ExplorerStrings = copy.s;
+---
+
+<section class="wrap data-page" aria-labelledby="data-title">
+  <h1 id="data-title">{copy.title}</h1>
+  <p class="intro">{copy.intro} <a href={SYNTHETIC_README}>{copy.readme}</a>.</p>
+  <DataExplorer client:visible features={features} s={s} />
+</section>
+
+<style>
+  .data-page {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  h1 {
+    font-size: clamp(1.7rem, 1.1rem + 2vw, 2.5rem);
+    margin: 0 0 0.75rem;
+  }
+  .intro {
+    margin: 0 0 1.75rem;
+  }
+</style>

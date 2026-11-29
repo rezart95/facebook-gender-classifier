@@ -1,0 +1,77 @@
+---
+import catalogue from "../data/catalogue.json";
+import trace from "../../../data/demo/trace-fake-01.json";
+import { demoPage, demoStrings } from "../i18n/demo";
+import type { Lang } from "../i18n";
+import { REPO } from "../lib/facts";
+import ExtractionDemo from "./demo/ExtractionDemo";
+import type { DemoData, TraceMessage } from "./demo/types";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const p = demoPage[lang];
+type Stage = Record<string, unknown> & { stage: string };
+const stage = (name: string) => (trace.stages as Stage[]).find((x) => x.stage === name)!;
+const raw = stage("raw_html"), parsed = stage("parsed_messages"), split = stage("owner_split");
+const dict = stage("dictionary_hits"), feat = stage("features"), anon = stage("anonymized");
+const values = feat.values as Record<string, number>;
+const byKey = new Map(catalogue.features.map((f) => [f.key, f]));
+const data: DemoData = {
+  label: trace.profile_label,
+  page: raw.page as string,
+  snippet: raw.snippet as string,
+  total: parsed.total as number,
+  messages: parsed.messages as TraceMessage[],
+  owner: split.owner as string,
+  ownerMessages: split.owner_messages as number,
+  othersMessages: split.others_messages as number,
+  groupThreads: split.group_threads as number,
+  personalThreads: split.personal_threads as number,
+  hits: dict.hits as { feature: string; count: number }[],
+  features: Object.keys(values).map((key) => ({ key, label: byKey.get(key)?.[lang] ?? key, unit: byKey.get(key)?.unit ?? "" })),
+  values,
+  k: anon.k as number,
+  participant: anon.participant as Record<string, string | number | boolean>,
+  anonymized: anon.features as Record<string, number>,
+};
+if (!trace.fake) throw new Error("the demo only ever renders a fake-profile trace");
+---
+
+<section class="wrap demo-page" aria-labelledby="demo-title">
+  <h1 id="demo-title">{p.title}</h1>
+  <p class="intro">{p.intro}</p>
+  <p class="fake-note"><span class="tag mono">fake = TRUE</span> {p.fakeNote}</p>
+  <ExtractionDemo client:visible data={data} s={demoStrings[lang]} locale={lang} />
+  <p class="trace-link"><a href={`${REPO}/blob/main/data/demo/trace-fake-01.json`}>{p.traceLink}</a></p>
+</section>
+
+<style>
+  .demo-page {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  h1 {
+    font-size: clamp(1.7rem, 1.1rem + 2vw, 2.5rem);
+    margin: 0 0 0.75rem;
+  }
+  .intro {
+    font-size: 1.0625rem;
+    margin: 0 0 0.75rem;
+  }
+  .fake-note {
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    margin: 0 0 1.75rem;
+  }
+  .tag {
+    background: var(--strip);
+    color: var(--ink);
+    padding: 0.1rem 0.4rem;
+    margin-right: 0.35rem;
+  }
+  .trace-link {
+    margin-top: 2rem;
+    font-size: 0.9375rem;
+  }
+</style>

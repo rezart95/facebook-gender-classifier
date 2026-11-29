@@ -1,0 +1,177 @@
+@import "@fontsource-variable/archivo";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+:root {
+  /* ggplot2's own defaults: theme_grey panel, white gridlines, grey85 strips, hue_pal(2). */
+  --page: #ffffff;
+  --panel: #ebebeb;
+  --grid: #ffffff;
+  --strip: #d9d9d9;
+  --ink: #1a1a1a;
+  --ink-2: #4d4d4d; /* grey30, axis text */
+  --rule: #c9c9c9;
+  --then: #f8766d; /* 2019, marks only: never text */
+  --now: #00bfc4; /* 2026, marks only: never text */
+  --sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --measure: 68ch;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --step: 0.5rem;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 100%;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: #b3b3b3 var(--panel);
+}
+
+body {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--now) 30%, white);
+  color: var(--ink);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--panel);
+}
+::-webkit-scrollbar-thumb {
+  background: #b3b3b3;
+  border: 3px solid var(--panel);
+}
+
+a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: #8c8c8c;
+}
+a:hover {
+  text-decoration-color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p,
+li {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+code,
+kbd,
+pre,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wrap {
+  width: min(100%, 80rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Shared ggplot panel styling for every plot on the site. */
+.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plot .panel-bg {
+  fill: var(--panel);
+}
+.plot .grid {
+  stroke: var(--grid);
+  stroke-width: 1.1;
+}
+.plot .tick {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+.plot .mono-tick {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.plot .axis {
+  font-size: 13px;
+  fill: var(--ink);
+}
+.plot .legend-bg {
+  fill: var(--page);
+  stroke: var(--rule);
+}
+
+/* knitr chunk output: the R console the department reads every day. */
+.console {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  background: var(--page);
+  border: 1px solid var(--rule);
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+}
+.console .prompt {
+  color: var(--ink-2);
+  user-select: none;
+}
+.console .out {
+  color: var(--ink-2);
+}
+.console .comment {
+  color: #6b6b6b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
