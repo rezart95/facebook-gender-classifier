@@ -1,9 +1,11 @@
 // The extraction demo: six stages of the real pipeline, recorded on an invented profile.
-// Chunks and plot layers accumulate; nothing a stage added is ever taken away.
+// The printout accumulates; the panel beside it shows the current stage's explanation and visual,
+// so everything about one stage is on screen together.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chunks } from "./chunks";
 import HitsPlot from "./HitsPlot";
 import MessagePlot from "./MessagePlot";
+import PageView from "./PageView";
 import RowTable from "./RowTable";
 import type { DemoData, DemoStrings } from "./types";
 import "./demo.css";
@@ -16,6 +18,8 @@ interface Props {
 
 const LAST = 5;
 const STEP_MS = 3200;
+/** Which visual each stage shows; neighbours that share one morph instead of redrawing. */
+const VISUAL = ["page", "plot", "plot", "hits", "row", "row"] as const;
 
 export default function ExtractionDemo({ data, s, locale }: Props) {
   const [stage, setStage] = useState(0);
@@ -35,7 +39,7 @@ export default function ExtractionDemo({ data, s, locale }: Props) {
     // Snap the console so the current chunk starts on a whole line at the top.
     const box = consoleBox.current;
     const current = box?.querySelector<HTMLElement>(".chunk.current");
-    if (box && current) box.scrollTo({ top: Math.max(0, box.scrollTop + current.getBoundingClientRect().top - box.getBoundingClientRect().top - 14) });
+    if (box && current) box.scrollTo({ top: Math.max(0, box.scrollTop + current.getBoundingClientRect().top - box.getBoundingClientRect().top - 12) });
   }, [stage]);
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -45,7 +49,8 @@ export default function ExtractionDemo({ data, s, locale }: Props) {
     e.preventDefault();
   };
 
-  const ownerLabel = stage >= 5 ? String(data.participant.pid) : `${data.owner} (${s.fake})`;
+  const visual = VISUAL[stage];
+  const ownerLabel = `${data.owner} (${s.fake})`;
 
   return (
     <div className="demo" onKeyDown={onKey}>
@@ -69,7 +74,7 @@ export default function ExtractionDemo({ data, s, locale }: Props) {
           ))}
         </ol>
 
-        <div className="console demo-console" tabIndex={0} aria-label="pipeline printout" ref={consoleBox}>
+        <div className="console demo-console" tabIndex={0} aria-label={s.printout} ref={consoleBox}>
           {all.slice(0, stage + 1).map((c, i) => (
             <div key={i} className={`chunk ${i === stage ? "current" : ""}`}>
               <div><span className="prompt">&gt;&gt;&gt; </span>{c.call}</div>
@@ -78,18 +83,13 @@ export default function ExtractionDemo({ data, s, locale }: Props) {
           ))}
         </div>
 
-        <div className="demo-plots">
+        <div className="demo-view">
           <p className="stage-note">{s.stages[stage].body}</p>
-          <div className={`layer ${stage >= 1 ? "on" : ""}`} data-stage="parsed">
-            <MessagePlot messages={data.messages} owner={data.owner} ownerLabel={ownerLabel} showOwner={stage >= 2} s={s} locale={locale} />
-          </div>
-          <div className={`layer ${stage >= 3 ? "on" : ""}`} aria-hidden={stage < 3}>
-            <h3 className="layer-title">{s.hitsTitle}</h3>
-            <HitsPlot hits={data.hits} title={s.hitsTitle} />
-          </div>
-          <div className={`layer ${stage >= 4 ? "on" : ""}`} aria-hidden={stage < 4}>
-            <h3 className="layer-title">{stage >= 5 ? s.anonTitle : s.rowTitle}</h3>
-            <RowTable data={data} anonymized={stage >= 5} kNote={s.kNote} fake={s.fake} />
+          <div className="visual" key={visual} data-visual={visual}>
+            {visual === "page" && <PageView page={data.page} messages={data.messages} more={s.more.replace("{n}", String(data.total - 6))} />}
+            {visual === "plot" && <MessagePlot messages={data.messages} owner={data.owner} ownerLabel={ownerLabel} showOwner={stage >= 2} s={s} locale={locale} />}
+            {visual === "hits" && <HitsPlot hits={data.hits} title={s.hitsTitle} />}
+            {visual === "row" && <RowTable data={data} anonymized={stage >= 5} kNote={s.kNote} fake={s.fake} rounded={s.rounded} title={stage >= 5 ? s.anonTitle : s.rowTitle} />}
           </div>
         </div>
       </div>

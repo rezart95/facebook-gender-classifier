@@ -40,50 +40,48 @@ if (!trace.fake) throw new Error("the demo only ever renders a fake-profile trac
 ---
 
 <section class="wrap demo-page" aria-labelledby="demo-title">
-  <h1 id="demo-title">{p.title}</h1>
-  <p class="intro">{p.intro}</p>
-  <p class="fake-note"><span class="tag">fake = true</span> <span>{p.fakeNote}</span></p>
-  <ExtractionDemo client:visible data={data} s={demoStrings[lang]} locale={lang} />
-  <p class="trace-link"><a href={`${REPO}/blob/main/data/demo/trace-fake-01.json`}>{p.traceLink}</a></p>
+  <header class="demo-head">
+    <h1 id="demo-title">{p.title}</h1>
+    <p class="intro">{p.intro}</p>
+    <p class="fake-note">{p.fakeNote} <a href={`${REPO}/blob/main/data/demo/trace-fake-01.json`}>{p.traceLink}</a></p>
+  </header>
+  <ExtractionDemo client:load data={data} s={demoStrings[lang]} locale={lang} />
 </section>
 
 <style>
   .demo-page {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 8vw, 6rem);
+    padding-block: clamp(1rem, 1.8vw, 1.4rem) clamp(2.5rem, 5vw, 4rem);
+  }
+  .demo-head {
+    margin-bottom: clamp(0.8rem, 1.6vw, 1.1rem);
   }
   h1 {
-    font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.5rem);
+    font-size: var(--fs-h1);
     font-stretch: 66%;
-    max-width: 15ch;
   }
   .intro {
-    font-size: 1.0625rem;
+    max-width: 112ch;
     color: var(--ink-2);
-    margin: 1.25rem 0 1rem;
+    margin: 0.6rem 0 0;
   }
   .fake-note {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    font-size: 0.92rem;
+    max-width: none;
+    font-size: var(--fs-small);
     color: var(--ink-2);
-    margin: 0 0 2rem;
+    margin: 0.3rem 0 0;
   }
-  .tag {
-    font-family: var(--dots);
-    font-weight: 800;
-    font-size: 0.95rem;
-    text-transform: uppercase;
-    color: var(--stamp);
-    border: 2px solid var(--stamp);
-    padding: 0.1rem 0.5rem;
-    transform: rotate(-2deg);
+  .fake-note a {
+    margin-left: 0.4rem;
+    white-space: nowrap;
+    color: var(--ink);
   }
-  .trace-link {
-    margin-top: 2rem;
-    font-family: var(--display);
-    font-stretch: 90%;
-    font-weight: 650;
+  /* A laptop or larger: header and station share the first viewport under the machine bar. */
+  @media (min-width: 72rem) and (min-height: 46rem) {
+    .demo-page {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: min(calc(100svh - var(--bar, 3rem)), 54rem);
+      padding-bottom: 0.8rem;
+    }
   }
 </style>

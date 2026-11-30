@@ -1,5 +1,5 @@
 // Build-time data for the website: the synthetic dataset (data/synthetic) split into one small
-// JSON array per feature, so the explorer fetches only what a reader maps. Synthetic rows only.
+// JSON array per feature, which the pages read at build time. Synthetic rows only.
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +48,7 @@ await mkdir(thesisOut, { recursive: true });
 for (const [from, to] of [
   ["tesi-finale-2019.pdf", "tesi-finale-2019.pdf"],
   [join("figures", "densitaconfronto.png"), "densitaconfronto.png"],
+  [join("figures", "freqMF.png"), "freqMF.png"],
 ]) {
   await copyFile(join(thesis, from), join(thesisOut, to));
 }

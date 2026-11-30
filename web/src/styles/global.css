@@ -21,6 +21,7 @@
   --machine-2: #2a2f35;
   --steel: #9aa3a8;
   --stamp: #5b2fa3; /* violet stamp ink, the only stamp colour */
+  --stamp-on-machine: #c3b3e6; /* the same ink read against the machine bed */
   --on-machine: #e6e8ec; /* text on the machine bed */
   --lift: 21 23 27; /* shadow tint of a card lifted off the table */
   --display: "Anybody Variable", "Anybody", "Arial Narrow", sans-serif;
@@ -29,6 +30,16 @@
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --measure: 66ch;
   --gutter: clamp(1rem, 4vw, 3rem);
+  --section: clamp(3.5rem, 7vw, 6rem);
+  /* Type scale, set for a 13-inch laptop first (1280 and 1440 wide), capped for large monitors. */
+  --fs-hero: clamp(2.1rem, 1.1rem + 2.6vw, 3.75rem);
+  --fs-h1: clamp(1.9rem, 1.2rem + 1.7vw, 3rem);
+  --fs-h2: clamp(1.7rem, 1.15rem + 1.4vw, 2.6rem);
+  --fs-h3: clamp(1.4rem, 1.05rem + 0.9vw, 2rem);
+  --fs-big: clamp(1.75rem, 1.2rem + 1.3vw, 2.5rem);
+  --fs-lead: 1.0625rem;
+  --fs-small: 0.875rem;
+  --fs-print: 0.8125rem;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
@@ -52,7 +63,7 @@ html {
 body {
   margin: 0;
   background: var(--stock);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
   overflow-x: clip;
 }
@@ -120,7 +131,7 @@ pre,
 /* The keypunch interpretation line: what an IBM 029 printed along a card's top edge. */
 .dots {
   font-family: var(--dots);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -191,6 +202,34 @@ pre,
     linear-gradient(-45deg, transparent calc(50% - 1px), var(--stamp) calc(50% - 1px), var(--stamp) calc(50% + 1px), transparent calc(50% + 1px));
 }
 
+/* The measuring-tape axis and the drawn group symbols, shared by every chart. */
+.tape-strip {
+  fill: var(--tape-fill, var(--stock-lo));
+}
+.tape-tick {
+  stroke: var(--tape-ink, var(--print));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.tape-label {
+  font-family: var(--dots);
+  font-weight: 900;
+  text-anchor: middle;
+  fill: var(--tape-text, var(--print));
+}
+.tape-title {
+  font-family: var(--sans);
+  text-anchor: middle;
+  fill: var(--tape-text, var(--ink-2));
+}
+.glyph circle,
+.glyph path {
+  fill: none;
+  stroke: var(--glyph, currentColor);
+  stroke-width: var(--glyph-w, 2.4);
+  stroke-linecap: square;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -198,12 +237,12 @@ pre,
   font-family: var(--display);
   font-stretch: 90%;
   font-weight: 750;
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: 0.01em;
   text-decoration: none;
   color: var(--stock-hi);
   background: var(--hole);
-  padding: 0.8rem 1.25rem 0.8rem 1.1rem;
+  padding: 0.7rem 1.15rem 0.7rem 1rem;
   clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0 100%, 0 0.7rem);
   transition: background 160ms var(--ease), transform 160ms var(--ease);
 }

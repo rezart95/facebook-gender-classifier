@@ -27,6 +27,19 @@ export interface DemoClassification {
   folds: number;
 }
 
+/** Everything the model page needs to redraw the demo classifier in the browser. */
+export interface DemoModel extends DemoClassification {
+  keys: string[];
+  /** Standardized feature values per card (missing values imputed with the column mean). */
+  x: number[][];
+  /** Which fold held each card out. */
+  fold: number[];
+  /** Per fold: one weight per feature, then the intercept. */
+  weights: number[][];
+  /** Out-of-fold P(M) per card: each card is scored by the one model that never saw it. */
+  prob: number[];
+}
+
 const FOLDS = 5;
 const LAMBDA = 0.5;
 const STEPS = 1500;
@@ -55,6 +68,11 @@ function fit(x: number[][], y: number[]): number[] {
 }
 
 export function classifyDeck(): DemoClassification {
+  const { pred, truth, accuracy, baseline, recallM, features, folds } = demoModel();
+  return { pred, truth, accuracy, baseline, recallM, features, folds };
+}
+
+export function demoModel(): DemoModel {
   const cols = DEMO_FEATURES.map((k) => readSynthetic(k));
   const people = cols[0].people;
   const truth = people.map((p) => p.gender);
@@ -69,13 +87,17 @@ export function classifyDeck(): DemoClassification {
   const xs = x as number[][];
   const y = truth.map((g) => (g === "M" ? 1 : 0));
   const pred: ("F" | "M")[] = new Array(people.length);
+  const prob: number[] = new Array(people.length);
+  const weights: number[][] = [];
   for (let f = 0; f < FOLDS; f++) {
     const train = xs.map((_, i) => i).filter((i) => i % FOLDS !== f);
     const w = fit(train.map((i) => xs[i]), train.map((i) => y[i]));
+    weights.push(w);
     xs.forEach((r, i) => {
       if (i % FOLDS !== f) return;
       const z = r.reduce((a, v, j) => a + v * w[j], w[r.length]);
       pred[i] = z > 0 ? "M" : "F";
+      prob[i] = 1 / (1 + Math.exp(-z));
     });
   }
   const right = pred.filter((p, i) => p === truth[i]).length;
@@ -88,5 +110,10 @@ export function classifyDeck(): DemoClassification {
     recallM: pred.filter((p, i) => p === "M" && truth[i] === "M").length / nM,
     features: DEMO_FEATURES.length,
     folds: FOLDS,
+    keys: [...DEMO_FEATURES],
+    x: xs,
+    fold: xs.map((_, i) => i % FOLDS),
+    weights,
+    prob,
   };
 }

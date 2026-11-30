@@ -1,0 +1,9 @@
+---
+import ModelPage from "../../components/ModelPage.astro";
+import Base from "../../layouts/Base.astro";
+import { modelPage } from "../../i18n/model";
+---
+
+<Base lang="en" page="model" title={modelPage.en.title}>
+  <ModelPage lang="en" />
+</Base>

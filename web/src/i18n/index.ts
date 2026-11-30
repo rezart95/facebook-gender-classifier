@@ -8,7 +8,7 @@ export const strings = { en, it } as const;
 export const ROUTES = {
   home: { en: "/en/", it: "/it/" },
   extraction: { en: "/en/extraction/", it: "/it/estrazione/" },
-  data: { en: "/en/data/", it: "/it/dati/" },
+  model: { en: "/en/model/", it: "/it/modello/" },
 } as const;
 
 export type Page = keyof typeof ROUTES;

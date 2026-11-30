@@ -14,7 +14,7 @@ const other: Lang = lang === "en" ? "it" : "en";
 const nav: { page: Page; label: string }[] = [
   { page: "home", label: s.nav.home },
   { page: "extraction", label: s.nav.extraction },
-  { page: "data", label: s.nav.data },
+  { page: "model", label: s.nav.model },
 ];
 ---
 
@@ -91,11 +91,11 @@ const nav: { page: Page; label: string }[] = [
     flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem 2rem;
-    min-height: 3.5rem;
-    padding-block: 0.5rem;
+    min-height: 3rem;
+    padding-block: 0.4rem;
   }
   .wordmark {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     text-decoration: none;
     color: var(--stock);
     letter-spacing: 0.12em;
@@ -116,7 +116,7 @@ const nav: { page: Page; label: string }[] = [
     font-family: var(--display);
     font-stretch: 88%;
     font-weight: 600;
-    font-size: 0.98rem;
+    font-size: 0.92rem;
     letter-spacing: 0.01em;
     text-decoration: none;
     color: var(--steel);
@@ -138,11 +138,11 @@ const nav: { page: Page; label: string }[] = [
   .langs a {
     font-family: var(--dots);
     font-weight: 800;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     letter-spacing: 0.08em;
     text-decoration: none;
     color: var(--steel);
-    padding: 0.25rem 0.55rem;
+    padding: 0.2rem 0.5rem;
     background: var(--machine-2);
     clip-path: polygon(0.4rem 0, 100% 0, 100% 100%, 0 100%, 0 0.4rem);
   }

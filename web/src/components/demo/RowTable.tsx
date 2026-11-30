@@ -1,5 +1,5 @@
-// Stage 5: the profile's feature row. Stage 6: the same row after anonymization; the name is gone,
-// a pseudonym stands in, and the friend count is rounded to the nearest ten.
+// Stage 5: the profile's feature row. Stage 6: the same row after anonymization; the name is
+// struck out, a pseudonym stands in, and the friend count is rounded to the nearest ten.
 import type { DemoData } from "./types";
 
 interface Props {
@@ -7,16 +7,23 @@ interface Props {
   anonymized: boolean;
   kNote: string;
   fake: string;
+  rounded: string;
+  title: string;
 }
 
+/** The anonymizer rounds these to the nearest ten (pipeline: anonymize/tables.py). */
+const ROUNDED = new Set(["friends_accepted"]);
 const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
 
-export default function RowTable({ data, anonymized, kNote, fake }: Props) {
-  const id = anonymized ? String(data.participant.pid) : `${data.owner} (${fake})`;
+export default function RowTable({ data, anonymized, kNote, fake, rounded, title }: Props) {
+  const p = data.participant;
   return (
-    <div className="row-table">
-      <table>
-        <caption className="mono">{anonymized ? `pid = ${id}` : `owner = ${id}`}</caption>
+    <div className={`row-table ${anonymized ? "anon" : ""}`}>
+      <table aria-label={title}>
+        <caption className="mono">
+          <span className="who">{`owner = ${data.owner} (${fake})`}</span>
+          {anonymized && <span className="pid">{`pid = ${p.pid}`}</span>}
+        </caption>
         <thead>
           <tr>
             <th scope="col">feature</th>
@@ -31,7 +38,10 @@ export default function RowTable({ data, anonymized, kNote, fake }: Props) {
               <tr key={f.key}>
                 <th scope="row" title={f.label}><code>{f.key}</code></th>
                 <td>{v === undefined ? "NA" : fmt(v)}</td>
-                <td>{f.unit.split("_").flatMap((part, i) => (i ? [<wbr key={i} />, `_${part}`] : [part]))}</td>
+                <td>
+                  {f.unit.split("_").flatMap((part, i) => (i ? [<wbr key={i} />, `_${part}`] : [part]))}
+                  {anonymized && ROUNDED.has(f.key) && <span className="rounded">{rounded}</span>}
+                </td>
               </tr>
             );
           })}
@@ -39,9 +49,8 @@ export default function RowTable({ data, anonymized, kNote, fake }: Props) {
       </table>
       {anonymized && (
         <p className="k-note">
-          <code>{`wave ${data.participant.wave} · gender ${data.participant.gender} · age_band ${data.participant.age_band} · relationship ${data.participant.relationship}`}</code>
-          <br />
-          {kNote}
+          <code>{`wave ${p.wave} · gender ${p.gender} · age_band ${p.age_band} · relationship ${p.relationship}`}</code>
+          <span>{kNote}</span>
         </p>
       )}
     </div>

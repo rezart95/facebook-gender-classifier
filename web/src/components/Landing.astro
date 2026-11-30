@@ -1,5 +1,6 @@
 ---
 import trace from "../../../data/demo/trace-fake-01.json";
+import { FAKE_PROFILE } from "../data/fake-profile";
 import { ROUTES, t, type Lang } from "../i18n";
 import { punch } from "../lib/card";
 import { classifyDeck } from "../lib/classify";
@@ -8,7 +9,7 @@ import { REPO, THESIS_PDF } from "../lib/facts";
 import Audit from "./Audit.astro";
 import Hero from "./Hero.astro";
 import Story from "./story/Story";
-import type { StoryData } from "./story/types";
+import type { DeckCard, Quartiles, StoryData } from "./story/types";
 
 interface Props {
   lang: Lang;
@@ -18,19 +19,42 @@ const s = t(lang);
 if (!trace.fake) throw new Error("the story only ever renders a fake-profile trace");
 
 type Stage = Record<string, unknown> & { stage: string };
+type Message = { thread: number; group: boolean; sender: string; sent_at: string | null; text: string };
 const stage = (name: string) => (trace.stages as Stage[]).find((x) => x.stage === name)!;
 const parsed = stage("parsed_messages"), split = stage("owner_split"), dict = stage("dictionary_hits");
 const feat = stage("features"), anon = stage("anonymized");
 const owner = split.owner as string;
 const year = Date.UTC(2015, 0, 1), span = Date.UTC(2016, 0, 1) - year;
-const messages = (parsed.messages as { sender: string; sent_at: string | null }[])
+const all = parsed.messages as Message[];
+const seenInThread = new Map<number, number>();
+const messages = all
   .filter((m) => m.sent_at)
   .map((m) => {
     const iso = m.sent_at!;
     const day = (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - year) / span;
     const hour = (+iso.slice(11, 13) + +iso.slice(14, 16) / 60) / 24;
-    return { day, hour, owner: m.sender === owner };
+    const k = seenInThread.get(m.thread) ?? 0;
+    seenInThread.set(m.thread, k + 1);
+    return { day, hour, owner: m.sender === owner, thread: m.thread, k };
   });
+
+// The profile page's chat list and friends, from the trace's own (invented) people.
+const initials = (name: string) => name.split(" ").map((w) => w[0]).join("");
+const threadIds = [...new Set(all.map((m) => m.thread))].sort((a, b) => a - b);
+const threads = threadIds.map((id) => {
+  const ms = all.filter((m) => m.thread === id);
+  const others = [...new Set(ms.map((m) => m.sender).filter((n) => n !== owner))];
+  const group = ms[0].group;
+  return {
+    name: group ? s.story.profile.groupChat : others[0],
+    initials: group ? String(others.length + 1) : initials(others[0]),
+    group,
+    n: ms.length,
+    last: ms[ms.length - 1].text,
+  };
+});
+const contacts = [...new Set(all.map((m) => m.sender).filter((n) => n !== owner))];
+const friendInitials = [...contacts, ...FAKE_PROFILE.extraFriends].slice(0, 9).map(initials);
 
 // The row card: the owner's name in the first columns, then twelve features, four columns each.
 const values = feat.values as Record<string, number>;
@@ -43,14 +67,47 @@ const fields = Object.keys(values).map((key) => ({ key, value: values[key], anon
 const row = name.padEnd(NAME_COLS) + fields.map((f) => fmt(f.value).padStart(4) + " ").join("");
 const pidText = `${participant.pid} ${participant.age_band}`.padEnd(NAME_COLS);
 
-// The synthetic deck, sorted by the quantity the 2019 thesis plotted.
+// The synthetic deck: the quantity the 2019 thesis plotted, plus each card's message lengths.
 const KEY = "msg_contacts_female_share";
 const { people, values: shares } = readSynthetic(KEY);
-const deck = people.map((p, i) => ({ g: p.gender, v: shares[i] }));
+const column = (key: string) => readSynthetic(key).values;
+const q1s = column("msg_chars_q1"), meds = column("msg_chars_median"), q3s = column("msg_chars_q3");
+const means = column("msg_chars_mean"), volumes = column("msg_count");
+const round = (v: number | null, d = 2) => (v === null ? null : Math.round(v * 10 ** d) / 10 ** d);
+const deck: DeckCard[] = people.map((p, i) => {
+  const has = shares[i] !== null && meds[i] !== null;
+  return {
+    id: p.pid,
+    g: p.gender,
+    v: has ? round(shares[i], 3) : null,
+    q1: has ? round(q1s[i], 1) : null,
+    med: has ? round(meds[i], 1) : null,
+    q3: has ? round(q3s[i], 1) : null,
+    mean: has ? round(means[i], 1) : null,
+    n: has ? volumes[i] : null,
+  };
+});
 const curves = Object.fromEntries(
-  ["F", "M"].map((g) => [g, kde(deck.filter((c): c is { g: string; v: number } => c.g === g && c.v !== null).map((c) => c.v), 0, 1, 80)]),
+  ["F", "M"].map((g) => [g, kde(deck.filter((c) => c.g === g && c.v !== null).map((c) => c.v!), 0, 1, 80)]),
 );
 const count = (g: string) => deck.filter((c) => c.g === g && c.v !== null).length;
+/** Quartiles with linear interpolation between order statistics (type 7, the default in R). */
+const quartiles = (sample: number[]): Quartiles => {
+  const a = [...sample].sort((x, y) => x - y);
+  const q = (p: number) => {
+    const h = (a.length - 1) * p, lo = Math.floor(h);
+    return a[lo] + (h - lo) * ((a[Math.min(lo + 1, a.length - 1)] ?? a[lo]) - a[lo]);
+  };
+  return { n: a.length, q1: q(0.25), med: q(0.5), q3: q(0.75) };
+};
+const of = (g: string, pick: (c: DeckCard) => number | null) =>
+  deck.filter((c) => c.g === g).map(pick).filter((v): v is number => v !== null);
+const hourMeans = (g: string) =>
+  Array.from({ length: 24 }, (_, h) => {
+    const col = column(`msg_hour_${String(h).padStart(2, "0")}`);
+    const seen = col.filter((v, i): v is number => v !== null && people[i].gender === g);
+    return seen.reduce((a, b) => a + b, 0) / seen.length;
+  });
 
 const demo = classifyDeck();
 const data: StoryData = {
@@ -74,9 +131,24 @@ const data: StoryData = {
   pidHoles: punch(pidText),
   pid: String(participant.pid),
   ageBand: String(participant.age_band),
+  profile: {
+    threads,
+    friendInitials,
+    livesIn: FAKE_PROFILE.livesIn,
+    from: FAKE_PROFILE.from,
+    born: FAKE_PROFILE.born,
+    photos: FAKE_PROFILE.photos,
+    posts: FAKE_PROFILE.posts.map((p) => ({ ...p })),
+  },
   deck,
   curves,
   counts: { f: count("F"), m: count("M"), na: deck.filter((c) => c.v === null).length },
+  shareMedian: Object.fromEntries(["F", "M"].map((g) => [g, quartiles(of(g, (c) => c.v)).med])),
+  deckMedians: quartiles(deck.map((c) => c.med).filter((v): v is number => v !== null)),
+  lengths: Object.fromEntries(
+    ["F", "M"].map((g) => [g, { chars: quartiles(of(g, (c) => c.mean)), volume: quartiles(of(g, (c) => c.n).filter((v) => v > 0)) }]),
+  ),
+  hours: Object.fromEntries(["F", "M"].map((g) => [g, hourMeans(g)])),
   pred: demo.pred,
   classifier: { accuracy: demo.accuracy, baseline: demo.baseline, recallM: demo.recallM, features: demo.features, folds: demo.folds },
 };
@@ -84,8 +156,19 @@ const data: StoryData = {
 
 <Hero lang={lang} />
 
-<section id="story" class="wrap story-section" aria-label={s.story.label}>
-  <Story client:visible data={data} s={s.story} figure="/thesis/densitaconfronto.png" />
+<section id="story" class="story-section" aria-label={s.story.label}>
+  {/* Ghosted digit rows: the page is card stock, and the print shows through behind the stage. */}
+  <svg class="ghost" aria-hidden="true">
+    <defs>
+      <pattern id="ghost-digits" width="19" height="420" patternUnits="userSpaceOnUse">
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <text x="9.5" y={d * 42 + 28}>{d}</text>)}
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#ghost-digits)" />
+  </svg>
+  <div class="wrap">
+  <Story client:visible data={data} s={s.story} lang={lang} figures={{ density: "/thesis/densitaconfronto.png", hours: "/thesis/freqMF.png" }} modelHref={ROUTES.model[lang]} />
+  </div>
 </section>
 
 <Audit lang={lang} />
@@ -119,9 +202,9 @@ const data: StoryData = {
       <span class="go-note">{s.close.extractNote}</span>
       <span class="go-holes" aria-hidden="true">{Array.from({ length: 9 }, () => <i />)}</span>
     </a>
-    <a class="card card-lift go" href={ROUTES.data[lang]}>
-      <span class="go-head">{s.close.data}</span>
-      <span class="go-note">{s.close.dataNote}</span>
+    <a class="card card-lift go" href={ROUTES.model[lang]}>
+      <span class="go-head">{s.close.model}</span>
+      <span class="go-note">{s.close.modelNote}</span>
     </a>
   </div>
   <p class="more">
@@ -132,12 +215,40 @@ const data: StoryData = {
 
 <style>
   .story-section {
-    margin-top: clamp(2rem, 6vw, 5rem);
+    position: relative;
+    isolation: isolate;
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+  }
+  /* On a large monitor the stage may grow past the page's usual measure. */
+  .story-section > .wrap {
+    width: min(100%, 104rem);
+  }
+  /* The print fades out toward the reading column, so no digit runs under the prose. */
+  .ghost {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(to right, transparent 30%, #000 46%);
+  }
+  .ghost text {
+    font-family: var(--dots);
+    font-weight: 700;
+    font-size: 12px;
+    text-anchor: middle;
+    fill: var(--print);
+    opacity: 0.16;
+  }
+  @media (max-width: 60rem) {
+    .ghost {
+      display: none;
+    }
   }
   .protect {
     background: var(--machine);
     color: var(--on-machine);
-    padding-block: clamp(4.5rem, 10vw, 8rem);
+    padding-block: var(--section);
   }
   /* The protection notes are printed on the pseudonym card; the cut-off name stub lies beside it. */
   .protect-bed {
@@ -169,55 +280,54 @@ const data: StoryData = {
   }
   .protect-card {
     --cut: 2.2rem;
-    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 5vw, 4rem) clamp(2.25rem, 5vw, 3.75rem);
+    padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 4vw, 3.25rem) clamp(2rem, 4vw, 3rem);
     border-left: 2px dashed var(--print);
   }
   .protect h2 {
-    font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem);
-    font-stretch: 66%;
+    font-size: var(--fs-h2);
+    font-stretch: 68%;
     color: var(--ink);
-    max-width: 16ch;
   }
   .protect dl {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2rem, 4vw, 3rem) clamp(2rem, 5vw, 5rem);
-    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+    gap: clamp(1.5rem, 3vw, 2.25rem) clamp(2rem, 5vw, 4rem);
+    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
   }
   .protect dt {
     font-family: var(--display);
     font-weight: 750;
     font-stretch: 80%;
-    font-size: 1.45rem;
-    line-height: 1.1;
+    font-size: 1.2rem;
+    line-height: 1.15;
     color: var(--ink);
-    padding-top: 0.9rem;
+    padding-top: 0.75rem;
     border-top: 2px solid var(--ink);
   }
   .protect dd {
-    margin: 0.6rem 0 0;
+    margin: 0.5rem 0 0;
     color: var(--ink);
+    font-size: 0.9375rem;
   }
   .close {
-    padding-block: clamp(5rem, 12vw, 9rem) clamp(4rem, 9vw, 7rem);
+    padding-block: var(--section) clamp(3rem, 7vw, 5rem);
   }
   .close h2 {
-    font-size: clamp(2.8rem, 1.4rem + 5vw, 6rem);
-    font-stretch: 64%;
-    max-width: 12ch;
+    font-size: var(--fs-h1);
+    font-stretch: 66%;
   }
   .next {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 3vw, 2.5rem);
+    gap: clamp(1.25rem, 3vw, 2rem);
     align-items: end;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
+    margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
   }
   .go {
     --cut: 1.6rem;
     display: grid;
     gap: 0.5rem;
-    padding: 1.75rem 2rem 2rem;
+    padding: 1.4rem 1.6rem 1.6rem;
     text-decoration: none;
     color: var(--ink);
     transition: transform 260ms var(--ease);
@@ -226,17 +336,17 @@ const data: StoryData = {
     transform: translateY(-4px) rotate(-0.4deg);
   }
   .go.primary {
-    --cut: 2.4rem;
+    --cut: 2rem;
     background: var(--hole);
     color: var(--stock-hi);
-    padding: 2.5rem 2.5rem 2.25rem;
+    padding: 1.9rem 2rem 1.75rem;
   }
   .go-head {
     font-family: var(--display);
     font-weight: 820;
     font-stretch: 70%;
-    font-size: clamp(1.8rem, 1.2rem + 2vw, 2.9rem);
-    line-height: 1;
+    font-size: clamp(1.4rem, 1.05rem + 1vw, 2rem);
+    line-height: 1.05;
   }
   .go-note {
     color: inherit;
@@ -261,11 +371,11 @@ const data: StoryData = {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 2rem;
-    margin-top: 2rem;
+    margin-top: 1.5rem;
     font-family: var(--display);
     font-stretch: 90%;
     font-weight: 650;
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
   @media (max-width: 48rem) {
     .protect dl,

@@ -44,4 +44,12 @@ export interface DemoStrings {
   rowTitle: string;
   anonTitle: string;
   kNote: string;
+  /** Label of the shaded 00:00–06:00 band on the message plot. */
+  night: string;
+  /** "… {n} more messages", under the rendered export page. */
+  more: string;
+  /** Tag on a count the anonymizer rounds to the nearest ten. */
+  rounded: string;
+  /** Accessible name of the code panel. */
+  printout: string;
 }
