@@ -1,175 +1,286 @@
 ---
+import trace from "../../../data/demo/trace-fake-01.json";
 import { ROUTES, t, type Lang } from "../i18n";
-import { GOLDEN_GAPS, GOLDEN_REPORT, REPO, THESIS_PDF } from "../lib/facts";
-import FigurePair from "./FigurePair.astro";
-import ThenNowFacets from "./ThenNowFacets.astro";
+import { punch } from "../lib/card";
+import { classifyDeck } from "../lib/classify";
+import { kde, readSynthetic } from "../lib/density";
+import { REPO, THESIS_PDF } from "../lib/facts";
+import Audit from "./Audit.astro";
+import Hero from "./Hero.astro";
+import Story from "./story/Story";
+import type { StoryData } from "./story/types";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const s = t(lang);
-const actions = [
-  { call: 'extract("fake-01")', href: ROUTES.extraction[lang], note: s.actions.extract },
-  { call: 'vignette("tesi-2019")', href: THESIS_PDF, note: s.actions.thesis },
-  { call: "explore(synthetic)", href: ROUTES.data[lang], note: s.actions.explore },
-  { call: 'browseURL("github")', href: REPO, note: s.actions.code },
-];
+if (!trace.fake) throw new Error("the story only ever renders a fake-profile trace");
+
+type Stage = Record<string, unknown> & { stage: string };
+const stage = (name: string) => (trace.stages as Stage[]).find((x) => x.stage === name)!;
+const parsed = stage("parsed_messages"), split = stage("owner_split"), dict = stage("dictionary_hits");
+const feat = stage("features"), anon = stage("anonymized");
+const owner = split.owner as string;
+const year = Date.UTC(2015, 0, 1), span = Date.UTC(2016, 0, 1) - year;
+const messages = (parsed.messages as { sender: string; sent_at: string | null }[])
+  .filter((m) => m.sent_at)
+  .map((m) => {
+    const iso = m.sent_at!;
+    const day = (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - year) / span;
+    const hour = (+iso.slice(11, 13) + +iso.slice(14, 16) / 60) / 24;
+    return { day, hour, owner: m.sender === owner };
+  });
+
+// The row card: the owner's name in the first columns, then twelve features, four columns each.
+const values = feat.values as Record<string, number>;
+const anonValues = anon.features as Record<string, number>;
+const participant = anon.participant as Record<string, string | number>;
+const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v < 1 ? v.toFixed(2) : v.toFixed(1));
+const name = owner.toUpperCase().slice(0, 12);
+const NAME_COLS = 13;
+const fields = Object.keys(values).map((key) => ({ key, value: values[key], anon: anonValues[key] ?? values[key] }));
+const row = name.padEnd(NAME_COLS) + fields.map((f) => fmt(f.value).padStart(4) + " ").join("");
+const pidText = `${participant.pid} ${participant.age_band}`.padEnd(NAME_COLS);
+
+// The synthetic deck, sorted by the quantity the 2019 thesis plotted.
+const KEY = "msg_contacts_female_share";
+const { people, values: shares } = readSynthetic(KEY);
+const deck = people.map((p, i) => ({ g: p.gender, v: shares[i] }));
+const curves = Object.fromEntries(
+  ["F", "M"].map((g) => [g, kde(deck.filter((c): c is { g: string; v: number } => c.g === g && c.v !== null).map((c) => c.v), 0, 1, 80)]),
+);
+const count = (g: string) => deck.filter((c) => c.g === g && c.v !== null).length;
+
+const demo = classifyDeck();
+const data: StoryData = {
+  label: trace.profile_label.toUpperCase(),
+  gender: String(participant.gender),
+  friends: values.friends_accepted,
+  posts: values.wall_items_total,
+  messages,
+  total: parsed.total as number,
+  owner,
+  written: split.owner_messages as number,
+  received: split.others_messages as number,
+  personal: split.personal_threads as number,
+  group: split.group_threads as number,
+  hits: [...(dict.hits as { feature: string; count: number }[])].sort((a, b) => b.count - a.count).slice(0, 8),
+  fields,
+  interp: row.slice(0, 80),
+  holes: punch(row.slice(0, 80)),
+  nameCols: NAME_COLS,
+  pidInterp: pidText,
+  pidHoles: punch(pidText),
+  pid: String(participant.pid),
+  ageBand: String(participant.age_band),
+  deck,
+  curves,
+  counts: { f: count("F"), m: count("M"), na: deck.filter((c) => c.v === null).length },
+  pred: demo.pred,
+  classifier: { accuracy: demo.accuracy, baseline: demo.baseline, recallM: demo.recallM, features: demo.features, folds: demo.folds },
+};
 ---
 
-<section class="wrap opening" aria-labelledby="title">
-  <h1 id="title">{s.title}</h1>
-  <p class="subtitle">{s.subtitle}</p>
-  <ThenNowFacets lang={lang} />
-  <ol class="console actions" aria-label="Next">
-    {
-      actions.map((a, i) => (
-        <li class={i === 0 ? "primary" : i === 1 ? "secondary" : "tertiary"}>
-          <a href={a.href}>
-            <span class="prompt">&gt; </span>
-            <span class="call">{a.call}</span>
-            <span class="comment"> # {a.note}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ol>
+<Hero lang={lang} />
+
+<section id="story" class="wrap story-section" aria-label={s.story.label}>
+  <Story client:visible data={data} s={s.story} figure="/thesis/densitaconfronto.png" />
 </section>
 
-<section class="wrap notes" aria-labelledby="findings">
-  <h2 id="findings">{s.findingsTitle}</h2>
-  <div class="entries">
-    {
-      s.findings.map((f) => (
-        <article>
-          <h3>{f.head}</h3>
-          <p>{f.body}</p>
-        </article>
-      ))
-    }
+<Audit lang={lang} />
+
+<section class="protect" aria-labelledby="protect-title">
+  <div class="wrap protect-bed">
+    <div class="stub" aria-hidden="true">
+      <span class="dots">{s.story.cutName}</span>
+    </div>
+    <div class="card card-lift protect-card">
+    <h2 id="protect-title">{s.protectTitle}</h2>
+    <dl>
+      {
+        s.protect.map((p) => (
+          <div>
+            <dt>{p.head}</dt>
+            <dd>{p.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    </div>
   </div>
-  <p class="more"><a href={GOLDEN_REPORT}>{s.findingsLink}</a> <a href={GOLDEN_GAPS}>{s.gapsLink}</a></p>
 </section>
 
-<section class="wrap figure" aria-labelledby="figure">
-  <h2 id="figure">{s.figureTitle}</h2>
-  <FigurePair lang={lang} />
-</section>
-
-<section class="wrap notes protect" aria-labelledby="protect">
-  <h2 id="protect">{s.protectTitle}</h2>
-  <dl class="entries">
-    {
-      s.protect.map((p) => (
-        <div>
-          <dt>{p.head}</dt>
-          <dd>{p.body}</dd>
-        </div>
-      ))
-    }
-  </dl>
+<section class="close wrap" aria-labelledby="close-title">
+  <h2 id="close-title">{s.close.title}</h2>
+  <div class="next">
+    <a class="card card-lift go primary" href={ROUTES.extraction[lang]}>
+      <span class="go-head">{s.close.extract}</span>
+      <span class="go-note">{s.close.extractNote}</span>
+      <span class="go-holes" aria-hidden="true">{Array.from({ length: 9 }, () => <i />)}</span>
+    </a>
+    <a class="card card-lift go" href={ROUTES.data[lang]}>
+      <span class="go-head">{s.close.data}</span>
+      <span class="go-note">{s.close.dataNote}</span>
+    </a>
+  </div>
+  <p class="more">
+    <a href={THESIS_PDF}>{s.close.thesis}</a>
+    <a href={REPO}>{s.close.code}</a>
+  </p>
 </section>
 
 <style>
-  .opening {
-    padding-block: clamp(2rem, 6vw, 4.5rem) 0;
+  .story-section {
+    margin-top: clamp(2rem, 6vw, 5rem);
   }
-  h1 {
-    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 2.85rem);
-    max-width: 30ch;
-    margin: 0 0 0.75rem;
+  .protect {
+    background: var(--machine);
+    color: var(--on-machine);
+    padding-block: clamp(4.5rem, 10vw, 8rem);
   }
-  .subtitle {
-    color: var(--ink-2);
-    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
-    max-width: 78ch;
-    margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
+  /* The protection notes are printed on the pseudonym card; the cut-off name stub lies beside it. */
+  .protect-bed {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: start;
   }
-  .actions {
-    list-style: none;
-    margin: clamp(1.75rem, 4vw, 2.5rem) 0 0;
+  .stub {
+    --cut: 1.2rem;
+    align-self: stretch;
+    margin: 2.5rem 0.6rem 2.5rem 0;
+    background: var(--stock-lo);
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+    transform: rotate(-3deg) translateY(1.5rem);
+    display: grid;
+    place-items: center;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 1.4rem, var(--hole) 1.4rem 2.6rem, transparent 2.6rem 4.2rem);
+    background-size: 0.55rem 100%;
+    background-repeat: no-repeat;
+    background-position: 1.2rem 0;
+  }
+  .stub span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--stock-lo);
+    padding: 0.6rem 0.15rem;
+  }
+  .protect-card {
+    --cut: 2.2rem;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 5vw, 4rem) clamp(2.25rem, 5vw, 3.75rem);
+    border-left: 2px dashed var(--print);
+  }
+  .protect h2 {
+    font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem);
+    font-stretch: 66%;
+    color: var(--ink);
+    max-width: 16ch;
+  }
+  .protect dl {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 2rem;
+    gap: clamp(2rem, 4vw, 3rem) clamp(2rem, 5vw, 5rem);
+    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
   }
-  .actions a {
-    display: block;
-    padding: 0.3rem 0;
+  .protect dt {
+    font-family: var(--display);
+    font-weight: 750;
+    font-stretch: 80%;
+    font-size: 1.45rem;
+    line-height: 1.1;
+    color: var(--ink);
+    padding-top: 0.9rem;
+    border-top: 2px solid var(--ink);
+  }
+  .protect dd {
+    margin: 0.6rem 0 0;
+    color: var(--ink);
+  }
+  .close {
+    padding-block: clamp(5rem, 12vw, 9rem) clamp(4rem, 9vw, 7rem);
+  }
+  .close h2 {
+    font-size: clamp(2.8rem, 1.4rem + 5vw, 6rem);
+    font-stretch: 64%;
+    max-width: 12ch;
+  }
+  .next {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: end;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .go {
+    --cut: 1.6rem;
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.75rem 2rem 2rem;
     text-decoration: none;
-  }
-  .actions .primary {
-    grid-column: 1 / -1;
-    font-size: 1.0625rem;
-    padding-bottom: 0.35rem;
-    margin-bottom: 0.35rem;
-    border-bottom: 1px solid var(--rule);
-  }
-  .actions .primary .call {
-    text-decoration-color: var(--ink);
-    text-decoration-thickness: 2px;
-  }
-  .actions .secondary {
-    grid-column: 1 / -1;
-  }
-  .actions .tertiary {
-    font-size: 0.8125rem;
-  }
-  .actions .call {
     color: var(--ink);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: #8c8c8c;
-    text-underline-offset: 0.2em;
+    transition: transform 260ms var(--ease);
   }
-  .actions a:hover .call {
-    text-decoration-color: var(--ink);
+  .go:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
   }
-  .notes,
-  .figure {
-    margin-top: clamp(4rem, 9vw, 7rem);
+  .go.primary {
+    --cut: 2.4rem;
+    background: var(--hole);
+    color: var(--stock-hi);
+    padding: 2.5rem 2.5rem 2.25rem;
   }
-  h2 {
-    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
-    margin: 0 0 1.75rem;
+  .go-head {
+    font-family: var(--display);
+    font-weight: 820;
+    font-stretch: 70%;
+    font-size: clamp(1.8rem, 1.2rem + 2vw, 2.9rem);
+    line-height: 1;
   }
-  .entries {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.25rem clamp(1.5rem, 3vw, 3rem);
-    margin: 0;
+  .go-note {
+    color: inherit;
+    opacity: 0.86;
   }
-  .protect .entries {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .go-holes {
+    display: flex;
+    gap: 7px;
+    margin-top: 1rem;
   }
-  h3,
-  dt {
-    font-size: 1.0625rem;
-    font-weight: 640;
-    line-height: 1.3;
-    margin: 0 0 0.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--ink);
+  .go-holes i {
+    width: 0.6rem;
+    height: 1.2rem;
+    background: var(--stock);
+    border-radius: 1px;
+    transition: transform 200ms var(--ease);
   }
-  article p,
-  dd {
-    margin: 0;
-    color: var(--ink);
+  .go.primary:hover .go-holes i {
+    transform: translateX(0.4rem);
   }
   .more {
-    margin-top: 1.75rem;
-    font-size: 0.9375rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-top: 2rem;
+    font-family: var(--display);
+    font-stretch: 90%;
+    font-weight: 650;
+    font-size: 1.05rem;
   }
-  @media (max-width: 56rem) {
-    .entries,
-    .protect .entries {
+  @media (max-width: 48rem) {
+    .protect dl,
+    .next {
       grid-template-columns: minmax(0, 1fr);
     }
-    .actions {
-      grid-template-columns: minmax(0, 1fr);
+    .protect-bed {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
     }
-    .actions .comment {
-      display: block;
-      padding-left: 2ch;
+    .stub {
+      margin-right: 0.3rem;
+      background-position: 0.55rem 0;
+    }
+    .stub span {
+      display: none;
     }
   }
 </style>

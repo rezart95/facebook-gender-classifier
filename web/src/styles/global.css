@@ -1,23 +1,35 @@
-@import "@fontsource-variable/archivo";
+@import "@fontsource-variable/anybody/wdth.css";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/doto";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
 
+/* The tabulating room. 2026 is white card stock printed in blue-grey, 2019 arrives on salmon card,
+   holes show the machine black underneath, and the only stamp ink is violet. */
 :root {
-  /* ggplot2's own defaults: theme_grey panel, white gridlines, grey85 strips, hue_pal(2). */
-  --page: #ffffff;
-  --panel: #ebebeb;
-  --grid: #ffffff;
-  --strip: #d9d9d9;
-  --ink: #1a1a1a;
-  --ink-2: #4d4d4d; /* grey30, axis text */
-  --rule: #c9c9c9;
-  --then: #f8766d; /* 2019, marks only: never text */
-  --now: #00bfc4; /* 2026, marks only: never text */
-  --sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --stock: #ecebe6; /* 2026 card, the page itself */
+  --stock-hi: #f8f7f3; /* a fresh card lifted off the deck */
+  --stock-lo: #dcdad2; /* card edge, pocket floor */
+  --print: #33506e; /* digits, rules and small print on card (≥7:1 on stock) */
+  --ink: #15171b; /* prose on card */
+  --ink-2: #3a4049; /* secondary prose */
+  --then: #f2b1a5; /* 2019 card */
+  --then-print: #722a1f; /* print on 2019 card (≥5:1 on salmon) */
+  --then-ink: #3a130c;
+  --hole: #141619; /* machine black, seen through every punch */
+  --machine: #1b1e22; /* the sorter bed */
+  --machine-2: #2a2f35;
+  --steel: #9aa3a8;
+  --stamp: #5b2fa3; /* violet stamp ink, the only stamp colour */
+  --on-machine: #e6e8ec; /* text on the machine bed */
+  --lift: 21 23 27; /* shadow tint of a card lifted off the table */
+  --display: "Anybody Variable", "Anybody", "Arial Narrow", sans-serif;
+  --sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
+  --dots: "Doto Variable", "Doto", ui-monospace, monospace;
   --mono: "JetBrains Mono", ui-monospace, monospace;
-  --measure: 68ch;
+  --measure: 66ch;
   --gutter: clamp(1rem, 4vw, 3rem);
-  --step: 0.5rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
 
@@ -28,25 +40,26 @@
 }
 
 html {
-  background: var(--page);
+  background: var(--stock);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 100%;
-  font-variation-settings: "wdth" 100;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: #b3b3b3 var(--panel);
+  scrollbar-color: var(--print) var(--stock-lo);
 }
 
 body {
   margin: 0;
+  background: var(--stock);
   font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
+  overflow-x: clip;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--now) 30%, white);
-  color: var(--ink);
+  background: var(--stamp);
+  color: #fff;
 }
 
 ::-webkit-scrollbar {
@@ -54,39 +67,43 @@ body {
   height: 12px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--panel);
+  background: var(--stock-lo);
 }
 ::-webkit-scrollbar-thumb {
-  background: #b3b3b3;
-  border: 3px solid var(--panel);
+  background: var(--print);
+  border: 3px solid var(--stock-lo);
 }
 
 a {
-  color: var(--ink);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: #8c8c8c;
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 a:hover {
-  text-decoration-color: var(--ink);
+  text-decoration-color: currentColor;
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 3px solid var(--stamp);
   outline-offset: 3px;
 }
 
 h1,
 h2,
 h3 {
-  font-weight: 640;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 72%;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
   text-wrap: balance;
+  margin: 0;
 }
 
 p,
-li {
+li,
+dd {
   max-width: var(--measure);
   text-wrap: pretty;
 }
@@ -96,7 +113,16 @@ kbd,
 pre,
 .mono {
   font-family: var(--mono);
-  font-size: 0.875em;
+  font-variant-ligatures: none;
+  font-size: 0.86em;
+}
+
+/* The keypunch interpretation line: what an IBM 029 printed along a card's top edge. */
+.dots {
+  font-family: var(--dots);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .visually-hidden {
@@ -109,61 +135,83 @@ pre,
 }
 
 .wrap {
-  width: min(100%, 80rem);
+  width: min(100%, 84rem);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-/* Shared ggplot panel styling for every plot on the site. */
-.plot {
-  display: block;
-  width: 100%;
-  height: auto;
+/* A card: stock, a cut top-left corner, the physical lift of paper off the table. */
+.card {
+  --cut: 1.6rem;
+  position: relative;
+  background: var(--stock-hi);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
 }
-.plot .panel-bg {
-  fill: var(--panel);
+.card.then {
+  background: var(--then);
+  color: var(--then-ink);
 }
-.plot .grid {
-  stroke: var(--grid);
-  stroke-width: 1.1;
-}
-.plot .tick {
-  font-size: 12px;
-  fill: var(--ink-2);
-}
-.plot .mono-tick {
-  font-family: var(--mono);
-  font-size: 11px;
-}
-.plot .axis {
-  font-size: 13px;
-  fill: var(--ink);
-}
-.plot .legend-bg {
-  fill: var(--page);
-  stroke: var(--rule);
+.card-lift {
+  filter: drop-shadow(0 0.5rem 0.9rem rgb(var(--lift) / 0.16)) drop-shadow(0 1px 1px rgb(var(--lift) / 0.22));
 }
 
-/* knitr chunk output: the R console the department reads every day. */
-.console {
-  font-family: var(--mono);
-  font-variant-ligatures: none;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  background: var(--page);
-  border: 1px solid var(--rule);
-  padding: 0.9rem 1rem;
-  overflow-x: auto;
+/* Violet rubber stamps. The word and the frame carry the state, never the colour. */
+.stamp {
+  display: inline-block;
+  font-family: var(--display);
+  font-stretch: 110%;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stamp);
+  padding: 0.25rem 0.6rem;
+  border: 3px solid var(--stamp);
+  mix-blend-mode: multiply;
+  transform: rotate(var(--tilt, -4deg));
 }
-.console .prompt {
-  color: var(--ink-2);
-  user-select: none;
+.stamp.verified {
+  outline: 1.5px solid var(--stamp);
+  outline-offset: 3px;
 }
-.console .out {
-  color: var(--ink-2);
+.stamp.published {
+  border-width: 1.5px;
+  border-style: dashed;
 }
-.console .comment {
-  color: #6b6b6b;
+.stamp.contradicted::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.45em;
+  vertical-align: -0.05em;
+  border: 2px solid var(--stamp);
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), var(--stamp) calc(50% - 1px), var(--stamp) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(-45deg, transparent calc(50% - 1px), var(--stamp) calc(50% - 1px), var(--stamp) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 750;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: var(--stock-hi);
+  background: var(--hole);
+  padding: 0.8rem 1.25rem 0.8rem 1.1rem;
+  clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0 100%, 0 0.7rem);
+  transition: background 160ms var(--ease), transform 160ms var(--ease);
+}
+.button:hover {
+  background: var(--stamp);
+}
+.button:active {
+  transform: translateY(1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -171,7 +219,9 @@ pre,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }

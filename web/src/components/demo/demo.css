@@ -1,107 +1,165 @@
-.demo {
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
+/* The keypunch station: a machine bar of controls, a rail of stage tabs, the printout on the
+   machine, and the cards it punches. */
 .demo-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.75rem;
-  border-block: 1px solid var(--rule);
-  margin-bottom: 1.5rem;
+  gap: 2px;
+  background: var(--machine);
+  padding: 2px;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
 }
 .demo-controls button,
 .stage-margin button {
   font: inherit;
-  color: var(--ink);
   cursor: pointer;
 }
 .demo-controls button {
-  font-size: 0.875rem;
-  font-weight: 560;
-  background: var(--strip);
-  border: 1px solid var(--strip);
-  padding: 0.35rem 0.9rem;
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--on-machine);
+  background: var(--machine-2);
+  border: 0;
+  padding: 0.7rem 1.2rem;
+  transition:
+    background 150ms var(--ease),
+    color 150ms var(--ease);
 }
 .demo-controls button:hover:not(:disabled) {
-  border-color: var(--ink);
+  background: #39404a;
 }
-.demo-controls button[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--page);
+.demo-controls button[aria-pressed="true"],
+.demo-controls button.play {
+  background: var(--stock);
+  color: var(--hole);
+}
+.demo-controls button.play:hover {
+  background: var(--stock-hi);
 }
 .demo-controls button:disabled {
-  color: #8c8c8c;
+  color: #7d878e;
   cursor: not-allowed;
 }
 .demo-pos {
   margin-left: auto;
-  font-size: 0.8125rem;
-  color: var(--ink-2);
+  padding-inline: 1rem;
+  font-family: var(--dots);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--stock);
 }
 .demo-body {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 1.15fr);
   gap: clamp(1rem, 2.5vw, 2rem);
   align-items: start;
 }
+
+/* Stage tabs: index cards on a rail; done ones are punched, the current one is lifted. */
 .stage-margin {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
+  gap: 4px;
   position: sticky;
   top: 1rem;
 }
 .stage-margin button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   width: 100%;
   text-align: left;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  background: transparent;
-  border: 0;
-  border-left: 1px solid var(--rule);
-  padding: 0.45rem 0.6rem;
+  font-family: var(--display);
+  font-stretch: 88%;
+  font-weight: 650;
+  font-size: 0.98rem;
+  line-height: 1.2;
   color: var(--ink-2);
+  background: color-mix(in srgb, var(--stock-hi) 45%, transparent);
+  border: 0;
+  padding: 0.6rem 0.7rem;
+  clip-path: polygon(0.5rem 0, 100% 0, 100% 100%, 0 100%, 0 0.5rem);
+  transition:
+    background 200ms var(--ease),
+    transform 200ms var(--ease);
 }
 .stage-margin button .mono {
-  display: inline-block;
-  width: 1.2rem;
-  color: var(--ink-2);
+  display: inline-grid;
+  place-items: center;
+  width: 0.75rem;
+  height: 1.3rem;
+  font-size: 0;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1.5px var(--print);
+}
+.stage-margin button:hover {
+  background: var(--stock-hi);
 }
 .stage-margin button.done {
   color: var(--ink);
 }
+.stage-margin button.done .mono,
+.stage-margin button.now .mono {
+  background: var(--hole);
+  box-shadow: none;
+}
 .stage-margin button.now {
-  background: var(--strip);
-  border-left-color: var(--ink);
+  background: var(--stock-hi);
   color: var(--ink);
-  font-weight: 600;
+  transform: translateX(0.5rem);
+  filter: drop-shadow(0 3px 5px rgb(var(--lift) / 0.16));
+}
+
+/* The printout: what the pipeline said, on the machine. */
+.console {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  background: var(--machine);
+  color: var(--on-machine);
+  padding: 1rem 1.1rem;
+  overflow: auto;
+}
+.console .prompt {
+  color: var(--stock);
+  user-select: none;
+}
+.console .out {
+  color: color-mix(in srgb, var(--on-machine) 72%, var(--machine));
 }
 .demo-console {
-  max-height: min(70vh, 40rem);
-  overflow: auto;
-  font-size: 0.8125rem;
+  max-height: min(72vh, 42rem);
   position: sticky;
   top: 1rem;
 }
 .chunk + .chunk {
-  margin-top: 0.85rem;
+  margin-top: 0.9rem;
 }
+/* Long calls wrap with a hanging indent instead of running off the panel. */
 .chunk div {
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 4ch;
+  text-indent: -4ch;
 }
 .chunk.current {
   animation: chunk-in 0.6s var(--ease) both;
 }
-.chunk:not(.current) .out {
-  color: #757575;
+.chunk.current > div:first-child {
+  color: #fff;
 }
+.chunk:not(.current) .out {
+  color: #8e979c;
+}
+
 .stage-note {
-  margin: 0 0 1rem;
-  font-size: 0.9375rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.02rem;
   min-height: 3.2em;
 }
 .layer {
@@ -112,84 +170,134 @@
   animation: layer-in 0.7s var(--ease) both;
 }
 .layer + .layer.on {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
 .layer-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  margin: 0 0 0.35rem;
+  font-family: var(--dots);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--print);
+  margin: 0 0 0.5rem;
+}
+
+.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.plot .sheet {
+  fill: var(--stock-hi);
+  filter: drop-shadow(0 4px 8px rgb(var(--lift) / 0.14));
+}
+.plot .grid {
+  stroke: var(--print);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 3;
+  opacity: 0.6;
+}
+.plot .tick {
+  font-family: var(--dots);
+  font-weight: 700;
+  font-size: 10.5px;
+  fill: var(--print);
+}
+.plot .legend-bg {
+  fill: var(--stock);
+}
+.plot .legend-text,
+.plot .key {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--ink);
+}
+.plot .n {
+  font-family: var(--dots);
+  font-weight: 800;
+  font-size: 12px;
+  fill: var(--print);
 }
 .dot {
-  stroke: var(--ink);
-  stroke-width: 1.2;
+  stroke: var(--print);
+  stroke-width: 0;
   transform-box: fill-box;
   transform-origin: center;
-  transition: fill 0.45s var(--ease);
-}
-.dot.other {
-  fill: var(--page);
+  transition:
+    fill 0.45s var(--ease),
+    stroke-width 0.45s var(--ease);
 }
 .dot.owner {
-  fill: var(--now);
+  fill: var(--hole);
 }
-.layer.on .dot {
-  animation: pop 0.5s var(--ease) both;
+.dot.other {
+  fill: transparent;
+  stroke-width: 1.4;
+}
+.layer.on .dot,
+.layer.on .bar {
+  animation: punch 0.26s var(--ease) both;
 }
 .bar {
-  fill: var(--now);
-  stroke: var(--ink);
-  stroke-width: 1;
+  fill: var(--hole);
   transform-box: fill-box;
-  transform-origin: left center;
+  transform-origin: center;
 }
-.layer.on .bar {
-  animation: grow 0.6s var(--ease) both;
-}
+
+/* The row, typed on a card. */
 .row-table {
   overflow-x: auto;
+  background: var(--stock-hi);
+  padding: 0.9rem 1rem 1rem;
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0 100%, 0 0.9rem);
 }
 .row-table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8125rem;
+  font-size: 0.82rem;
 }
 .row-table caption {
   text-align: left;
-  font-size: 0.8125rem;
-  padding-bottom: 0.4rem;
-  font-weight: 600;
+  font-family: var(--dots);
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  padding-bottom: 0.5rem;
 }
 .row-table th,
 .row-table td {
   text-align: left;
-  padding: 0.28rem 0.5rem;
-  border-bottom: 1px solid #e3e3e3;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--print) 50%, transparent);
   font-weight: 400;
 }
 .row-table thead th {
-  background: var(--strip);
-  font-weight: 600;
-  border: 0;
+  font-family: var(--dots);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--print);
+  border-bottom: 2px solid var(--print);
 }
 .row-table td:nth-child(2) {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 .row-table td:nth-child(3) {
   color: var(--ink-2);
 }
 .k-note {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+  margin: 0.85rem 0 0;
+  font-size: 0.9rem;
 }
-@keyframes pop {
-  from {
-    transform: scale(0);
-  }
+.k-note code {
+  color: var(--stamp);
 }
-@keyframes grow {
+
+@keyframes punch {
   from {
-    transform: scaleX(0);
+    transform: scale(0.15, 0.05);
+    opacity: 0;
   }
 }
 @keyframes layer-in {
@@ -217,6 +325,9 @@
     position: static;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .stage-margin button.now {
+    transform: translateY(-0.2rem);
+  }
 }
 @media (max-width: 44rem) {
   .demo-body {
@@ -232,5 +343,6 @@
   .demo-pos {
     margin-left: 0;
     width: 100%;
+    padding: 0.5rem 0.75rem;
   }
 }

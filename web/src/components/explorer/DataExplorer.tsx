@@ -1,4 +1,5 @@
-// Explore the synthetic dataset by writing (and editing) a ggplot call.
+// Sort the synthetic deck yourself: pick the feature to sort by, optionally one to plot against,
+// and how to split the pockets. One control re-files the whole deck at once.
 import { useEffect, useMemo, useState } from "react";
 import FacetPlot, { type Series } from "./FacetPlot";
 import type { ExplorerStrings, Feature } from "./types";
@@ -11,6 +12,7 @@ interface Person {
   relationship: string;
 }
 type Facet = "none" | "wave" | "gender" | "relationship";
+const FACETS: Facet[] = ["none", "wave", "gender", "relationship"];
 
 const cache = new Map<string, Promise<(number | null)[]>>();
 const load = (key: string) => {
@@ -25,9 +27,9 @@ interface Props {
 
 export default function DataExplorer({ features, s }: Props) {
   const [people, setPeople] = useState<Person[] | null>(null);
-  const [x, setX] = useState("msg_days_active");
-  const [y, setY] = useState("msg_count");
-  const [facet, setFacet] = useState<Facet>("wave");
+  const [x, setX] = useState("msg_contacts_female_share");
+  const [y, setY] = useState("");
+  const [facet, setFacet] = useState<Facet>("gender");
   const [cols, setCols] = useState<Record<string, (number | null)[]>>({});
   const [error, setError] = useState(false);
   const byKey = useMemo(() => new Map(features.map((f) => [f.key, f])), [features]);
@@ -51,17 +53,18 @@ export default function DataExplorer({ features, s }: Props) {
     people.forEach((p, i) => {
       const xv = cols[x][i], yv = y === "" ? 0 : cols[y][i];
       if (xv === null || yv === null) return void (dropped += 1);
-      const label = facet === "none" ? "all" : `${facet}: ${p[facet]}`;
-      if (!groups.has(label)) groups.set(label, { label, xs: [], ys: y === "" ? null : [] });
+      const label = facet === "none" ? "367" : `${s.facets[facet]} ${p[facet]}`;
+      if (!groups.has(label)) groups.set(label, { label, xs: [], ys: y === "" ? null : [], ids: [] });
       const g = groups.get(label)!;
       g.xs.push(xv);
       g.ys?.push(yv);
+      g.ids.push(i);
     });
     return { panels: [...groups.values()].sort((a, b) => a.label.localeCompare(b.label)), removed: dropped };
-  }, [ready, people, cols, x, y, facet]);
+  }, [ready, people, cols, x, y, facet, s.facets]);
 
-  const select = (value: string, set: (v: string) => void, label: string, allowNone: boolean) => (
-    <select value={value} onChange={(e) => set(e.target.value)} aria-label={label}>
+  const select = (value: string, set: (v: string) => void, id: string, allowNone: boolean) => (
+    <select id={id} value={value} onChange={(e) => set(e.target.value)}>
       {allowNone && <option value="">{s.none}</option>}
       {families.map((fam) => (
         <optgroup key={fam} label={fam}>
@@ -76,36 +79,43 @@ export default function DataExplorer({ features, s }: Props) {
 
   return (
     <div className="explorer">
-      <div className="console call" role="group" aria-label={s.mapping}>
-        <span className="prompt">&gt; </span>ggplot(synthetic, aes(
-        <span className="arg">x = {select(x, setX, "x", false)},</span>{" "}
-        <span className="arg">y = {select(y, setY, "y", true)}</span>)) +
-        <br />
-        <span className="indent">{y === "" ? "geom_histogram(bins = 24)" : "geom_point()"} +</span>{" "}
-        <span className="arg">
-          facet_wrap(~{" "}
-          <select value={facet} onChange={(e) => setFacet(e.target.value as Facet)} aria-label={s.facet}>
-            {(["none", "wave", "gender", "relationship"] as Facet[]).map((f) => <option key={f} value={f}>{f === "none" ? s.none : f}</option>)}
+      <div className="panel">
+        <div className="control">
+          <label htmlFor="sort-x" className="dots">{s.sortBy}</label>
+          {select(x, setX, "sort-x", false)}
+        </div>
+        <div className="control">
+          <label htmlFor="sort-y" className="dots">{s.against}</label>
+          {select(y, setY, "sort-y", true)}
+        </div>
+        <div className="control">
+          <label htmlFor="sort-facet" className="dots">{s.splitBy}</label>
+          <select id="sort-facet" value={facet} onChange={(e) => setFacet(e.target.value as Facet)}>
+            {FACETS.map((f) => <option key={f} value={f}>{f === "none" ? s.none : s.facets[f]}</option>)}
           </select>
-          )
-        </span>
+        </div>
       </div>
       <dl className="described">
         {[x, y].filter(Boolean).map((k) => (
-          <div key={k}><dt className="mono">{k}</dt><dd>{byKey.get(k)?.label} <span className="unit">({byKey.get(k)?.unit})</span></dd></div>
+          <div key={k}>
+            <dt><code>{k}</code></dt>
+            <dd>{byKey.get(k)?.label} <span className="unit">({byKey.get(k)?.unit})</span></dd>
+          </div>
         ))}
       </dl>
-      {error && <p className="console out">{`## Error: ${s.loadError}`}</p>}
-      {!ready && !error && <p className="console out">{`## ${s.loading}`}</p>}
-      {ready && (
-        <>
-          <FacetPlot panels={panels} xName={x} yName={y} countLabel={s.count} />
-          <div className="console out readout">
-            {removed > 0 && <div>{`## Warning: Removed ${removed} rows containing missing values.`}</div>}
-            <div>{`## summary(${x}): n = ${xs.length}, mean = ${mean.toFixed(2)}, median = ${median.toFixed(2)}`}</div>
-          </div>
-        </>
-      )}
+      <div className="bed-wrap">
+        {error && <p className="status dots">{s.loadError}</p>}
+        {!ready && !error && <p className="status dots">{s.loading}</p>}
+        {ready && (
+          <>
+            <FacetPlot panels={panels} xName={x} yName={y} countLabel={s.count} />
+            <div className="readout dots" aria-live="polite">
+              <p>{s.summary.replace("{n}", String(xs.length)).replace("{mean}", mean.toFixed(2)).replace("{median}", median.toFixed(2))}</p>
+              {removed > 0 && <p className="rejected">{s.rejected.replace("{n}", String(removed))}</p>}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

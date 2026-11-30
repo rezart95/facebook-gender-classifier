@@ -51,7 +51,7 @@ export default function ExtractionDemo({ data, s, locale }: Props) {
     <div className="demo" onKeyDown={onKey}>
       <div className="demo-controls" role="toolbar" aria-label={s.controls.stage}>
         <button type="button" onClick={() => go(stage - 1)} disabled={stage === 0}>{s.controls.prev}</button>
-        <button type="button" onClick={() => (stage >= LAST ? (go(0), setPlaying(true)) : setPlaying(!playing))} aria-pressed={playing}>
+        <button type="button" className="play" onClick={() => (stage >= LAST ? (go(0), setPlaying(true)) : setPlaying(!playing))} aria-pressed={playing}>
           {stage >= LAST ? s.controls.restart : playing ? s.controls.pause : s.controls.play}
         </button>
         <button type="button" onClick={() => go(stage + 1)} disabled={stage === LAST}>{s.controls.next}</button>
@@ -69,11 +69,11 @@ export default function ExtractionDemo({ data, s, locale }: Props) {
           ))}
         </ol>
 
-        <div className="console demo-console" tabIndex={0} aria-label="console" ref={consoleBox}>
+        <div className="console demo-console" tabIndex={0} aria-label="pipeline printout" ref={consoleBox}>
           {all.slice(0, stage + 1).map((c, i) => (
             <div key={i} className={`chunk ${i === stage ? "current" : ""}`}>
-              <div><span className="prompt">&gt; </span>{c.call}</div>
-              {c.output.map((line, j) => <div key={j} className="out">{`## ${line}`}</div>)}
+              <div><span className="prompt">&gt;&gt;&gt; </span>{c.call}</div>
+              {c.output.map((line, j) => <div key={j} className="out">{line}</div>)}
             </div>
           ))}
         </div>
@@ -84,11 +84,11 @@ export default function ExtractionDemo({ data, s, locale }: Props) {
             <MessagePlot messages={data.messages} owner={data.owner} ownerLabel={ownerLabel} showOwner={stage >= 2} s={s} locale={locale} />
           </div>
           <div className={`layer ${stage >= 3 ? "on" : ""}`} aria-hidden={stage < 3}>
-            <h3 className="layer-title mono">+ {s.hitsTitle}</h3>
+            <h3 className="layer-title">{s.hitsTitle}</h3>
             <HitsPlot hits={data.hits} title={s.hitsTitle} />
           </div>
           <div className={`layer ${stage >= 4 ? "on" : ""}`} aria-hidden={stage < 4}>
-            <h3 className="layer-title mono">+ {stage >= 5 ? s.anonTitle : s.rowTitle}</h3>
+            <h3 className="layer-title">{stage >= 5 ? s.anonTitle : s.rowTitle}</h3>
             <RowTable data={data} anonymized={stage >= 5} kNote={s.kNote} fake={s.fake} />
           </div>
         </div>

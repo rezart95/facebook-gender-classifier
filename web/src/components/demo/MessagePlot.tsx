@@ -1,5 +1,5 @@
-// Layer 1 (stage 2): every parsed message at its date and hour. Layer 2 (stage 3): the owner's
-// messages take the filled shape; everyone else stays an open ring. Shape, never hue, carries it.
+// Layer 1 (stage 2): every parsed message punched on a card at its date and hour. Layer 2 (stage 3):
+// the owner's messages stay punched; everyone else's turn to printed outlines. Form, not hue.
 import type { DemoStrings, TraceMessage } from "./types";
 
 interface Props {
@@ -32,34 +32,36 @@ export default function MessagePlot({ messages, owner, ownerLabel, showOwner, s,
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="plot" role="img" aria-label={`${s.axisDate} × ${s.axisHour}: ${dated.length}`}>
-      <rect x={L} y={T} width={W - L - R} height={H - T - B} className="panel-bg" />
+      <path d={`M16,2H${W - 2}V${H - B + 10}H2V16Z`} className="sheet" />
       {months.map((m) => <line key={m} x1={px(m)} x2={px(m)} y1={T} y2={H - B} className="grid" />)}
       {HOURS.map((h) => <line key={h} x1={L} x2={W - R} y1={py(h)} y2={py(h)} className="grid" />)}
       {dated.map((m, i) => {
         const isOwner = showOwner && m.sender === owner;
         return (
-          <circle
+          <rect
             key={i}
-            className={`dot ${isOwner ? "owner" : "other"}`}
+            className={`dot ${isOwner || !showOwner ? "owner" : "other"}`}
             style={{ animationDelay: `${Math.min(i, 49) * 14}ms` }}
-            cx={px(Date.parse(m.sent_at.slice(0, 10)))}
-            cy={py(hourOf(m.sent_at))}
-            r={4.2}
+            x={px(Date.parse(m.sent_at.slice(0, 10))) - 2.6}
+            y={py(hourOf(m.sent_at)) - 5.5}
+            width="5.2"
+            height="11"
+            rx="0.8"
           >
             <title>{`${m.sent_at.slice(0, 16).replace("T", " ")} · ${m.sender === owner ? ownerLabel : s.others}`}</title>
-          </circle>
+          </rect>
         );
       })}
       {months.map((m) => <text key={m} x={px(m)} y={H - B + 16} textAnchor="middle" className="tick">{fmt.format(m)}</text>)}
       {HOURS.map((h) => <text key={h} x={L - 7} y={py(h) + 4} textAnchor="end" className="tick">{`${String(h).padStart(2, "0")}:00`}</text>)}
-      <text x={L + (W - L - R) / 2} y={H - 3} textAnchor="middle" className="axis">{s.axisDate}</text>
+
       {showOwner && (
         <g transform={`translate(${L + 8} ${T + 8})`} className="legend">
-          <rect width="150" height="44" className="legend-bg" />
-          <circle cx="12" cy="14" r="4.2" className="dot owner" />
-          <text x="24" y="18" className="tick">{ownerLabel}</text>
-          <circle cx="12" cy="32" r="4.2" className="dot other" />
-          <text x="24" y="36" className="tick">{s.others}</text>
+          <rect width="160" height="44" className="legend-bg" />
+          <rect x="9" y="8.5" width="5.2" height="11" rx="0.8" className="dot owner" />
+          <text x="24" y="18" className="legend-text">{ownerLabel}</text>
+          <rect x="9" y="26.5" width="5.2" height="11" rx="0.8" className="dot other" />
+          <text x="24" y="36" className="legend-text">{s.others}</text>
         </g>
       )}
     </svg>

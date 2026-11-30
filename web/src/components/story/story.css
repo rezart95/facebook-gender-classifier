@@ -1,0 +1,573 @@
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 0 clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+
+/* ── the stage ─────────────────────────────────────────── */
+.stage-wrap {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  align-items: center;
+  padding-block: 1rem;
+}
+.stage {
+  position: relative;
+  padding: clamp(0.5rem, 1.5vw, 1.25rem);
+  transition: background-color 700ms var(--ease);
+}
+.story.is-machine .stage {
+  background: var(--machine);
+}
+.stage-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.readout {
+  position: absolute;
+  top: -0.25rem;
+  right: clamp(0.5rem, 1.5vw, 1.25rem);
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--ink);
+  transition: color 700ms var(--ease);
+}
+.readout span {
+  color: var(--print);
+}
+.story.is-machine .readout {
+  top: 0.5rem;
+  color: var(--stock);
+}
+.story.is-machine .readout span {
+  color: var(--steel);
+}
+
+.layer {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 450ms var(--ease),
+    visibility 0s linear 450ms;
+}
+.layer.on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 600ms var(--ease) 120ms,
+    visibility 0s;
+}
+
+.sheet {
+  fill: var(--stock-hi);
+  filter: drop-shadow(0 6px 10px rgb(var(--lift) / 0.15));
+}
+.sheet.fresh {
+  fill: #ffffff;
+}
+.digit {
+  font-family: var(--dots);
+  font-size: 7px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: var(--print);
+  opacity: 0.55;
+}
+.colnum {
+  font-family: var(--dots);
+  font-size: 3px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: var(--print);
+  opacity: 0.6;
+}
+.interp {
+  font-family: var(--dots);
+  font-size: 8px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.tick {
+  font-family: var(--dots);
+  font-weight: 800;
+  font-size: 13px;
+  text-anchor: middle;
+  fill: var(--print);
+  transition: opacity 400ms var(--ease);
+}
+.tick.hour {
+  text-anchor: end;
+  font-size: 11px;
+}
+.tick.hide {
+  opacity: 0;
+}
+
+/* Messages: written ones stay punched, received ones turn to printed outlines when split. */
+.msg {
+  fill: var(--hole);
+  stroke: var(--print);
+  stroke-width: 0;
+  transition:
+    transform 1s var(--ease),
+    fill 500ms var(--ease),
+    stroke-width 500ms var(--ease),
+    opacity 400ms var(--ease);
+}
+.msg.got.split {
+  fill: transparent;
+  stroke-width: 1.6;
+}
+.msg.gone {
+  opacity: 0;
+}
+.divider {
+  stroke: var(--print);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+  opacity: 0;
+  transition: opacity 500ms var(--ease);
+}
+.band {
+  font-size: 15px;
+  fill: var(--ink);
+  opacity: 0;
+  transition: opacity 500ms var(--ease) 300ms;
+}
+.divider.show,
+.band.show {
+  opacity: 1;
+}
+
+/* Punches: a hole appears, squashed, in the order the keypunch reached it. */
+.hole {
+  fill: var(--hole);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hits.on .p,
+.rowcard.on .p {
+  animation: punch 240ms var(--ease) backwards;
+}
+.pid-piece.in .p {
+  animation: punch-pid 240ms var(--ease) backwards;
+}
+@keyframes punch {
+  from {
+    transform: scale(0.15, 0.05);
+    opacity: 0;
+  }
+}
+@keyframes punch-pid {
+  from {
+    transform: scale(0.15, 0.05);
+    opacity: 0;
+  }
+}
+.hit-key {
+  font-family: var(--mono);
+  font-size: 12px;
+  fill: var(--ink);
+}
+.count {
+  font-size: 15px;
+  fill: var(--print);
+}
+
+/* The name piece falls away; the pseudonym piece slides into its place. */
+.name-piece {
+  transition:
+    transform 900ms cubic-bezier(0.55, 0, 0.85, 0.4),
+    opacity 700ms ease-in 200ms;
+}
+.name-piece.fallen {
+  transform: translate(-40px, 260px) rotate(-14deg);
+  opacity: 0;
+}
+.pid-piece {
+  opacity: 0;
+  transform: translateY(-36px);
+  transition:
+    transform 700ms var(--ease) 600ms,
+    opacity 400ms var(--ease) 600ms;
+}
+.pid-piece.in {
+  opacity: 1;
+  transform: none;
+}
+.seam {
+  stroke: var(--print);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 2;
+  opacity: 0;
+  transition: opacity 400ms var(--ease) 900ms;
+}
+.seam.show {
+  opacity: 1;
+}
+/* The row card's field legend, set in HTML under the card so it stays legible at any width. */
+.legend {
+  position: absolute;
+  left: 5.5%;
+  right: 4%;
+  top: 74%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 450ms var(--ease),
+    visibility 0s linear 450ms;
+}
+.legend.on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 600ms var(--ease) 300ms,
+    visibility 0s;
+}
+.legend dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.15rem 1.25rem;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.legend dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--print) 45%, transparent);
+}
+.legend dt {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend dd {
+  margin: 0;
+  font-weight: 600;
+}
+.field-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--stamp);
+  opacity: 0;
+  transition: opacity 500ms var(--ease) 900ms;
+}
+.field-note.show {
+  opacity: 1;
+}
+
+/* The invented profile page (step 0): a 2015 profile's structure, drawn in the card's own inks. */
+.cover {
+  fill: var(--stock-lo);
+}
+.hatch {
+  stroke: var(--print);
+  stroke-width: 1;
+  opacity: 0.18;
+}
+.pf-file {
+  font-size: 13px;
+  fill: var(--print);
+}
+.avatar {
+  fill: var(--stock-hi);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.initials {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 80%;
+  font-size: 40px;
+  fill: var(--ink);
+}
+.pf-name {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 72%;
+  font-size: 34px;
+  fill: var(--ink);
+}
+.pf-fake {
+  font-size: 14px;
+  fill: var(--stamp);
+}
+.pf-rule {
+  stroke: var(--stock-lo);
+  stroke-width: 2;
+}
+.pf-tab {
+  font-family: var(--display);
+  font-stretch: 88%;
+  font-weight: 650;
+  font-size: 15px;
+  fill: var(--ink-2);
+}
+.pf-tab.now {
+  fill: var(--ink);
+  text-decoration: underline;
+}
+.pf-head {
+  font-family: var(--display);
+  font-stretch: 85%;
+  font-weight: 750;
+  font-size: 16px;
+  fill: var(--ink);
+}
+.pf-row {
+  font-family: var(--sans);
+  font-size: 15px;
+  fill: var(--ink);
+}
+.pf-label {
+  fill: none;
+  stroke: var(--stamp);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+.pf-note {
+  font-size: 13px;
+  fill: var(--stamp);
+}
+.pf-dot {
+  fill: var(--stock-lo);
+}
+.pf-line {
+  fill: var(--ink-2);
+  opacity: 0.55;
+}
+.pf-line.faint {
+  opacity: 0.28;
+}
+
+/* The female and male glyphs mark the two groups; drawn as strokes, in the machine's light ink. */
+.glyph circle,
+.glyph path {
+  fill: none;
+  stroke: var(--on-machine);
+  stroke-width: 5;
+  stroke-linecap: square;
+}
+.glyph.small circle,
+.glyph.small path {
+  stroke-width: 2.4;
+}
+
+/* The deck and the sorter. */
+.mini {
+  fill: var(--stock-hi);
+  stroke: var(--print);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+  transition: transform 1.2s var(--ease);
+}
+.well {
+  fill: none;
+  stroke: var(--steel);
+  stroke-width: 1;
+  opacity: 0.32;
+}
+.well.reject {
+  stroke-dasharray: 3 4;
+}
+.row-label {
+  font-size: 15px;
+  fill: var(--on-machine);
+}
+.axis-tick {
+  font-family: var(--dots);
+  font-weight: 700;
+  font-size: 13px;
+  text-anchor: middle;
+  fill: var(--steel);
+}
+.axis-name {
+  font-family: var(--sans);
+  font-size: 13px;
+  text-anchor: middle;
+  fill: var(--on-machine);
+}
+.curve {
+  fill: none;
+  stroke: var(--then);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s var(--ease) 200ms;
+}
+.curve.drawn {
+  stroke-dashoffset: 0;
+}
+.mini.miss {
+  fill: var(--stamp);
+  stroke: var(--stamp);
+}
+.pile-n {
+  font-size: 30px;
+  fill: var(--stock-hi);
+}
+.pile-miss {
+  font-size: 15px;
+  fill: #c3b3e6;
+}
+.pile-floor {
+  stroke: var(--steel);
+  stroke-width: 1.5;
+}
+.deck-note {
+  font-size: 14px;
+  fill: var(--stock);
+  opacity: 0;
+  transition: opacity 500ms var(--ease) 500ms;
+}
+.deck-note.show {
+  opacity: 1;
+}
+
+/* ── the steps ─────────────────────────────────────────── */
+.steps {
+  grid-column: 1;
+  grid-row: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.step {
+  min-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 2rem;
+  max-width: 34rem;
+  transition: opacity 400ms var(--ease);
+}
+.step:not(.current) {
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .step:not(.current) {
+    opacity: 1;
+  }
+}
+.step:first-child {
+  min-height: 80svh;
+}
+.step:last-child {
+  min-height: 100svh;
+}
+.step h3 {
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem);
+  font-stretch: 70%;
+  margin-bottom: 1rem;
+}
+.step p {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.fake-tag {
+  margin-top: 1rem !important;
+  align-self: start;
+  font-size: 0.9rem !important;
+  color: var(--stamp);
+  border: 2px solid var(--stamp);
+  padding: 0.15rem 0.5rem;
+}
+.figure-2019 {
+  --cut: 1.1rem;
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 0.75rem 0.6rem;
+}
+.figure-2019 img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
+.figure-2019 figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--then-print);
+}
+
+@media (max-width: 60rem) {
+  /* Block flow, so the pinned stage's containing block is the whole story. */
+  .story {
+    display: block;
+  }
+  .stage-wrap {
+    grid-column: 1;
+    height: auto;
+    top: 0;
+    z-index: 2;
+    padding-block: 0.5rem;
+    margin-inline: calc(-1 * var(--gutter) + 0.25rem);
+    background: var(--stock);
+  }
+  .steps {
+    grid-row: 2;
+  }
+  /* Text arrives directly under the pinned stage. */
+  .step {
+    min-height: 70svh;
+    justify-content: flex-start;
+    padding-block: 3svh 0;
+  }
+  .step:first-child,
+  .step:last-child {
+    min-height: 80svh;
+  }
+  .step:not(.current) {
+    opacity: 1;
+  }
+  .readout {
+    font-size: 0.9rem;
+  }
+  /* The stage renders at under half size here: SVG labels grow to stay readable. */
+  .tick {
+    font-size: 19px;
+  }
+  .tick.hour {
+    font-size: 17px;
+  }
+  .band,
+  .count {
+    font-size: 22px;
+  }
+  .hit-key {
+    font-size: 17px;
+  }
+  .row-label,
+  .deck-note {
+    font-size: 28px;
+  }
+  .axis-tick {
+    font-size: 30px;
+  }
+  .axis-name {
+    font-size: 24px;
+  }
+  .legend {
+    top: 73%;
+  }
+  .legend dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 0.7rem;
+    gap: 0 0.75rem;
+  }
+  .legend dl div:nth-child(n + 7) {
+    display: none;
+  }
+}

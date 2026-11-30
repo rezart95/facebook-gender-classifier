@@ -6,10 +6,15 @@ export interface Feature {
 }
 
 export interface ExplorerStrings {
-  mapping: string;
-  facet: string;
+  sortBy: string;
+  against: string;
+  splitBy: string;
   none: string;
   count: string;
   loading: string;
   loadError: string;
+  /** "{n}" is replaced by the number of cards with a missing value. */
+  rejected: string;
+  summary: string;
+  facets: Record<"wave" | "gender" | "relationship", string>;
 }

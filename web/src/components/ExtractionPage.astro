@@ -42,36 +42,48 @@ if (!trace.fake) throw new Error("the demo only ever renders a fake-profile trac
 <section class="wrap demo-page" aria-labelledby="demo-title">
   <h1 id="demo-title">{p.title}</h1>
   <p class="intro">{p.intro}</p>
-  <p class="fake-note"><span class="tag mono">fake = TRUE</span> {p.fakeNote}</p>
+  <p class="fake-note"><span class="tag">fake = true</span> <span>{p.fakeNote}</span></p>
   <ExtractionDemo client:visible data={data} s={demoStrings[lang]} locale={lang} />
   <p class="trace-link"><a href={`${REPO}/blob/main/data/demo/trace-fake-01.json`}>{p.traceLink}</a></p>
 </section>
 
 <style>
   .demo-page {
-    padding-top: clamp(2rem, 5vw, 3.5rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 8vw, 6rem);
   }
   h1 {
-    font-size: clamp(1.7rem, 1.1rem + 2vw, 2.5rem);
-    margin: 0 0 0.75rem;
+    font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.5rem);
+    font-stretch: 66%;
+    max-width: 15ch;
   }
   .intro {
     font-size: 1.0625rem;
-    margin: 0 0 0.75rem;
+    color: var(--ink-2);
+    margin: 1.25rem 0 1rem;
   }
   .fake-note {
-    font-size: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    font-size: 0.92rem;
     color: var(--ink-2);
-    margin: 0 0 1.75rem;
+    margin: 0 0 2rem;
   }
   .tag {
-    background: var(--strip);
-    color: var(--ink);
-    padding: 0.1rem 0.4rem;
-    margin-right: 0.35rem;
+    font-family: var(--dots);
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    color: var(--stamp);
+    border: 2px solid var(--stamp);
+    padding: 0.1rem 0.5rem;
+    transform: rotate(-2deg);
   }
   .trace-link {
     margin-top: 2rem;
-    font-size: 0.9375rem;
+    font-family: var(--display);
+    font-stretch: 90%;
+    font-weight: 650;
   }
 </style>

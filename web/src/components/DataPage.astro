@@ -11,18 +11,40 @@ interface Props {
 const { lang } = Astro.props;
 const copy = {
   en: {
-    title: "The synthetic dataset",
+    title: "Sort the deck yourself.",
     intro:
-      "367 synthetic participants and 577 features: the faithful 2019 features and the survey scales. Every row was drawn from a model of aggregate statistics of the anonymized data, then checked to sit no closer to a real participant than real participants sit to each other. Use it to explore the variables and the code, not to draw conclusions about the study.",
-    readme: "How it was made",
-    s: { mapping: "Plot mapping", facet: "Facet", none: "none", count: "count", loading: "loading the synthetic data…", loadError: "the synthetic data could not be loaded. Reload the page to try again." },
+      "367 synthetic participants and 577 features: the faithful 2019 features and the survey scales. Every card was drawn from a model of aggregate statistics of the anonymized data, then checked to sit no closer to a real participant than real participants sit to each other. Use it to explore the variables and the code, not to draw conclusions about the study.",
+    readme: "How the deck was made",
+    s: {
+      sortBy: "Sort by",
+      against: "Plot against",
+      splitBy: "Split pockets by",
+      none: "nothing",
+      count: "cards",
+      loading: "Loading the synthetic deck…",
+      loadError: "The synthetic deck could not be loaded. Reload the page to try again.",
+      rejected: "{n} cards without a value went to the reject pocket.",
+      summary: "n = {n} · mean {mean} · median {median}",
+      facets: { wave: "wave", gender: "label", relationship: "relationship" },
+    },
   },
   it: {
-    title: "Il dataset sintetico",
+    title: "Ordina il mazzo da solo.",
     intro:
-      "367 partecipanti sintetici e 577 variabili: le variabili fedeli al 2019 e le scale dei questionari. Ogni riga è generata da un modello di statistiche aggregate dei dati anonimizzati, poi verificata perché non sia più vicina a un partecipante reale di quanto i partecipanti reali lo siano tra loro. Serve a esplorare le variabili e il codice, non a trarre conclusioni sullo studio.",
-    readme: "Come è stato costruito",
-    s: { mapping: "Mappatura del grafico", facet: "Faccette", none: "nessuna", count: "conteggio", loading: "caricamento dei dati sintetici…", loadError: "impossibile caricare i dati sintetici. Ricarica la pagina per riprovare." },
+      "367 partecipanti sintetici e 577 variabili: le variabili fedeli al 2019 e le scale dei questionari. Ogni scheda è generata da un modello di statistiche aggregate dei dati anonimizzati, poi verificata perché non sia più vicina a un partecipante reale di quanto i partecipanti reali lo siano tra loro. Serve a esplorare le variabili e il codice, non a trarre conclusioni sullo studio.",
+    readme: "Come è stato costruito il mazzo",
+    s: {
+      sortBy: "Ordina per",
+      against: "Confronta con",
+      splitBy: "Dividi le tasche per",
+      none: "niente",
+      count: "schede",
+      loading: "Caricamento del mazzo sintetico…",
+      loadError: "Impossibile caricare il mazzo sintetico. Ricarica la pagina per riprovare.",
+      rejected: "{n} schede senza valore sono finite nella tasca degli scarti.",
+      summary: "n = {n} · media {mean} · mediana {median}",
+      facets: { wave: "ondata", gender: "etichetta", relationship: "relazione" },
+    },
   },
 }[lang];
 const features = catalogue.features.map((f) => ({ key: f.key, family: f.family, unit: f.unit, label: f[lang] }));
@@ -37,13 +59,16 @@ const s: ExplorerStrings = copy.s;
 
 <style>
   .data-page {
-    padding-top: clamp(2rem, 5vw, 3.5rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 8vw, 6rem);
   }
   h1 {
-    font-size: clamp(1.7rem, 1.1rem + 2vw, 2.5rem);
-    margin: 0 0 0.75rem;
+    font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.5rem);
+    font-stretch: 66%;
+    max-width: 14ch;
   }
   .intro {
-    margin: 0 0 1.75rem;
+    font-size: 1.0625rem;
+    color: var(--ink-2);
+    margin: 1.25rem 0 2.25rem;
   }
 </style>
