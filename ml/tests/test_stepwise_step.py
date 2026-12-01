@@ -7,8 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fbgc_ml.stepwise.step import ROWS_CHANGED, choose_move, stepwise
-from fbgc_ml.stepwise.tables import Candidate
+from fbgc_ml.stepwise.step import ROWS_CHANGED, stepwise
 
 R_STEP = Path(__file__).parent / "data" / "r" / "step"
 CASES = sorted(path.stem for path in R_STEP.glob("*.json"))
@@ -68,13 +67,18 @@ def test_r_keeps_a_refit_that_did_not_improve_the_aic() -> None:
     assert "using the 222/254 rows from a combined fit" in result.warnings
 
 
-def test_ties_keep_table_order_and_nan_goes_last() -> None:
-    none = Candidate("none", None, float("nan"), 10.0, 12.0)
-    first = Candidate("+", "a", 1.0, 8.0, 11.0)
-    second = Candidate("+", "b", 1.0, 8.0, 11.0)
-    broken = Candidate("+", "c", 1.0, float("nan"), float("nan"))
-    assert choose_move([none, broken, first, second]) == first
-    assert choose_move([none, Candidate("+", "z", 0.0, 1.0, 1.0)]) is None
+def test_the_refused_move_is_the_best_add_row_of_the_first_table() -> None:
+    case = fixture("synthetic_missing_error")
+    result = run(case)
+    add = case["states"][0]["add"]
+    best = min(
+        (aic, row) for row, aic in zip(add["rows"], add["aic"], strict=True) if row != "<none>"
+    )
+    refused = result.trace[-1]
+    assert refused.action == "error"
+    assert refused.feature_key == best[1]
+    assert refused.aic == pytest.approx(best[0], rel=RTOL)
+    assert result.warnings == case["warnings"]
 
 
 def test_a_start_term_outside_the_scope_is_refused() -> None:
