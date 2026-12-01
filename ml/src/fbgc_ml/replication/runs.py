@@ -23,6 +23,7 @@ from fbgc_ml.results.identity import fingerprint
 from fbgc_ml.rsample.sample import SampleKind
 from fbgc_ml.stats.hand_tests import HAND_VARIABLES, hand_metric_frame
 
+UNMAPPED = "no 2026 key: "  # stands in for a 2019 term the catalogue does not know
 MODEL_TYPE = "stepwise_logit"
 CV_SCHEME = "holdout of 70 (R sample); threshold by 10-fold CV on training rows, seed 2026"
 
@@ -47,8 +48,10 @@ def params(kind: SampleKind, seed: int) -> dict[str, object]:
 
 
 def to_2026(names: tuple[str, ...], data: AnalysisData) -> list[str]:
+    """The 2026 key of each 2019 name; a name without one becomes a column that does not exist,
+    so the run counts it as missing instead of silently shortening the model."""
     mapping = data.catalogue.legacy_to_key()
-    return [mapping[name] for name in names if name in mapping]
+    return [mapping.get(name, UNMAPPED + name) for name in names]
 
 
 def assemble(
@@ -91,7 +94,12 @@ def kind_check(legacy: Legacy2019, kind: SampleKind) -> dict[str, float]:
     """Training M count and the thesis model's confusion at 0.5 under one sampling kind."""
     split = r_split(len(legacy.table), kind)
     data = legacy.table.assign(**{RESPONSE: legacy.label.to_numpy()})
-    fit = fit_terms(data[split.train], RESPONSE, [t for t in THESIS_TERMS if t in data])
+    terms = [t for t in THESIS_TERMS if t in data]
+    fit = fit_terms(data[split.train], RESPONSE, terms)
     test = data[split.is_test]
     table = confusion(test[RESPONSE], predict_probability(fit, test), 0.5)
-    return {"train_m": float(legacy.label[split.train].sum()), **table}
+    return {
+        "train_m": float(legacy.label[split.train].sum()),
+        "thesis_terms_missing": float(len(THESIS_TERMS) - len(terms)),
+        **table,
+    }

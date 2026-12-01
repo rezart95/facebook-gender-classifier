@@ -38,6 +38,7 @@ class Outcome:
     tables: dict[str, pd.DataFrame] = field(default_factory=dict)
     paths: dict[str, StepResult] = field(default_factory=dict)
     probability: pd.Series | None = None  # thesis model, test rows (NaN where unscored)
+    thesis_missing: list[str] = field(default_factory=list)  # thesis terms not candidates
 
 
 def trace_table(result: StepResult) -> pd.DataFrame:
@@ -101,12 +102,17 @@ def replicate(
     outcome.paths["step_null"] = null_path
     outcome.tables["stepwise"] = trace_table(null_path)
     outcome.metrics.update(path_metrics("step_null", null_path))
-    if all(term in candidates for term in script_start):
+    unavailable = [term for term in script_start if term not in candidates]
+    outcome.metrics["model.script_path_available"] = float(not unavailable)
+    outcome.metrics["model.script_terms_missing"] = float(len(unavailable))
+    if not unavailable:
         script = stepwise(train, RESPONSE, candidates, start=script_start)
         outcome.paths["step_script"] = script
         outcome.metrics.update(path_metrics("step_script", script))
     terms = [term for term in thesis_terms if term in candidates]
+    outcome.thesis_missing = [term for term in thesis_terms if term not in candidates]
     outcome.metrics["model.thesis_terms_available"] = float(len(terms))
+    outcome.metrics["model.thesis_terms_missing"] = float(len(outcome.thesis_missing))
     fit = fit_terms(train, RESPONSE, terms)
     probability = predict_probability(fit, test)
     outcome.probability = probability

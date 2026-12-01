@@ -33,12 +33,19 @@ def with_pids(outcome: Outcome, pids: pd.Series, split: Split) -> dict[str, pd.D
     return {"predictions": predictions.dropna(subset=["probability"]), "split_2019": split_table}
 
 
+def use_2019_names(outcome: Outcome, data: AnalysisData) -> None:
+    """Name the missing thesis terms by their 2019 columns (the report may print those)."""
+    back = dict(zip(to_2026(THESIS_TERMS, data), THESIS_TERMS, strict=True))
+    outcome.thesis_missing = [back[term] for term in outcome.thesis_missing]
+
+
 def faithful_run(
     data: AnalysisData, legacy: Legacy2019, pid_map: dict[str, str], kind: SampleKind, commit: str
 ) -> ReplicationRun:
     full = r_split(len(legacy.table), kind)
     pids = legacy.codes.map(pid_map)
-    known = (pids.notna() & pids.isin(data.features.index)).to_numpy()
+    shared = legacy.codes.duplicated(keep=False)  # one P-ID could land in train and in test
+    known = (pids.notna() & pids.isin(data.features.index) & ~shared).to_numpy()
     pids = pids[known].reset_index(drop=True)
     split = Split([], full.is_test[known])
     rows = pd.Index(pids.astype(str))
@@ -47,7 +54,9 @@ def faithful_run(
     outcome = replicate(
         table, label, split, to_2026(THESIS_TERMS, data), to_2026(SCRIPT_START, data)
     )
+    use_2019_names(outcome, data)
     outcome.metrics["data.rows_without_pid"] = float((~known).sum())
+    outcome.metrics["faithful.duplicate_codes"] = float(shared.sum())
     frame = table.assign(y=label, pid=pids)
     run = run_record("2026", "private", kind, SPLIT_SEED, frame, commit)
     return ReplicationRun(
@@ -64,6 +73,7 @@ def synthetic_run(data: AnalysisData, commit: str) -> ReplicationRun:
     kind = SampleKind.REJECTION
     split = r_split(len(table), kind, seed=SYNTHETIC_SPLIT_SEED)
     outcome = replicate(table, y, split, to_2026(THESIS_TERMS, data), to_2026(SCRIPT_START, data))
+    use_2019_names(outcome, data)
     frame = table.assign(y=y, pid=pids)
     run = run_record("2026", "synthetic", kind, SYNTHETIC_SPLIT_SEED, frame, commit)
     return ReplicationRun(

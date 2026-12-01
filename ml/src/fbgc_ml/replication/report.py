@@ -8,7 +8,12 @@ from __future__ import annotations
 
 from fbgc_ml.replication.report_items import item_rows, metrics_of
 from fbgc_ml.replication.runs import ReplicationRun
-from fbgc_ml.replication.thesis import NULL_AIC, training_males_from_null_aic
+from fbgc_ml.replication.thesis import (
+    NULL_AIC,
+    SCRIPT_START,
+    THESIS_TERMS,
+    training_males_from_null_aic,
+)
 
 
 def kind_lines(checks: dict[str, dict[str, float]]) -> list[str]:
@@ -22,11 +27,31 @@ def kind_lines(checks: dict[str, dict[str, float]]) -> list[str]:
         lines.append(
             f"- {kind}: {check['train_m']:.0f} M in training; at 0.5 tn fp fn tp = "
             f"{check['tn']:.0f} {check['fp']:.0f} {check['fn']:.0f} {check['tp']:.0f}"
+            + (
+                f"; thesis terms missing: {check['thesis_terms_missing']:.0f}"
+                if check["thesis_terms_missing"]
+                else ""
+            )
         )
     lines.append(
         "If no kind gives that training count, the rows are not in the 2019 order (or the "
         "labels differ), and every item that depends on the split differs with it."
     )
+    return lines
+
+
+def lost_term_lines(run: ReplicationRun) -> list[str]:
+    """What a run could not use: thesis terms absent from the data, a skipped script path."""
+    lines, lost = [], run.outcome.thesis_missing
+    if lost:
+        lines.append(
+            f"- thesis terms missing: {len(lost)} of {len(THESIS_TERMS)}: {', '.join(lost)}"
+        )
+    if metrics_of(run)["model.script_path_available"] == 0.0:
+        n = metrics_of(run)["model.script_terms_missing"]
+        lines.append(
+            f"- script path skipped: {n:.0f} of {len(SCRIPT_START)} start terms unavailable"
+        )
     return lines
 
 
@@ -40,6 +65,7 @@ def missing_value_lines(run: ReplicationRun) -> list[str]:
         terms = ", ".join(script.model.terms)
         lines.append(f"- step() from the script's five-term model: {script.stopped}; {terms}")
     lines.append(f"- thesis model rows in use: {metrics_of(run)['model.n_used']:.0f} of 254")
+    lines += lost_term_lines(run)
     return lines
 
 
@@ -48,10 +74,12 @@ def faithful_lines(faithful: ReplicationRun) -> list[str]:
     return [
         "## 2026 faithful features, same people and split",
         "",
-        f"- rows without a P-ID: {f['data.rows_without_pid']:.0f}",
+        f"- rows without a P-ID: {f['data.rows_without_pid']:.0f} "
+        f"({f['faithful.duplicate_codes']:.0f} of them share a 2019 code)",
         f"- thesis model AIC {f['model.aic']:.4f} on {f['model.n_used']:.0f} rows",
         f"- test accuracy at 0.5: {f['test.accuracy_at_0.5']:.3f}; the CV-chosen threshold "
         f"{f['cv.threshold']:.2f} scores {f['cv.test_accuracy']:.3f}",
+        *lost_term_lines(faithful),
         "",
     ]
 
