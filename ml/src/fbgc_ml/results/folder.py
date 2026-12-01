@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -74,17 +75,33 @@ def new_run(
 
 
 def write_results(root: Path, results: RunResults) -> Path:
+    """Replace the run's folder; a failure leaves the previous folder as it was."""
     check_run(results.run)
     folder = root / results.run_id
-    if folder.exists():
-        shutil.rmtree(folder)
-    folder.mkdir(parents=True)
-    text = json.dumps(results.run, indent=2, sort_keys=True, default=str) + "\n"
-    (folder / RUN_FILE).write_text(text, encoding="utf-8", newline="\n")
+    checked = {}
     for name, frame in sorted(results.tables.items()):
-        table = conform(name, frame)
-        check_table(name, table)
-        table.to_parquet(folder / f"{name}.parquet", index=False)
+        checked[name] = conform(name, frame)
+        check_table(name, checked[name])
+    root.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=root))
+    backup = staging.with_name(f"{staging.name}-old")
+    try:
+        text = json.dumps(results.run, indent=2, sort_keys=True, default=str) + "\n"
+        (staging / RUN_FILE).write_text(text, encoding="utf-8", newline="\n")
+        for name, table in checked.items():
+            table.to_parquet(staging / f"{name}.parquet", index=False)
+        if folder.exists():
+            folder.rename(backup)
+        try:
+            staging.rename(folder)
+        except OSError:
+            if backup.exists():
+                backup.rename(folder)
+            raise
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    shutil.rmtree(backup, ignore_errors=True)
     return folder
 
 

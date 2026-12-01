@@ -6,6 +6,7 @@ Numbers are float64 (counts are int64, an optional fold is a nullable Int64); te
 
 from __future__ import annotations
 
+import re
 from typing import Any, cast
 
 import pandas as pd
@@ -70,6 +71,9 @@ RUN_FIELDS = (
 )
 ERAS = frozenset({"2019", "2026"})
 SOURCES = frozenset({"synthetic", "private"})
+RUN_ID = re.compile(
+    "(?:{})-[a-z_]+-(?:{})-[0-9a-f]{{8}}".format("|".join(sorted(ERAS)), "|".join(sorted(SOURCES)))
+)
 
 
 class ResultsError(ValueError):
@@ -78,7 +82,9 @@ class ResultsError(ValueError):
 
 def conform(name: str, frame: pd.DataFrame) -> pd.DataFrame:
     """The frame with exactly the schema's columns, in order, cast to the schema's dtypes."""
-    schema = TABLES[name]
+    schema = TABLES.get(name)
+    if schema is None:
+        raise ResultsError(f"unknown results table: {name}")
     missing = [column for column in schema if column not in frame.columns]
     if missing:
         raise ResultsError(f"{name}: missing columns {missing}")
@@ -111,3 +117,5 @@ def check_run(run: dict) -> None:
         raise ResultsError(f"run.json misses {missing}")
     if run["era"] not in ERAS or run["source"] not in SOURCES:
         raise ResultsError("run.json has an unknown era or source")
+    if not isinstance(run["run_id"], str) or not RUN_ID.fullmatch(run["run_id"]):
+        raise ResultsError(f"run.json has an invalid run_id: {run['run_id']!r}")
