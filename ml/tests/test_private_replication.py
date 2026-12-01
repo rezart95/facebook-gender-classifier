@@ -2,7 +2,8 @@
 
 Marked private: deselected by default and never run in CI. The controller runs it in Task 21
 with FBGC_2019_FEATURES, FBGC_2019_SCALES and FBGC_2019_INFO set to the three 2019 files.
-Only aggregates appear in an assertion message.
+Only aggregates appear in an assertion message: no assertion compares a frame, a Series or
+their shapes (pytest would print the rows), and `legacy` itself is never an operand.
 """
 
 import os
@@ -29,7 +30,7 @@ def legacy() -> Legacy2019:
 
 
 def test_the_merged_table_has_the_2019_layout(legacy: Legacy2019) -> None:
-    assert legacy.table.shape[0] == 324
+    assert legacy.report["rows"] == 324  # a count: a failure must not print the table
     assert legacy.report["labels"] == {"M": 63, "F": 261}
 
 

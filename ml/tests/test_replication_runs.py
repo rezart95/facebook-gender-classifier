@@ -126,16 +126,11 @@ def test_the_report_says_which_thesis_terms_and_script_terms_were_lost(legacy_bu
         legacy_run(merged, SampleKind.REJECTION, "x"), {}, {}, full
     )
     lost = THESIS_TERMS[0]
-    thin = replace(data, features=data.features.drop(columns=["msg_contacts_female_share"]))
+    thin = replace(data, features=data.features.drop(columns=["msg_contacts_female_share"]).copy())
     faithful = faithful_run(thin, merged, pid_map, SampleKind.REJECTION, "abc")
-    legacy = legacy_run(
-        replace(merged, table=merged.table.drop(columns=[lost])), SampleKind.ROUNDING, "x"
-    )
-    checks = {
-        "rounding": kind_check(
-            replace(merged, table=merged.table.drop(columns=[lost])), SampleKind.ROUNDING
-        )
-    }
+    without = replace(merged, table=merged.table.drop(columns=[lost]).copy())
+    legacy = legacy_run(without, SampleKind.ROUNDING, "x")
+    checks = {"rounding": kind_check(without, SampleKind.ROUNDING)}
     assert checks["rounding"]["thesis_terms_missing"] == 1
     text = render_report(legacy, checks, {}, faithful)
     expected = f"thesis terms missing: 1 of 8: {lost}"

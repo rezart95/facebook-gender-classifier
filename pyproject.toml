@@ -48,6 +48,9 @@ testpaths = ["core/tests", "pipeline/tests", "ml/tests", "tools/tests"]
 markers = ["private: needs the private data zone; never runs in CI"]
 addopts = "-m 'not private' --import-mode=importlib"
 pythonpath = ["tools"]
+filterwarnings = [
+  "ignore:The ``noload`` loader strategy is deprecated:sqlalchemy.exc.SADeprecationWarning",
+]
 
 [tool.pyright]
 pythonVersion = "3.12"
