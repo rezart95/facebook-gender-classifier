@@ -10,6 +10,7 @@ resolution-markers = [
 [manifest]
 members = [
     "fbgc-core",
+    "fbgc-ml",
     "fbgc-pipeline",
     "fbgc-workspace",
 ]
@@ -109,6 +110,33 @@ requires-dist = [
 ]
 
 [[package]]
+name = "fbgc-ml"
+version = "0.1.0"
+source = { editable = "ml" }
+dependencies = [
+    { name = "fbgc-core" },
+    { name = "fbgc-pipeline" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "scipy" },
+    { name = "sqlalchemy" },
+    { name = "typer" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fbgc-core", editable = "core" },
+    { name = "fbgc-pipeline", editable = "pipeline" },
+    { name = "numpy", specifier = ">=2.0" },
+    { name = "pandas", specifier = ">=2.2" },
+    { name = "pyarrow", specifier = ">=18" },
+    { name = "scipy", specifier = ">=1.14" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
+    { name = "typer", specifier = ">=0.15" },
+]
+
+[[package]]
 name = "fbgc-pipeline"
 version = "0.1.0"
 source = { editable = "pipeline" }
@@ -145,6 +173,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fbgc-core" },
+    { name = "fbgc-ml" },
     { name = "fbgc-pipeline" },
 ]
 
@@ -163,6 +192,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fbgc-core", editable = "core" },
+    { name = "fbgc-ml", editable = "ml" },
     { name = "fbgc-pipeline", editable = "pipeline" },
 ]
 

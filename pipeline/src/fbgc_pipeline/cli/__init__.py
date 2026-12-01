@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from importlib.metadata import entry_points
+
 from fbgc_pipeline.cli.anonymization import anonymize
 from fbgc_pipeline.cli.app import app
 from fbgc_pipeline.cli.database import load
@@ -19,5 +21,16 @@ app.command("synth-data")(synth_data)
 app.command("fake-profiles")(fake_profiles)
 app.command()(trace)
 app.command()(load)
+
+PLUGIN_GROUP = "fbgc.commands"
+
+
+def register_plugins() -> None:
+    """Add command groups that other workspace packages declare (`fbgc ml` from fbgc_ml)."""
+    for entry in sorted(entry_points(group=PLUGIN_GROUP), key=lambda found: found.name):
+        app.add_typer(entry.load(), name=entry.name)
+
+
+register_plugins()
 
 __all__ = ["app"]
