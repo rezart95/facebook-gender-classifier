@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-01T21:27:27+00:00",
+  "cv_scheme": "holdout of 70 (R sample); threshold by 10-fold CV on training rows, seed 2026",
+  "era": "2026",
+  "fingerprint": "7eb5a73de18ff89f4bebb44085d17fd76808cf33a5c6473c201207ac5d4ef742",
+  "git_commit": "115d0e9e5475ebf3941d3b36c32c876b203c696b",
+  "kind": "replication",
+  "mlflow_run_id": null,
+  "model_type": "stepwise_logit",
+  "params": {
+    "direction": "both",
+    "k": 2,
+    "sample_kind": "rejection",
+    "split_seed": 50,
+    "start": "null",
+    "test_size": 70,
+    "thesis_terms": [
+      "msg_MFprops.femmine",
+      "msg_freq_ore.04",
+      "others_personal.oppresso",
+      "others_grp.conto",
+      "wall_freq_ore.00",
+      "wall_freq_giorni.domenic",
+      "wall_azioni.w_nuovaFoto",
+      "others_grp.senti"
+    ]
+  },
+  "run_id": "2026-replication-synthetic-af70be22",
+  "seed": 50,
+  "source": "synthetic"
+}
