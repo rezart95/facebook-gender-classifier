@@ -57,9 +57,12 @@ def fold_of(n: int, folds: int = CV_FOLDS, seed: int = CV_SEED) -> np.ndarray:
 
 
 def choose_threshold(y: pd.Series, probability: pd.Series) -> tuple[float, float]:
-    """The accuracy-maximising threshold on 0.01..0.99; ties go to the one nearest 0.5."""
+    """The accuracy-maximising threshold on 0.01..0.99; ties go to the one nearest 0.5, and
+    equidistant ties (0.42 and 0.58) to the smaller. The distance is rounded: on the 0.01 grid
+    the two distances differ only by float noise."""
     scores = [
-        (accuracy(confusion(y, probability, float(t))), -abs(t - 0.5), -t) for t in THRESHOLDS
+        (accuracy(confusion(y, probability, float(t))), -round(abs(t - 0.5), 6), -t)
+        for t in THRESHOLDS
     ]
     best = max(range(len(THRESHOLDS)), key=lambda i: scores[i])
     return float(THRESHOLDS[best]), scores[best][0]

@@ -61,6 +61,15 @@ def test_choose_threshold_breaks_ties_towards_one_half() -> None:
     assert choose_threshold(y, p) == (0.5, 1.0)
 
 
+@pytest.mark.parametrize("low", [0.42, 0.45])
+def test_choose_threshold_equidistant_ties_go_to_the_smaller(low: float) -> None:
+    # accuracy is 0.5 for t <= low and for t >= 1 - low, and 0 in between: the two plateaus
+    # are symmetric about 0.5, and abs(t - 0.5) differs between them only by float noise
+    y = pd.Series([1.0, 0.0])
+    p = pd.Series([low + 0.005, 1 - low - 0.005])
+    assert choose_threshold(y, p) == (low, 0.5)
+
+
 def test_balance_counts_the_scored_rows() -> None:
     y = pd.Series([1.0, 0.0, 0.0, 1.0])
     p = pd.Series([0.3, np.nan, 0.2, 0.9])
