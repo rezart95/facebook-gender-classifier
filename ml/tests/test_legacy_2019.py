@@ -1,10 +1,10 @@
 """Rebuilding the 2019 merged table from a fake bundle (invented RData files only)."""
 
-import pandas as pd
 import pyreadr
 import pytest
 
 from fbgc_ml.data.legacy_2019 import LegacyLayoutError, build_merged, load_legacy_2019
+from fbgc_pipeline.validate.legacy_table import read_legacy_gender_rows
 
 
 def test_the_merged_table_has_the_2019_shape(legacy_bundle) -> None:
@@ -17,12 +17,21 @@ def test_the_merged_table_has_the_2019_shape(legacy_bundle) -> None:
     assert merged.report["scale_columns_dropped_2019"] == legacy_bundle.scale_columns[33:57]
 
 
+def test_the_info_reader_returns_only_the_code_and_the_label(legacy_bundle) -> None:
+    rows, width = read_legacy_gender_rows(legacy_bundle.info)
+    assert rows.columns.tolist() == ["CODICE.ZIP", "sesso"]
+    assert width == 9
+    cells = [str(value) for value in rows.to_numpy().ravel()]
+    assert not any("invented-" in value for value in cells)
+
+
 def test_nothing_from_the_info_table_but_the_label_survives(legacy_bundle) -> None:
     merged = load_legacy_2019(legacy_bundle.features, legacy_bundle.scales, legacy_bundle.info)
     assert "msg_MFprops.maschi" not in merged.table.columns
     assert not any(c in merged.table.columns for c in ("nome", "email", "sesso", "CODICE.ZIP"))
-    cells = merged.table.to_numpy().ravel().tolist()
-    assert not any(str(value).startswith("invented-") for value in cells)
+    leaked = [str(value) for value in merged.report.values()] + merged.codes.astype(str).tolist()
+    assert not any("invented-" in value for value in leaked)
+    assert "invented-" not in repr(merged)  # codes and table stay out of the repr
 
 
 def test_scales_join_by_first_match_and_codes_are_normalised(legacy_bundle) -> None:
@@ -45,8 +54,19 @@ def test_a_position_without_a_duplicate_is_refused(legacy_bundle) -> None:
 def test_a_missing_label_is_refused(legacy_bundle) -> None:
     features = next(iter(pyreadr.read_r(str(legacy_bundle.features)).values()))
     info = next(iter(pyreadr.read_r(str(legacy_bundle.info)).values()))[["CODICE.ZIP", "sesso"]]
-    info = pd.concat([info.iloc[:300], info.iloc[[300]], info.iloc[301:]], ignore_index=True)
-    info.loc[0, "sesso"] = "?"
+    info.loc[info["CODICE.ZIP"] == features["CODICE.ZIP"].iloc[0], "sesso"] = "?"
     scales = next(iter(pyreadr.read_r(str(legacy_bundle.scales)).values()))
     with pytest.raises(LegacyLayoutError, match="no M/F label"):
         build_merged(features, info, scales, 9)
+
+
+def test_a_missing_code_or_dropped_column_is_a_layout_error(legacy_bundle) -> None:
+    features = next(iter(pyreadr.read_r(str(legacy_bundle.features)).values()))
+    info = next(iter(pyreadr.read_r(str(legacy_bundle.info)).values()))[["CODICE.ZIP", "sesso"]]
+    scales = next(iter(pyreadr.read_r(str(legacy_bundle.scales)).values()))
+    with pytest.raises(LegacyLayoutError, match="msg_MFprops.maschi"):
+        build_merged(features.drop(columns=["msg_MFprops.maschi"]), info, scales, 9)
+    with pytest.raises(LegacyLayoutError, match="CODICE.ZIP"):
+        build_merged(features, info.drop(columns=["CODICE.ZIP"]), scales, 9)
+    with pytest.raises(LegacyLayoutError, match="CODICE.ZIP"):
+        build_merged(features, info, scales.drop(columns=["CODICE.ZIP"]), 9)

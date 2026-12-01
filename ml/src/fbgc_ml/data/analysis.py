@@ -57,7 +57,8 @@ def _require_ids(pids: pd.Series, pattern: str, kind: str) -> None:
 
 
 def load_synthetic(folder: Path, catalogue: Catalogue | None = None) -> AnalysisData:
-    catalogue = catalogue or default_catalogue()
+    if catalogue is None:
+        catalogue = default_catalogue()
     people = pd.read_csv(folder / "participants.csv", dtype={"pid": str, "gender": str})
     wide = pd.read_parquet(folder / "features.parquet").set_index("pid")
     _require_ids(people["pid"], SYNTHETIC_ID, "synthetic S-IDs")
@@ -67,7 +68,8 @@ def load_synthetic(folder: Path, catalogue: Catalogue | None = None) -> Analysis
 
 
 def load_private(folder: Path, catalogue: Catalogue | None = None) -> AnalysisData:
-    catalogue = catalogue or default_catalogue()
+    if catalogue is None:
+        catalogue = default_catalogue()
     people = pd.read_parquet(folder / "participants.parquet")
     long = pd.read_parquet(folder / "features_long.parquet")
     _require_ids(pd.concat([people["pid"], long["pid"]]), PRIVATE_ID, "private P-IDs")

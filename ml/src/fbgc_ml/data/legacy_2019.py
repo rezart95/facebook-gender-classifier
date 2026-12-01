@@ -40,10 +40,16 @@ class LegacyLayoutError(ValueError):
 
 @dataclass(frozen=True)
 class Legacy2019:
-    table: pd.DataFrame  # the merged explanatory columns, 2019 row order, RangeIndex
+    table: pd.DataFrame = field(repr=False)  # merged explanatory columns, 2019 row order
     label: pd.Series  # 1.0 for M, 0.0 for F
-    codes: pd.Series  # normalised folder codes, in memory only
+    codes: pd.Series = field(repr=False)  # normalised folder codes, in memory only
     report: dict[str, object] = field(default_factory=dict)
+
+
+def require_columns(frame: pd.DataFrame, names: list[str], what: str) -> None:
+    missing = [name for name in names if name not in frame.columns]
+    if missing:
+        raise LegacyLayoutError(f"{what}: {len(missing)} expected column(s) missing: {missing}")
 
 
 def drop_duplicate_row(frame: pd.DataFrame, position: int, what: str) -> tuple[pd.DataFrame, str]:
@@ -85,6 +91,9 @@ def build_merged(
 ) -> Legacy2019:
     if info_width != INFO_COLUMNS:
         raise LegacyLayoutError(f"the info table has {info_width} columns, not {INFO_COLUMNS}")
+    require_columns(info, [LEGACY_CODE_COLUMN, "sesso"], "the info table")
+    require_columns(features, [LEGACY_CODE_COLUMN, DROPPED_FEATURE], "the feature table")
+    require_columns(scales, [LEGACY_CODE_COLUMN], "the scale file")
     info, info_dropped = drop_duplicate_row(info, info_row, "info table")
     features, feature_dropped = drop_duplicate_row(features, feature_row, "feature table")
     codes = features[LEGACY_CODE_COLUMN].astype(str)
@@ -97,7 +106,9 @@ def build_merged(
     scale_values, dropped = scale_part(scales, scale_rows)
     own = features.drop(columns=[LEGACY_CODE_COLUMN, DROPPED_FEATURE]).reset_index(drop=True)
     if own.shape[1] != FEATURE_COLUMNS:
-        raise LegacyLayoutError(f"the feature table has {own.shape[1]} columns, not 528")
+        raise LegacyLayoutError(
+            f"the feature table has {own.shape[1]} columns, not {FEATURE_COLUMNS}"
+        )
     clash = sorted(set(own.columns) & set(scale_values.columns))
     scale_values = scale_values.rename(columns={name: f"{name}.1" for name in clash})
     table = pd.concat([own, scale_values], axis=1).copy()  # one block, not 600
