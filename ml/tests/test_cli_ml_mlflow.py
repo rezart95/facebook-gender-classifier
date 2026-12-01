@@ -26,8 +26,7 @@ def test_the_tracked_chain_records_the_mlflow_run_id(
         module = sys.modules[f"fbgc_ml.cli.{name}"]
         monkeypatch.setattr(module, "mlflow_store", lambda source: store)
     out = tmp_path / "results"
-    output = invoke("replicate", "--source", "synthetic", "--out", str(out)).output
-    replicate = json.loads(output[output.index("{") :])  # MLflow logs its set-up first
+    replicate = json.loads(invoke("replicate", "--source", "synthetic", "--out", str(out)).stdout)
     invoke("group-tests", "--source", "synthetic", "--resamples", "5", "--out", str(out))
     assert store.exists()
     runs = [json.loads(p.read_text("utf-8")) for p in sorted(out.glob("*/run.json"))]

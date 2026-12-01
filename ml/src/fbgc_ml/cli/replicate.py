@@ -17,6 +17,7 @@ from fbgc_ml.cli.common import (
     Source,
     commit,
     echo_json,
+    ensure_private_out,
     finish,
     mlflow_store,
     results_root,
@@ -70,6 +71,7 @@ def run_private(
     store: bool,
     out: Path | None,
 ) -> None:
+    ensure_private_out(Source.PRIVATE, out)
     ensure_outside_repo(*paths)
     zone = private_zone()
     try:
@@ -106,7 +108,9 @@ def replicate(
     features: Path | None = typer.Option(None, help="dati_mess_wall_parole.RData (private)."),
     scales: Path | None = typer.Option(None, help="datiScale_w1w2.Rdata (private)."),
     info: Path | None = typer.Option(None, help="dati_info.RData (private)."),
-    extraction: Path | None = typer.Option(None, help="Extraction Parquet (default: latest)."),
+    extraction: Path | None = typer.Option(
+        None, help="Extraction Parquet (default: the fixed faithful one)."
+    ),
     no_mlflow: bool = typer.Option(False, "--no-mlflow", help="Skip MLflow tracking."),
     out: Path | None = typer.Option(None, help="Results root (default by source)."),
 ) -> None:

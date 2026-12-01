@@ -12,6 +12,7 @@ from pathlib import Path
 
 import typer
 
+from fbgc_core.settings import is_inside
 from fbgc_ml.results.folder import RunResults, git_commit, write_results
 from fbgc_ml.tracking.mlflow_log import log_run
 from fbgc_pipeline.cli.common import private_zone, repo_root
@@ -27,6 +28,15 @@ class Source(StrEnum):
 
 def synthetic_dir() -> Path:
     return repo_root() / "data" / "synthetic"
+
+
+def ensure_private_out(source: Source, given: Path | None) -> None:
+    """Outputs keyed by real people are written only under FBGC_PRIVATE_DIR (check this first)."""
+    if source is not Source.PRIVATE or given is None:
+        return
+    if not is_inside(given, private_zone().private_dir):
+        typer.echo("refusing --out: a private run writes only inside FBGC_PRIVATE_DIR")
+        raise typer.Exit(1)
 
 
 def results_root(source: Source, given: Path | None) -> Path:

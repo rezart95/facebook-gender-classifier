@@ -14,9 +14,15 @@ import pandas as pd
 import pyreadr
 import pytest
 
+from fbgc_core.catalogue import default_catalogue
+from fbgc_ml.data.legacy_2019 import load_legacy_2019
+from fbgc_pipeline.anonymize.pseudonyms import profile_pids, usable_profiles
+from fbgc_pipeline.extract.options import FaithfulOptions
+
 COLUMNS_FILE = Path(__file__).resolve().parents[2] / "core/tests/data/legacy_2019_columns.txt"
 CODE = "CODICE.ZIP"
 PEOPLE = 324
+SECRET = "fake-secret-" + "z" * 40
 SIGNAL = (
     "msg_freq_ore.04",
     "others_personal.oppresso",
@@ -90,3 +96,50 @@ def legacy_bundle(tmp_path: Path) -> LegacyBundle:
     scales, columns = scale_frame(rng)
     pyreadr.write_rdata(str(paths["scales"]), scales, df_name="dati")
     return LegacyBundle(paths["features"], paths["scales"], paths["info"], list(y), columns)
+
+
+def fake_private_zone(bundle, private: Path) -> None:
+    """An extraction table and anonymized tables for the fake people (one has no export)."""
+    merged = load_legacy_2019(bundle.features, bundle.scales, bundle.info)
+    gender = merged.label.map({1.0: "M", 0.0: "F"})
+    profiles = pd.DataFrame(
+        {"folder_code": merged.codes, "wave": 1, "status": "ok", "gender": gender}
+    ).iloc[1:]
+    (private / "extract").mkdir(parents=True)
+    profiles.to_parquet(private / "extract" / f"faithful_{FaithfulOptions().label}.parquet")
+    usable = usable_profiles(profiles)
+    pids = profile_pids(usable, SECRET)
+    people = pd.DataFrame(
+        {
+            "pid": pids,
+            "wave": 1,
+            "gender": usable["gender"].to_numpy(),
+            "age_band": "all",
+            "relationship": "unknown",
+            "has_messages": True,
+            "has_survey": True,
+        }
+    )
+    to_key = default_catalogue().legacy_to_key()
+    columns = [c for c in merged.table.columns if c in to_key]
+    wide = merged.table.iloc[1:][columns].rename(columns=to_key).assign(pid=pids)
+    long = wide.melt(id_vars="pid", var_name="feature_key", value_name="value").dropna()
+    (private / "anonymized").mkdir()
+    people.to_parquet(private / "anonymized" / "participants.parquet", index=False)
+    long.to_parquet(private / "anonymized" / "features_long.parquet", index=False)
+
+
+@pytest.fixture
+def zone(legacy_bundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    private = tmp_path / "private"
+    (tmp_path / "raw").mkdir()
+    fake_private_zone(legacy_bundle, private)
+    monkeypatch.setenv("FBGC_RAW_DIR", str(tmp_path / "raw"))
+    monkeypatch.setenv("FBGC_PRIVATE_DIR", str(private))
+    monkeypatch.setenv("FBGC_ID_SECRET", SECRET)
+    return private
+
+
+@pytest.fixture
+def id_secret() -> str:
+    return SECRET
