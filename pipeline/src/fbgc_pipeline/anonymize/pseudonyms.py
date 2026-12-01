@@ -11,6 +11,8 @@ import hashlib
 import hmac
 from collections.abc import Sequence
 
+import pandas as pd
+
 
 def pid_key(wave: int, folder_code: str) -> str:
     return f"{int(wave)}:{folder_code}"
@@ -29,3 +31,15 @@ def pseudonymous_ids(keys: Sequence[str], secret: str) -> list[str]:
     for rank, index in enumerate(sorted(range(len(keys)), key=digests.__getitem__), start=1):
         ids[index] = f"P{rank:0{width}d}"
     return ids
+
+
+def usable_profiles(profiles: pd.DataFrame) -> pd.DataFrame:
+    """The extracted rows with a gender label: exactly the rows that receive a P-ID."""
+    extracted = profiles[profiles["status"] == "ok"]
+    return extracted[extracted["gender"].notna()].reset_index(drop=True)
+
+
+def profile_pids(usable: pd.DataFrame, secret: str) -> list[str]:
+    """The P-ID of each usable row, in row order (keyed by wave and folder code)."""
+    keys = [pid_key(w, c) for w, c in zip(usable["wave"], usable["folder_code"], strict=True)]
+    return pseudonymous_ids(keys, secret)

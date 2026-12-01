@@ -1,0 +1,93 @@
+"""The replication report: every thesis number next to the rerun, and the diagnosis of gaps.
+
+Aggregates only (counts, AICs, estimates, test statistics, 2019 column names); never a code,
+a P-ID or a row. Diagnosis order for a gap: sampling kind, row order, missing-value handling.
+"""
+
+from __future__ import annotations
+
+from fbgc_ml.replication.report_items import item_rows, metrics_of
+from fbgc_ml.replication.runs import ReplicationRun
+from fbgc_ml.replication.thesis import NULL_AIC, training_males_from_null_aic
+
+
+def kind_lines(checks: dict[str, dict[str, float]]) -> list[str]:
+    """Per sampling kind: the training M count and the thesis model's confusion at 0.5."""
+    expected = training_males_from_null_aic()
+    lines = [
+        f"The null AIC {NULL_AIC} implies {expected} M among the 254 training rows; the thesis "
+        "model at 0.5 gave tn fp fn tp = 44 5 10 3."
+    ]
+    for kind, check in checks.items():
+        lines.append(
+            f"- {kind}: {check['train_m']:.0f} M in training; at 0.5 tn fp fn tp = "
+            f"{check['tn']:.0f} {check['fp']:.0f} {check['fn']:.0f} {check['tp']:.0f}"
+        )
+    lines.append(
+        "If no kind gives that training count, the rows are not in the 2019 order (or the "
+        "labels differ), and every item that depends on the split differs with it."
+    )
+    return lines
+
+
+def missing_value_lines(run: ReplicationRun) -> list[str]:
+    path = run.outcome.paths["step_null"]
+    lines = [f"- step() from null stopped with: {path.stopped}"]
+    if path.warnings:
+        lines.append(f"- add1 warned: {path.warnings[0]}")
+    script = run.outcome.paths.get("step_script")
+    if script is not None:
+        terms = ", ".join(script.model.terms)
+        lines.append(f"- step() from the script's five-term model: {script.stopped}; {terms}")
+    lines.append(f"- thesis model rows in use: {metrics_of(run)['model.n_used']:.0f} of 254")
+    return lines
+
+
+def faithful_lines(faithful: ReplicationRun) -> list[str]:
+    f = metrics_of(faithful)
+    return [
+        "## 2026 faithful features, same people and split",
+        "",
+        f"- rows without a P-ID: {f['data.rows_without_pid']:.0f}",
+        f"- thesis model AIC {f['model.aic']:.4f} on {f['model.n_used']:.0f} rows",
+        f"- test accuracy at 0.5: {f['test.accuracy_at_0.5']:.3f}; the CV-chosen threshold "
+        f"{f['cv.threshold']:.2f} scores {f['cv.test_accuracy']:.3f}",
+        "",
+    ]
+
+
+def render_report(
+    run: ReplicationRun,
+    checks: dict[str, dict[str, float]],
+    layout: dict[str, object],
+    faithful: ReplicationRun | None = None,
+) -> str:
+    rows = item_rows(run)
+    gaps = sum(line.endswith("| NO |") for line in rows)
+    parts = [
+        "# Replication of the 2019 model",
+        "",
+        f"Run `{run.results.run_id}`: {len(rows) - gaps} of {len(rows)} items reproduced.",
+        "",
+        "## Data",
+        "",
+        *(f"- {key}: {value}" for key, value in layout.items()),
+        "",
+        "## Sampling kind and row order",
+        "",
+        *kind_lines(checks),
+        "",
+        "## Items",
+        "",
+        "| item | thesis | rerun | reproduced |",
+        "|---|---|---|---|",
+        *rows,
+        "",
+        "## Missing values",
+        "",
+        *missing_value_lines(run),
+        "",
+    ]
+    if faithful is not None:
+        parts += faithful_lines(faithful)
+    return "\n".join(parts)
