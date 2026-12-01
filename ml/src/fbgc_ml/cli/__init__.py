@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+from fbgc_ml.cli.analyses import group_tests, split_2019
 from fbgc_ml.cli.app import ml_app
+from fbgc_ml.cli.publish import publish
+from fbgc_ml.cli.replicate import replicate
+
+ml_app.command("split-2019")(split_2019)
+ml_app.command()(replicate)
+ml_app.command("group-tests")(group_tests)
+ml_app.command()(publish)
 
 __all__ = ["ml_app"]
