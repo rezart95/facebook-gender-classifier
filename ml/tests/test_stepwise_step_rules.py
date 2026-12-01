@@ -48,7 +48,11 @@ def test_zero_df_drops_come_before_any_add_like_r() -> None:
     assert [r.aic for r in result.trace] == pytest.approx(r_aics, rel=1e-6)
     assert sorted(result.model.terms[:3]) == ["msg_chars_total", "msg_contact_gini", "msg_count"]
     assert result.model.fit.aic == pytest.approx(255.0075809025, rel=1e-6)
-    assert (result.stopped, result.warnings) == ("best", [])
+    # Both exact ties are genuine (double_third = 2 * msg_chars_total, collinear_sum is the sum
+    # of two columns): R had no warning, the port now says where the choice was noise.
+    assert result.stopped == "best"
+    assert [w[:18] for w in result.warnings] == ["near tie at step 5", "near tie at step 6"]
+    assert "+ msg_chars_total and + double_third differ by 0.0e+00" in result.warnings[0]
 
 
 def test_ties_keep_table_order() -> None:

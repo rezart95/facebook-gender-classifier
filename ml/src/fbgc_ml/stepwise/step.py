@@ -13,12 +13,12 @@ After a move the model is refitted on its own rows:
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import pandas as pd
 
+from fbgc_ml.stepwise.ranking import choose_move, near_tie_warning
 from fbgc_ml.stepwise.tables import (
     Candidate,
     CurrentModel,
@@ -51,26 +51,13 @@ class StepResult:
         return ROWS_CHANGED if self.stopped == "rows_changed" else None
 
 
-def _order_key(item: tuple[int, Candidate]) -> tuple[bool, float, int]:
-    index, row = item
-    return (math.isnan(row.aic), row.aic, index)
-
-
-def choose_move(rows: list[Candidate]) -> Candidate | None:
-    """The first row of R's `order(aod$AIC)` after zero-df rows are dropped; None for <none>."""
-    kept = [row for row in rows if row.action == "none" or row.df != 0]
-    if not kept:
-        return None
-    best = min(enumerate(kept), key=_order_key)[1]
-    return None if best.action == "none" else best
-
-
 def _round(
     frame: pd.DataFrame,
     response: str,
     model: CurrentModel,
     scope: Sequence[str],
     warnings: list[str],
+    number: int,
 ) -> tuple[Candidate | None, bool]:
     """One round of step(): (the chosen move or None, whether any candidate existed)."""
     drops = drop_table(frame, response, model) if model.terms else []
@@ -86,7 +73,10 @@ def _round(
         rows = rows + adds[1:] if rows else adds
     if not rows:
         return None, False
-    return choose_move(rows), True
+    move = choose_move(rows)
+    if (tie := near_tie_warning(number, rows, move)) is not None:
+        warnings.append(tie)
+    return move, True
 
 
 def stepwise(
@@ -105,7 +95,7 @@ def stepwise(
     trace = [StepRecord(0, "start", None, model.fit.aic)]
     warnings: list[str] = []
     for number in range(1, max_steps + 1):
-        move, any_candidate = _round(frame, response, model, scope, warnings)
+        move, any_candidate = _round(frame, response, model, scope, warnings, number)
         if move is None:
             stopped = "best" if any_candidate else "no_candidates"
             return StepResult(model, trace, stopped, warnings)
