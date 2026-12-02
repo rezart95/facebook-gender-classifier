@@ -55,3 +55,33 @@ def test_repeats_are_summed_and_averaged() -> None:
     accuracies = [metrics(one)["accuracy"], metrics(two)["accuracy"]]
     assert out["metrics"]["accuracy"]["mean"] == pytest.approx(np.mean(accuracies))
     assert out["metrics"]["accuracy"]["sd"] == pytest.approx(np.std(accuracies, ddof=1))
+
+
+def test_a_nan_probability_is_dropped_not_counted_as_f() -> None:
+    y = np.array([1.0, 0.0, 1.0])
+    table = confusion(y, np.array([0.9, np.nan, np.nan]), 0.5)
+    assert table == {"tp": 1, "fp": 0, "tn": 0, "fn": 0}
+    predictions = holdout().assign(probability=[0.9, np.nan, 0.1, np.nan, 0.8])
+    out = threshold_report(predictions, LABEL, 0.5)
+    assert out["n"] == 2 and out["confusion"] == {"tp": 1, "fp": 0, "tn": 1, "fn": 0}
+    assert out["metrics"]["accuracy"]["value"] == 1.0
+
+
+def test_a_repeat_without_labelled_rows_is_dropped() -> None:
+    unlabelled = holdout().assign(repeat=1, pid=["S005"] * 5)
+    out = threshold_report(pd.concat([holdout(), unlabelled]), LABEL, 0.5)
+    assert out["n_repeats"] == 1 and out["n"] == 4
+    assert out["metrics"]["accuracy"]["sd"] is None
+    all_nan = holdout().assign(repeat=1, probability=np.nan)
+    assert threshold_report(pd.concat([holdout(), all_nan]), LABEL, 0.5)["n_repeats"] == 1
+
+
+def test_n_is_persons_times_repeats_and_empty_input_is_null() -> None:
+    twice = pd.concat([holdout(), holdout().assign(repeat=1)])
+    assert threshold_report(twice, LABEL, 0.5)["n"] == 2 * 4
+    empty = pd.DataFrame(columns=["pid", "repeat", "fold", "probability"])
+    out = threshold_report(empty, LABEL, 0.5)
+    assert out["n_repeats"] == 0 and out["n"] == 0
+    assert out["confusion"] == {"tp": 0, "fp": 0, "tn": 0, "fn": 0}
+    nulls = {"value": None, "mean": None, "sd": None}
+    assert all(item == nulls for item in out["metrics"].values())

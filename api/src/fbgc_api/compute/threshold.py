@@ -1,10 +1,13 @@
 """Confusion and metrics of a run's stored predictions at one threshold.
 
 - Labels: 1 for M (the positive class, the 2019 coding), 0 for F; unlabelled pids are left out.
+  Rows with a NaN probability are left out too (never counted as F), as 2a's
+  `fbgc_ml.replication.scoring.confusion` does; a repeat left with no rows is dropped.
 - A row is classified M when its probability is strictly above the threshold (as 2a scores).
 - Repeated CV (2b): every repeat is scored; `confusion` sums the counts over repeats (each person
   counted once per repeat, as `model_thresholds` stores them), `value` is computed from those
-  sums, and `mean`/`sd` summarise the per-repeat values (sd is null with one repeat).
+  sums, and `mean`/`sd` summarise the per-repeat values (sd is null with one repeat). `n` is
+  persons x repeats; with no scored rows `n_repeats` and `n` are 0 and every metric is null.
 """
 
 from __future__ import annotations
@@ -31,7 +34,8 @@ def ratio(top: float, bottom: float) -> float:
 
 
 def confusion(y: np.ndarray, probability: np.ndarray, threshold: float) -> dict[str, int]:
-    truth, guess = y == 1.0, probability > threshold
+    scored = ~(np.isnan(y) | np.isnan(probability))
+    truth, guess = y[scored] == 1.0, probability[scored] > threshold
     return {
         "tp": int((truth & guess).sum()),
         "fp": int((~truth & guess).sum()),
@@ -72,7 +76,7 @@ def threshold_report(
 ) -> dict[str, Any]:
     """`predictions` has pid, repeat, fold, probability; `label` is indexed by pid."""
     y = predictions["pid"].map(label).to_numpy(dtype=float)
-    scored = predictions.assign(y=y)[~np.isnan(y)]
+    scored = predictions.assign(y=y)[~np.isnan(y) & predictions["probability"].notna().to_numpy()]
     tables = {
         int(repeat): confusion(
             group["y"].to_numpy(), group["probability"].to_numpy(dtype=float), threshold
