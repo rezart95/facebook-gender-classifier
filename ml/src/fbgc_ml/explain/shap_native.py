@@ -24,7 +24,7 @@ class AdditivityError(AssertionError):
 
 def check_additive(contributions: np.ndarray, base: np.ndarray, margin: np.ndarray) -> None:
     gap = np.abs(contributions.sum(axis=1) + base - margin)
-    if gap.size and float(gap.max()) > ADDITIVITY:
+    if gap.size and not float(gap.max()) <= ADDITIVITY:  # a NaN gap fails too
         raise AdditivityError(f"SHAP contributions miss the margin by {float(gap.max()):.3g}")
 
 

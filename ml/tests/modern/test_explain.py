@@ -39,6 +39,8 @@ def test_linear_shap_is_beta_times_the_standardised_value(planted, small_logit) 
 def test_a_broken_additivity_is_refused() -> None:
     with pytest.raises(AdditivityError):
         check_additive(np.ones((2, 2)), np.zeros(2), np.array([2.0, 3.0]))
+    with pytest.raises(AdditivityError):  # a NaN gap is never "within tolerance"
+        check_additive(np.ones((2, 2)), np.zeros(2), np.array([2.0, np.nan]))
 
 
 def test_importance_rows_aggregate_over_fits() -> None:
