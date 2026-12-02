@@ -1,5 +1,7 @@
 """Live group test: the auto path, transforms and dropped rows, refusals, repeatability."""
 
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -20,19 +22,35 @@ def normal_groups(seed: int = 3) -> tuple[pd.Series, pd.Series]:
     return frame(list(rng.normal(1.0, 1.0, 40)), list(rng.normal(0.0, 1.0, 60)))
 
 
-def test_auto_matches_the_stored_rule_on_normal_data() -> None:
-    values, label = normal_groups()
+def assert_matches_stored(values: pd.Series, label: pd.Series, expected: str) -> None:
     out = group_test("msg_count", values, label, "none", "auto", 300)
-    labelled = label.notna()
-    m = values[labelled & (label == 1.0)].to_numpy()
-    f = values[labelled & (label == 0.0)].to_numpy()
+    m = values[label == 1.0].to_numpy()
+    f = values[label == 0.0].to_numpy()
     stored = feature_row("msg_count", m, f, 300)
-    assert out["decision"]["chosen"] == stored["then_test"] == "student"
+    assert out["decision"]["chosen"] == stored["then_test"] == expected
     assert out["result"]["statistic"] == pytest.approx(stored["then_stat"], rel=1e-12)
     assert out["result"]["p_value"] == pytest.approx(stored["then_p"], rel=1e-12)
     assert out["effects"]["g_lo"] == stored["g_lo"]
+    assert out["effects"]["rb_hi"] == stored["rb_hi"]
     assert out["p_mann_whitney"] == stored["p_mw"]
-    assert (out["n_m"], out["n_f"], out["n_dropped"]) == (40, 60, 0)
+    assert out["n_m"] + out["n_f"] == len(m) + len(f)
+
+
+def test_auto_matches_the_stored_rule_for_student() -> None:
+    assert_matches_stored(*normal_groups(), "student")
+
+
+def test_auto_matches_the_stored_rule_for_welch() -> None:
+    rng = np.random.default_rng(4)
+    assert_matches_stored(
+        *frame(list(rng.normal(1.0, 1.0, 60)), list(rng.normal(0.0, 4.0, 60))), "welch"
+    )
+
+
+def test_auto_matches_the_stored_rule_for_mann_whitney() -> None:
+    rng = np.random.default_rng(5)
+    values, label = frame(list(rng.exponential(1.0, 40)), list(rng.exponential(2.0, 60)))
+    assert_matches_stored(values, label, "mann_whitney")
 
 
 def test_skewed_data_goes_to_mann_whitney() -> None:
@@ -72,6 +90,21 @@ def test_too_few_values_or_a_constant_feature_is_not_testable() -> None:
     values, label = frame([1.0] * 4, [1.0] * 4)
     with pytest.raises(ComputeRefusalError):
         group_test("k", values, label, "none", "auto", 200)
+
+
+@pytest.mark.parametrize(
+    ("m", "f"),
+    [([1.0] * 4, [2.0] * 4), ([1.0] * 4, [1.0, 2.0, 3.0, 4.0]), ([1.0, 2.0, 5.0], [3.0] * 5)],
+)
+def test_a_group_without_variation_is_not_testable_and_warns_nothing(
+    m: list[float], f: list[float]
+) -> None:
+    values, label = frame(m, f)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(ComputeRefusalError) as caught:
+            group_test("k", values, label, "none", "auto", 200)
+    assert caught.value.code == "not_testable"
 
 
 def test_the_same_request_gives_the_same_interval() -> None:

@@ -2,8 +2,9 @@
 
 - Population (2a §5): labelled participants with the feature observed. `log` keeps values > 0
   and `sqrt` values >= 0 (the rest are counted as dropped).
-- `auto` follows `fbgc_ml.stats.group_tests.then_test`: Shapiro-Wilk in each group; if both
-  accept at 5%, the variance F-test picks Student or Welch; otherwise Mann-Whitney.
+- `auto` is `fbgc_ml.stats.group_tests.decide` (the rule `then_test` itself uses): Shapiro-Wilk
+  in each group; if both accept at 5%, the variance F-test picks Student or Welch; otherwise
+  Mann-Whitney.
 - Effects: Hedges' g and the rank-biserial r with percentile intervals, seeded per feature by
   `effects.feature_rng`, so a request repeats exactly and matches the stored group tests.
 """
@@ -17,8 +18,8 @@ import pandas as pd
 
 from fbgc_api.compute.refusal import ComputeRefusalError
 from fbgc_ml.stats.effects import bootstrap_intervals
-from fbgc_ml.stats.group_tests import ALPHA
-from fbgc_ml.stats.rtests import TestResult, shapiro_test, t_test, var_test, wilcox_test
+from fbgc_ml.stats.group_tests import ALPHA, Decision, decide
+from fbgc_ml.stats.rtests import TestResult, t_test, var_test, wilcox_test
 
 MIN_PER_GROUP = 3
 
@@ -49,22 +50,13 @@ def shapiro_block(result: TestResult | None) -> dict[str, float] | None:
     return None if result is None else {"w": result.statistic, "p": result.p_value}
 
 
-def decide(m: np.ndarray, f: np.ndarray) -> dict[str, Any]:
-    """The `auto` decision path, with the same rule as the stored group tests."""
-    normal_m, normal_f = shapiro_test(m), shapiro_test(f)
-    accepts_m = normal_m is not None and normal_m.p_value >= ALPHA
-    accepts_f = normal_f is not None and normal_f.p_value >= ALPHA
-    equal: bool | None = None
-    if accepts_m and accepts_f:
-        equal = var_test(m, f).p_value >= ALPHA
-        chosen = "student" if equal else "welch"
-    else:
-        chosen = "mann_whitney"
+def decision_block(path: Decision) -> dict[str, Any]:
+    equal = None if path.variance is None else path.variance.p_value >= ALPHA
     return {
-        "normal_m": accepts_m,
-        "normal_f": accepts_f,
+        "normal_m": path.normal_m is not None and path.normal_m.p_value >= ALPHA,
+        "normal_f": path.normal_f is not None and path.normal_f.p_value >= ALPHA,
         "equal_variances": equal,
-        "chosen": chosen,
+        "chosen": path.chosen,
     }
 
 
@@ -86,15 +78,15 @@ def group_test(
 ) -> dict[str, Any]:
     """`values` and `label` share the pid index; `label` is 1 for M, 0 for F, NaN otherwise."""
     m, f, dropped = groups(values, label, transform)
-    if min(len(m), len(f)) < MIN_PER_GROUP or np.ptp(np.concatenate([m, f])) == 0:
+    if min(len(m), len(f)) < MIN_PER_GROUP or min(np.ptp(m), np.ptp(f)) == 0:
         raise ComputeRefusalError(
             "not_testable",
-            f"needs at least {MIN_PER_GROUP} values per group and a non-constant feature",
+            f"needs at least {MIN_PER_GROUP} values per group, each with some variation",
             {"n_m": len(m), "n_f": len(f)},
         )
-    variance = var_test(m, f)
-    decision = decide(m, f)
-    chosen = decision["chosen"] if test == "auto" else test
+    path = decide(m, f)
+    variance = path.variance or var_test(m, f)
+    chosen = path.chosen if test == "auto" else test
     return {
         "feature": key,
         "transform": transform,
@@ -103,8 +95,8 @@ def group_test(
         "n_m": len(m),
         "n_dropped": dropped,
         "assumptions": {
-            "shapiro_m": shapiro_block(shapiro_test(m)),
-            "shapiro_f": shapiro_block(shapiro_test(f)),
+            "shapiro_m": shapiro_block(path.normal_m),
+            "shapiro_f": shapiro_block(path.normal_f),
             "variance": {
                 "f": variance.statistic,
                 "df1": variance.parameter[0],
@@ -112,7 +104,7 @@ def group_test(
                 "p": variance.p_value,
             },
         },
-        "decision": decision if test == "auto" else None,
+        "decision": decision_block(path) if test == "auto" else None,
         "result": run_test(chosen, m, f),
         "effects": bootstrap_intervals(m, f, key, resamples),
         "p_mann_whitney": wilcox_test(m, f).p_value,
