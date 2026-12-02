@@ -21,8 +21,8 @@ from sqlalchemy.exc import ArgumentError
 from fbgc_core.db.models import ModelRun, Participant
 from fbgc_ml.publish.rows import TABLE_MODELS, run_row, split_rows, table_rows
 from fbgc_ml.results.folder import RunResults
-from fbgc_pipeline.cli.database import LIBPQ_REDIRECTS, sqlite_file_inside_repo
 from fbgc_pipeline.load.database_load import is_local_database
+from fbgc_pipeline.load.local_db import LIBPQ_REDIRECTS, sqlite_file_inside_repo
 from fbgc_pipeline.load.sources import PRIVATE_ID, SYNTHETIC_ID
 
 ID_TABLES = ("predictions", "split_2019")

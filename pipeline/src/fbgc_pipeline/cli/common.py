@@ -7,11 +7,8 @@ from pathlib import Path
 
 import typer
 
-from fbgc_core.settings import PrivateZone, find_repo_root, is_inside
-
-
-def repo_root() -> Path:
-    return find_repo_root(Path(__file__))
+from fbgc_core.settings import PrivateZone, is_inside
+from fbgc_pipeline.load.local_db import repo_root
 
 
 def report_path(given: Path | None, default: str) -> Path:

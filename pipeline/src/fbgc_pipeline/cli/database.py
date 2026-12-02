@@ -7,26 +7,18 @@ import os
 from pathlib import Path
 
 import typer
-from sqlalchemy import URL, make_url
+from sqlalchemy import make_url
 from sqlalchemy.exc import ArgumentError
 
 from fbgc_core.catalogue import default_catalogue
-from fbgc_core.settings import is_inside
 from fbgc_pipeline.anonymize.run import ANONYMIZED_DIR
 from fbgc_pipeline.cli.common import private_zone, repo_root
 from fbgc_pipeline.load.database_load import is_local_database, load_database
+from fbgc_pipeline.load.local_db import LIBPQ_REDIRECTS, sqlite_file_inside_repo
 from fbgc_pipeline.load.sources import LoadError, private_bundle, synthetic_bundle
 
+__all__ = ["LIBPQ_REDIRECTS", "URL_HELP", "load", "sqlite_file_inside_repo"]
 URL_HELP = "SQLAlchemy URL. Prefer $DATABASE_URL: a password on the command line shows in `ps`."
-LIBPQ_REDIRECTS = frozenset({"PGHOSTADDR", "PGSERVICE"})
-
-
-def sqlite_file_inside_repo(url: URL) -> bool:
-    """A file-based SQLite database (plain path or `file:` URI) resolving inside the repository."""
-    if url.get_backend_name() != "sqlite" or url.database in (None, "", ":memory:"):
-        return False
-    path = str(url.database).removeprefix("file:").split("?", 1)[0]  # sqlite file: URIs
-    return is_inside(Path(path), repo_root())
 
 
 def load(
