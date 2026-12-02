@@ -12,8 +12,8 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from pandas.api.types import is_bool_dtype, is_numeric_dtype
 
+from fbgc_ml.data.r_types import is_r_numeric
 from fbgc_ml.rsample.sample import SampleKind, r_sample
 
 SPLIT_SEED = 50  # the thesis
@@ -39,11 +39,7 @@ def r_split(n_rows: int, kind: SampleKind, seed: int = SPLIT_SEED, size: int = T
 
 
 def numeric_columns(table: pd.DataFrame) -> list[str]:
-    return [
-        str(column)
-        for column in table.columns
-        if is_numeric_dtype(table[column]) and not is_bool_dtype(table[column])
-    ]
+    return [str(column) for column in table.columns if is_r_numeric(table[column])]
 
 
 def constant_columns(table: pd.DataFrame) -> list[str]:

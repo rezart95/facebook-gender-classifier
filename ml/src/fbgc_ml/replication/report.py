@@ -16,6 +16,14 @@ from fbgc_ml.replication.thesis import (
 )
 
 
+def data_line(m: dict[str, float]) -> str:
+    return (
+        f"- candidates: {m['data.columns']:.0f} columns, {m['data.non_numeric']:.0f} non-numeric, "
+        f"{m['data.constant_on_training_rows']:.0f} constant on training rows, "
+        f"{m['data.candidates']:.0f} candidates"
+    )
+
+
 def kind_lines(checks: dict[str, dict[str, float]]) -> list[str]:
     """Per sampling kind: the training M count and the thesis model's confusion at 0.5."""
     expected = training_males_from_null_aic()
@@ -100,6 +108,7 @@ def render_report(
         "## Data",
         "",
         *(f"- {key}: {value}" for key, value in layout.items()),
+        data_line(metrics_of(run)),
         "",
         "## Sampling kind and row order",
         "",

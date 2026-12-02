@@ -7,6 +7,8 @@
 3. Drop `msg_MFprops.maschi`, the code columns and the scale columns the script removed by
    position (X.train columns 569-592 = scale columns 34-57); the info columns at 529-535
    are never loaded. The label is `sesso`, coded M = 1.
+4. R integer columns with an NA (pyreadr gives them dtype object) become float64, so they stay
+   candidates as under R's is.numeric(); logical columns with an NA do not.
 Codes stay in memory (for P-ID matching); nothing here is written anywhere.
 """
 
@@ -17,6 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from fbgc_ml.data.r_types import integers_as_float, is_r_numeric
 from fbgc_pipeline.survey.scales import read_scale_file
 from fbgc_pipeline.validate.legacy_table import (
     LEGACY_CODE_COLUMN,
@@ -111,7 +114,8 @@ def build_merged(
         )
     clash = sorted(set(own.columns) & set(scale_values.columns))
     scale_values = scale_values.rename(columns={name: f"{name}.1" for name in clash})
-    table = pd.concat([own, scale_values], axis=1).copy()  # one block, not 600
+    table = integers_as_float(pd.concat([own, scale_values], axis=1)).copy()  # one block
+    dropped_numeric = integers_as_float(scales[dropped]).apply(is_r_numeric).sum()
     normalised = normalise_codes(features[LEGACY_CODE_COLUMN]).reset_index(drop=True)
     report: dict[str, object] = {
         "rows": len(table),
@@ -123,6 +127,7 @@ def build_merged(
             normalised.isin(set(normalise_codes(scales[LEGACY_CODE_COLUMN]))).sum()
         ),
         "scale_columns_dropped_2019": dropped,
+        "scale_columns_dropped_numeric": int(dropped_numeric),
         "scale_name_clashes": clash,
         "columns": int(table.shape[1]),
     }

@@ -41,6 +41,7 @@ LAYOUT_KEYS = (
     "labels",
     "scale_rows_matched",
     "scale_rows_matched_after_normalising",
+    "scale_columns_dropped_numeric",
     "columns",
 )
 
