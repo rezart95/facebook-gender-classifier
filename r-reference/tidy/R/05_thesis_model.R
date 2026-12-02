@@ -42,7 +42,8 @@ tuned <- function(y, p, grid) {
   scores <- vapply(grid, function(t) accuracy(confusion(y, p, t)), 0)
   best <- max(scores)
   winners <- grid[abs(scores - best) <= 1e-12]
-  c(low = min(winners), high = max(winners), accuracy = best)
+  c(low = min(winners), high = max(winners), accuracy = best,
+    has_042 = as.numeric(any(abs(winners - CUTS[2]) <= 1e-9)))
 }
 
 cut_metrics <- function(prefix, y, p) {
@@ -58,6 +59,7 @@ cut_metrics <- function(prefix, y, p) {
   out[[paste0(prefix, ".tuned_2019_low")]] <- range_2019[["low"]]
   out[[paste0(prefix, ".tuned_2019_high")]] <- range_2019[["high"]]
   out[[paste0(prefix, ".tuned_2019_accuracy")]] <- range_2019[["accuracy"]]
+  out[[paste0(prefix, ".tuned_2019_has_042")]] <- range_2019[["has_042"]]
   out
 }
 
