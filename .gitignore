@@ -10,6 +10,7 @@ build/
 .env
 .env.*
 mlruns/
+.mlflow/
 node_modules/
 # Private data never lives in this repo. These lines are a second safety net.
 private/
@@ -25,6 +26,7 @@ wave2/
 *.sqlite3
 *.db
 !data/synthetic/**/*.parquet
+!data/results/**/*.parquet
 
 # Planning docs (spec, plans, notes) stay on the owner's machine only. Never commit or push them.
 docs/superpowers/

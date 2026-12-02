@@ -84,3 +84,50 @@ jobs:
           assert all(count > 0 for count in counts.values()), counts
           assert first == counts, ("the second load changed the row counts", first, counts)
           PY
+      - run: uv run fbgc ml publish --from data/results
+      - name: Count result rows after the first publish
+        run: |
+          uv run python - <<'PY'
+          import json
+          import os
+
+          import sqlalchemy as sa
+
+          tables = ("model_runs", "model_metrics", "model_coefficients", "stepwise_trace",
+                    "model_thresholds", "predictions", "group_tests", "scale_correlations")
+          engine = sa.create_engine(os.environ["DATABASE_URL"])
+          with engine.connect() as connection:
+              counts = {
+                  table: connection.execute(sa.text(f"select count(*) from {table}")).scalar_one()
+                  for table in tables
+              }
+              counts["split_2019"] = connection.execute(
+                  sa.text("select count(*) from participants where split_2019 is not null")
+              ).scalar_one()
+          print(counts)
+          json.dump(counts, open(os.path.join(os.environ["RUNNER_TEMP"], "published.json"), "w"))
+          PY
+      - run: uv run fbgc ml publish --from data/results # a second publish must replace, not add
+      - name: Compare result rows after the second publish
+        run: |
+          uv run python - <<'PY'
+          import json
+          import os
+
+          import sqlalchemy as sa
+
+          first = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "published.json")))
+          engine = sa.create_engine(os.environ["DATABASE_URL"])
+          with engine.connect() as connection:
+              counts = {
+                  table: connection.execute(sa.text(f"select count(*) from {table}")).scalar_one()
+                  for table in first
+                  if table != "split_2019"
+              }
+              counts["split_2019"] = connection.execute(
+                  sa.text("select count(*) from participants where split_2019 is not null")
+              ).scalar_one()
+          print(counts)
+          assert counts["model_runs"] == 2 and counts["group_tests"] > 0, counts
+          assert first == counts, ("the second publish changed the row counts", first, counts)
+          PY

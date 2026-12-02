@@ -29,7 +29,7 @@ from fbgc_pipeline.anonymize.k_anonymity import (
     require_minimum_k,
     smallest_cell,
 )
-from fbgc_pipeline.anonymize.pseudonyms import pid_key, pseudonymous_ids
+from fbgc_pipeline.anonymize.pseudonyms import profile_pids, usable_profiles
 from fbgc_pipeline.anonymize.relationship import generalize_relationship, suppress_rare
 from fbgc_pipeline.anonymize.scrub import scrub_check
 
@@ -117,9 +117,8 @@ def anonymize_profiles(
     require_minimum_k(k)
     check_feature_keys(feature_keys)
     extracted = profiles[profiles["status"] == "ok"]
-    usable = extracted[extracted["gender"].notna()].reset_index(drop=True)
-    keys = [pid_key(w, c) for w, c in zip(usable["wave"], usable["folder_code"], strict=True)]
-    pids = pseudonymous_ids(keys, secret)
+    usable = usable_profiles(profiles)
+    pids = profile_pids(usable, secret)
     participants, age_level, relationship_level = participant_table(usable, pids, k)
     participants = participants.sort_values("pid").reset_index(drop=True)
     features = feature_table(usable, pids, feature_keys)

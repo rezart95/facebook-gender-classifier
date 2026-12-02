@@ -1,11 +1,12 @@
 from pathlib import Path
 
 import yaml
+from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import UniqueConstraint, create_engine, inspect
 
-from fbgc_core.db.migrate import upgrade_to_head
+from fbgc_core.db.migrate import alembic_config, upgrade_to_head
 from fbgc_core.db.models import Base
 
 CORE = Path(__file__).resolve().parents[1]
@@ -19,6 +20,9 @@ TABLES = {
     "predictions",
     "stepwise_trace",
     "pipeline_traces",
+    "model_thresholds",
+    "group_tests",
+    "scale_correlations",
 }
 
 
@@ -48,6 +52,43 @@ def test_the_migration_builds_exactly_the_model_schema(tmp_path: Path) -> None:
         assert found == expected, name
 
 
+def test_the_model_declares_the_migration_server_defaults(tmp_path: Path) -> None:
+    url = sqlite_url(tmp_path)
+    upgrade_to_head(url)
+    inspector = inspect(create_engine(url))
+    for name, table in Base.metadata.tables.items():
+        found = {c["name"] for c in inspector.get_columns(name) if c["default"] is not None}
+        expected = {column.name for column in table.columns if column.server_default is not None}
+        assert found == expected, name
+    defaults = {c["name"]: c["default"] for c in inspector.get_columns("model_runs")}
+    assert "synthetic" in str(defaults["source"])
+
+
+def test_the_migration_builds_the_model_uniques_and_indexes(tmp_path: Path) -> None:
+    url = sqlite_url(tmp_path)
+    upgrade_to_head(url)
+    inspector = inspect(create_engine(url))
+    for name, table in Base.metadata.tables.items():
+        found = {tuple(u["column_names"]) for u in inspector.get_unique_constraints(name)}
+        expected = {
+            tuple(c.name for c in constraint.columns)
+            for constraint in table.constraints
+            if isinstance(constraint, UniqueConstraint)
+        }
+        assert found == expected, name
+        indexes = {tuple(i["column_names"]) for i in inspector.get_indexes(name)}
+        assert {tuple(c.name for c in index.columns) for index in table.indexes} <= indexes, name
+
+
+def test_downgrading_to_0001_and_back(tmp_path: Path) -> None:
+    url = sqlite_url(tmp_path)
+    upgrade_to_head(url)
+    command.downgrade(alembic_config(url), "0001")
+    assert "group_tests" not in inspect(create_engine(url)).get_table_names()
+    upgrade_to_head(url)
+    assert "group_tests" in inspect(create_engine(url)).get_table_names()
+
+
 def test_upgrading_twice_is_a_no_op(tmp_path: Path) -> None:
     url = sqlite_url(tmp_path)
     upgrade_to_head(url)
@@ -57,7 +98,7 @@ def test_upgrading_twice_is_a_no_op(tmp_path: Path) -> None:
 
 def test_alembic_ini_finds_the_migrations() -> None:
     script = ScriptDirectory.from_config(Config(str(CORE / "alembic.ini")))
-    assert script.get_current_head() == "0001"
+    assert script.get_current_head() == "0002"
 
 
 def test_local_postgres_is_postgres_17_bound_to_localhost() -> None:

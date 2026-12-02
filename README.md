@@ -61,3 +61,18 @@ uv run fbgc load --synthetic   # or --private, on the owner's machine and a loca
 
 `fbgc load` replaces the catalogue, the participants, their feature values and the demo traces in
 one transaction, so it can be run again safely.
+
+## Analysis and models
+
+```bash
+uv run fbgc ml split-2019                              # the 2019 test rows, both sampling kinds
+uv run fbgc ml replicate --source synthetic --no-mlflow
+uv run fbgc ml group-tests --source synthetic --no-mlflow
+uv run fbgc ml publish --from data/results             # after fbgc load; idempotent
+```
+
+`fbgc_ml` ports R's `sample()`, `glm.fit` and `step()` (checked against fixtures from a pinned R,
+`bash tools/r_fixtures.sh`), reruns the 2019 stepwise model, and compares men and women on every
+feature. Results go to a folder per run (`data/results/` for synthetic runs); real runs write only
+to `FBGC_PRIVATE_DIR/results` and publish only to a local database. MLflow tracking is local
+(SQLite), with usage telemetry switched off; `--no-mlflow` skips it.

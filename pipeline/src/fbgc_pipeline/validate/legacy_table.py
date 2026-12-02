@@ -30,6 +30,21 @@ def load_legacy_features(path: Path) -> pd.DataFrame:
     return frame.set_index("folder_code")
 
 
+def read_legacy_table(path: Path) -> pd.DataFrame:
+    """The 2019 feature table as stored: every row in file order, the code column included."""
+    return _first_frame(path)
+
+
+def read_legacy_gender_rows(path: Path) -> tuple[pd.DataFrame, int]:
+    """Code and gender of every dati_info row in file order, and the file's column count.
+
+    Only these two columns leave this function; the other columns (names, e-mails, birth
+    dates, hometowns) are dropped as soon as the file is read and only counted.
+    """
+    frame = _first_frame(path)
+    return frame[[LEGACY_CODE_COLUMN, "sesso"]].copy(), len(frame.columns)
+
+
 def load_legacy_gender(path: Path) -> pd.Series:
     frame = _first_frame(path)[[LEGACY_CODE_COLUMN, "sesso"]]
     frame = frame.assign(folder_code=normalise_codes(frame[LEGACY_CODE_COLUMN]))

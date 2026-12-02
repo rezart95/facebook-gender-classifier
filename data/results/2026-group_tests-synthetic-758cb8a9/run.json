@@ -1,0 +1,20 @@
+{
+  "created_at": "2026-12-01T21:27:31+00:00",
+  "cv_scheme": null,
+  "era": "2026",
+  "fingerprint": "57a702a2276e8469711942168e3053806a2c248c539e09fa78df99a623dea6b1",
+  "git_commit": "115d0e9e5475ebf3941d3b36c32c876b203c696b",
+  "kind": "group_tests",
+  "mlflow_run_id": null,
+  "model_type": "group_tests",
+  "params": {
+    "alpha": 0.05,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 2026,
+    "correlation": "spearman, pairwise complete",
+    "interval": "percentile 95%"
+  },
+  "run_id": "2026-group_tests-synthetic-758cb8a9",
+  "seed": 2026,
+  "source": "synthetic"
+}
