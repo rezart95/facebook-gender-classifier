@@ -2,7 +2,9 @@
 
 A row is classified M when its probability is strictly above the threshold. Ties go to the
 threshold nearest 0.5, and equidistant ties (0.42 and 0.58) to the smaller; the distance is
-rounded because on the 0.01 grid the two distances differ only by float noise. Rows with a
+rounded because on the 0.01 grid the two distances differ only by float noise, and so is the
+score (12 places): equal fractions such as 40/63 + 216/261 and 33/63 + 245/261 differ in the
+last float place and must tie. Rows with a
 missing label or probability are left out (R's `table()`).
 """
 
@@ -44,9 +46,10 @@ def choose_threshold(
     """(threshold, its score) maximising `objective`, with the tie rule above."""
     y = np.asarray(y, dtype=np.float64)
     probability = np.asarray(probability, dtype=np.float64)
+    scores = [score(counts(y, probability, float(t)), objective) for t in THRESHOLDS]
     keys = [
-        (score(counts(y, probability, float(t)), objective), -round(abs(t - 0.5), 6), -t)
-        for t in THRESHOLDS
+        (round(value, 12), -round(abs(t - 0.5), 6), -t)
+        for t, value in zip(THRESHOLDS, scores, strict=True)
     ]
     best = max(range(len(THRESHOLDS)), key=lambda i: keys[i])
-    return float(THRESHOLDS[best]), keys[best][0]
+    return float(THRESHOLDS[best]), scores[best]

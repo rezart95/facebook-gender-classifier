@@ -19,5 +19,8 @@ def permuted_labels(y: np.ndarray, permutation: int) -> np.ndarray:
 
 
 def permutation_p(observed: float, permuted: Sequence[float]) -> float:
+    """NaN when `observed` is NaN; a NaN permuted score counts as at least the observed one."""
+    if np.isnan(observed):
+        return float("nan")
     scores = np.asarray(permuted, dtype=np.float64)
-    return float(((scores >= observed).sum() + 1) / (len(scores) + 1))
+    return float(((~(scores < observed)).sum() + 1) / (len(scores) + 1))

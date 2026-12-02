@@ -13,6 +13,8 @@ from sklearn.metrics import average_precision_score, brier_score_loss, log_loss,
 
 from fbgc_ml.models.prior import clip_probability
 
+NAN = float("nan")
+
 METRICS = (
     "roc_auc",
     "pr_auc",
@@ -26,26 +28,39 @@ METRICS = (
 )
 
 
+def _ratio(numerator: float, denominator: float) -> float:
+    return float(numerator / denominator) if denominator else NAN
+
+
 def binary_metrics(
     y: np.ndarray, probability: np.ndarray, predicted: np.ndarray
 ) -> dict[str, float]:
-    """`predicted` is the class (1 = M) each row got at its fold's threshold."""
+    """`predicted` is the class (1 = M) each row got at its fold's threshold.
+
+    A metric that is undefined for the rows given (no M or no F for the rates and the AUC,
+    no rows at all, a constant label for the Brier skill) is NaN; this never raises.
+    """
     y = np.asarray(y, dtype=np.int64)
+    probability = np.asarray(probability, dtype=np.float64)
     truth, guess = y == 1, np.asarray(predicted, dtype=bool)
-    sensitivity = float((truth & guess).sum() / truth.sum())
-    specificity = float((~truth & ~guess).sum() / (~truth).sum())
-    prevalence = float(y.mean())
-    brier = float(brier_score_loss(y, probability))
+    n, positives = len(y), int(truth.sum())
+    sensitivity = _ratio((truth & guess).sum(), positives)
+    specificity = _ratio((~truth & ~guess).sum(), n - positives)
+    both = 0 < positives < n
+    prevalence = positives / n if n else NAN
+    brier = float(brier_score_loss(y, probability)) if n else NAN
     return {
-        "roc_auc": float(roc_auc_score(y, probability)),
-        "pr_auc": float(average_precision_score(y, probability)),
+        "roc_auc": float(roc_auc_score(y, probability)) if both else NAN,
+        "pr_auc": float(average_precision_score(y, probability)) if positives else NAN,
         "balanced_accuracy": (sensitivity + specificity) / 2,
-        "accuracy": float((truth == guess).mean()),
+        "accuracy": _ratio((truth == guess).sum(), n),
         "sensitivity": sensitivity,
         "specificity": specificity,
         "brier": brier,
-        "brier_skill": 1.0 - brier / (prevalence * (1.0 - prevalence)),
-        "log_loss": float(log_loss(y, clip_probability(probability), labels=[0, 1])),
+        "brier_skill": 1.0 - brier / (prevalence * (1.0 - prevalence)) if both else NAN,
+        "log_loss": (
+            float(log_loss(y, clip_probability(probability), labels=[0, 1])) if n else NAN
+        ),
     }
 
 
