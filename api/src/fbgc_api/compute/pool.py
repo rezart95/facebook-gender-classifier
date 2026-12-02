@@ -1,89 +1,57 @@
 """A small pool of compute processes with a hard per-job timeout (spec D8).
 
 Each slot owns one spawned process and a pipe. A job waits for a free slot (at most
-`workers + queue` jobs are admitted; beyond that `ComputeBusyError`), runs in the slot's process,
-and is awaited from a thread so the event loop keeps serving reads. A job that overruns its
-timeout gets its process killed and replaced; a process that dies is replaced too.
+`workers + queue` jobs are admitted; beyond that `ComputeBusyError`) and runs in the slot's
+process from a worker thread, so the event loop keeps serving reads. A job that overruns its
+timeout, or whose process dies, gets its process killed; the caller hears at once, and the same
+thread then spawns the replacement and waits for it before it frees the slot. So the respawn
+time is outside every job's timeout, and a slot is free only when no thread uses its pipe (a
+cancelled caller does not free it early). After `stop()` nothing respawns.
 """
 
 from __future__ import annotations
 
 import asyncio
-import multiprocessing
-from multiprocessing.connection import Connection
-from multiprocessing.process import BaseProcess
-from typing import Any, cast
+import contextlib
+from collections.abc import Callable
+from typing import Any
 
 from fbgc_api.compute.refusal import ComputeRefusalError
-from fbgc_api.compute.worker import READY, worker_main
+from fbgc_api.compute.slot import (
+    START_TIMEOUT,
+    ComputeBusyError,
+    ComputeFailedError,
+    ComputeTimeoutError,
+    Slot,
+)
 
-START_TIMEOUT = 120.0
+__all__ = [
+    "START_TIMEOUT",
+    "ComputeBusyError",
+    "ComputeFailedError",
+    "ComputePool",
+    "ComputeTimeoutError",
+    "Slot",
+]
 
 
-class ComputeBusyError(RuntimeError):
-    """Every slot is taken and the queue is full."""
+def settle(answer: asyncio.Future[Any], outcome: Any) -> None:
+    """Give the caller its outcome, unless it stopped waiting (cancelled)."""
+    if answer.done():
+        return
+    if isinstance(outcome, BaseException):
+        answer.set_exception(outcome)
+    else:
+        answer.set_result(outcome)
 
 
-class ComputeTimeoutError(RuntimeError):
-    """The job overran its timeout; its process was replaced."""
-
-
-class ComputeFailedError(RuntimeError):
-    """The job raised an unexpected exception, or its process died."""
-
-
-class Slot:
-    def __init__(self, data: Any) -> None:
-        self.data = data
-        self.context = multiprocessing.get_context("spawn")
-        self.process: BaseProcess | None = None
-        self.connection: Connection | None = None
-        self.ready = False
-
-    def start(self) -> None:
-        parent, child = self.context.Pipe()
-        process = self.context.Process(target=worker_main, args=(child, self.data), daemon=True)
-        process.start()
-        child.close()
-        self.process, self.ready = process, False
-        self.connection = cast(Connection, parent)  # PipeConnection on Windows
-
-    def wait_ready(self) -> None:
-        assert self.connection is not None
-        if self.ready:
-            return
-        if not self.connection.poll(START_TIMEOUT) or self.connection.recv()[0] != READY:
-            raise ComputeFailedError("a compute worker did not start")
-        self.ready = True
-
-    def restart(self) -> None:
-        self.stop()
-        self.start()
-
-    def call(self, name: str, payload: dict[str, Any], timeout: float) -> tuple[str, Any]:
-        """Blocking: run one job in this slot's process (called from a thread)."""
-        self.wait_ready()
-        assert self.connection is not None
-        try:
-            self.connection.send((name, payload))
-            if not self.connection.poll(timeout):
-                self.restart()
-                raise ComputeTimeoutError(name)
-            return self.connection.recv()
-        except (EOFError, OSError, BrokenPipeError):
-            self.restart()
-            raise ComputeFailedError("a compute worker stopped") from None
-
-    def alive(self) -> bool:
-        return self.process is not None and self.process.is_alive()
-
-    def stop(self) -> None:
-        if self.process is not None and self.process.is_alive():
-            self.process.kill()
-            self.process.join(5)
-        if self.connection is not None:
-            self.connection.close()
-        self.process = self.connection = None
+def post(loop: asyncio.AbstractEventLoop, callback: Callable[..., None], *args: Any) -> None:
+    """Run `callback` on the loop from a worker thread; directly if the loop has closed."""
+    try:
+        loop.call_soon_threadsafe(callback, *args)
+    except RuntimeError:  # the loop is closed: nobody waits on it any more
+        with contextlib.suppress(RuntimeError):
+            callback(*args)
 
 
 class ComputePool:
@@ -91,38 +59,89 @@ class ComputePool:
         self.slots = [Slot(data) for _ in range(workers)]
         self.capacity = workers + queue
         self.admitted = 0
+        self.stopped = False
         self.free: asyncio.Queue[Slot] = asyncio.Queue()
 
+    def spawn(self) -> None:
+        """Blocking: start every process, then wait for each; on any failure stop them all."""
+        try:
+            for slot in self.slots:
+                slot.start()
+            for slot in self.slots:
+                slot.wait_ready()
+        except Exception as error:
+            self.stop()
+            raise ComputeFailedError("the compute pool did not start") from error
+
+    async def open(self) -> None:
+        """The app's entry: spawn in a thread, then fill the free queue on the running loop."""
+        await asyncio.to_thread(self.spawn)
+        for slot in self.slots:
+            self.free.put_nowait(slot)
+
     def start(self) -> None:
-        """Start every process, then wait until each one has loaded its data."""
+        """Blocking `open()` for callers with no running loop (scripts, tests)."""
+        self.spawn()
         for slot in self.slots:
-            slot.start()
-        for slot in self.slots:
-            slot.wait_ready()
             self.free.put_nowait(slot)
 
     async def run(self, name: str, payload: dict[str, Any], timeout: float) -> dict[str, Any]:
-        """The job's result; raises the refusal, busy, timeout or failure as an exception."""
+        """The job's result; raises the refusal, busy, timeout or failure as an exception.
+
+        `timeout` covers the job only: waiting for a free slot (and a respawn) is outside it.
+        """
+        if self.stopped:
+            raise ComputeFailedError("the compute pool is stopped")
         if self.admitted >= self.capacity:
             raise ComputeBusyError(name)
         self.admitted += 1
         try:
             slot = await self.free.get()
-            try:
-                status, value = await asyncio.to_thread(slot.call, name, payload, timeout)
-            finally:
-                self.free.put_nowait(slot)
-        finally:
+        except BaseException:
             self.admitted -= 1
+            raise
+        loop = asyncio.get_running_loop()
+        answer: asyncio.Future[tuple[str, Any]] = loop.create_future()
+        try:
+            loop.run_in_executor(None, self.serve, loop, answer, slot, (name, payload, timeout))
+        except BaseException:  # the executor is shut down: the loop is closing
+            self.release(slot)
+            raise
+        status, value = await answer
         if status == "refused":
             raise ComputeRefusalError(*value)
         if status == "failed":
             raise ComputeFailedError(value)
         return value
 
+    def serve(self, loop: asyncio.AbstractEventLoop, answer: Any, slot: Slot, job: tuple) -> None:
+        """Worker thread: run the job, answer, replace a lost process, then free the slot."""
+        try:
+            with slot.held():
+                try:
+                    outcome: Any = slot.call(*job)
+                except (ComputeFailedError, ComputeTimeoutError) as error:
+                    outcome = error
+                post(loop, settle, answer, outcome)
+                slot.recover()
+        except ComputeFailedError as error:  # the slot was stopped before the job began
+            post(loop, settle, answer, error)
+        post(loop, self.release, slot)
+
+    def release(self, slot: Slot) -> None:
+        self.admitted -= 1
+        self.free.put_nowait(slot)
+
     def alive(self) -> bool:
         return bool(self.slots) and all(slot.alive() for slot in self.slots)
 
     def stop(self) -> None:
+        """Stop every slot for good, also with jobs in flight (each slot on its own)."""
+        self.stopped = True
         for slot in self.slots:
-            slot.stop()
+            with contextlib.suppress(Exception):
+                slot.stop()
+
+    async def close(self) -> None:
+        """The app's exit: `stop()` in a thread, so the loop is not blocked."""
+        await asyncio.to_thread(self.stop)
