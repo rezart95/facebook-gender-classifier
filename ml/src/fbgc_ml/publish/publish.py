@@ -3,9 +3,10 @@
 Checks first (read-only, over every run, before anything is written): synthetic runs carry only
 S-IDs and private runs only P-IDs; a private run goes only to a local database (1b's
 `is_local_database`), never while a libpq redirect is set, never into a SQLite file inside the
-repository; every pid must already be loaded. Then, per run: delete the run's rows, insert
-`model_runs` and every table, and set `participants.split_2019` for the pids of its split.
-Publishing twice changes nothing.
+repository; every pid must already be loaded; at most one run per call carries `split_2019`,
+so the participants' split never depends on folder-name order. Then, per run: delete the run's
+rows, insert `model_runs` and every table, and set `participants.split_2019` for the pids of its
+split. Publishing twice changes nothing.
 """
 
 from __future__ import annotations
@@ -88,8 +89,19 @@ def write_run(connection: Connection, results: RunResults) -> dict[str, int]:
     return counts
 
 
+def check_one_split(runs: Sequence[RunResults]) -> None:
+    """Each run's split_2019 overwrites the last; refuse a call where that order would decide."""
+    carrying = [results.run_id for results in runs if "split_2019" in results.tables]
+    if len(carrying) > 1:
+        raise PublishError(
+            f"{len(carrying)} runs carry split_2019 ({', '.join(carrying)}); "
+            "publish the run of record's split on its own"
+        )
+
+
 def publish_runs(url: str | URL, runs: Sequence[RunResults]) -> dict[str, dict[str, int]]:
     """Publish every run (all checks pass before anything is written)."""
+    check_one_split(runs)
     for results in runs:
         check_publishable(results, url)
     engine = create_engine(url, hide_parameters=True)

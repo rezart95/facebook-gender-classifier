@@ -1,13 +1,14 @@
 """MLflow tracking: a local SQLite store only, telemetry off, the results folder as artifacts."""
 
 import os
+import socket
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from fbgc_ml.results.folder import RunResults, new_run, write_results
-from fbgc_ml.tracking.mlflow_log import log_run, logged_metrics, quiet_mlflow
+from fbgc_ml.tracking.mlflow_log import TrackingError, log_run, logged_metrics, quiet_mlflow
 
 
 def a_run() -> RunResults:
@@ -59,3 +60,35 @@ def test_a_run_is_logged_to_a_local_store(tmp_path: Path) -> None:
     artifacts = {item.path for item in client.list_artifacts(run_id, "results")}
     assert artifacts == {"results/metrics.parquet", "results/run.json"}
     assert store.is_file() and (store.parent / "mlflow-artifacts").is_dir()
+
+
+def test_logging_a_run_opens_no_network_connection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[object] = []
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        calls.append(args)
+        raise OSError("no network in this test")
+
+    for name in ("connect", "connect_ex"):
+        monkeypatch.setattr(socket.socket, name, refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    results = a_run()
+    folder = write_results(tmp_path / "results", results)
+    log_run(results, folder, tmp_path / "tracking" / "mlflow.db")
+    assert calls == []
+
+
+def test_tracking_is_refused_while_telemetry_is_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import mlflow.telemetry
+
+    monkeypatch.setattr(mlflow.telemetry, "get_telemetry_client", lambda: object())
+    results = a_run()
+    folder = write_results(tmp_path / "results", results)
+    store = tmp_path / "tracking" / "mlflow.db"
+    with pytest.raises(TrackingError, match="telemetry is still enabled"):
+        log_run(results, folder, store)
+    assert not store.exists()

@@ -10,7 +10,7 @@ from fbgc_core.catalogue import default_catalogue
 from fbgc_core.db.migrate import upgrade_to_head
 from fbgc_core.db.models import Participant
 from fbgc_ml.publish.publish import PublishError, publish_runs
-from fbgc_ml.results.folder import RunResults, new_run
+from fbgc_ml.results.folder import RunResults, new_run, read_results, run_folders
 from fbgc_pipeline.load.database_load import load_database
 from fbgc_pipeline.load.sources import synthetic_bundle
 
@@ -19,7 +19,7 @@ PRIVATE_PID = "P" + "001"
 PASSWORD = "hunter2-secret"
 
 
-def results(source: str, pids: list[str], seed: int = 50) -> RunResults:
+def results(source: str, pids: list[str], seed: int = 50, split: bool = True) -> RunResults:
     run = new_run(
         era="2026",
         kind="replication",
@@ -30,15 +30,12 @@ def results(source: str, pids: list[str], seed: int = 50) -> RunResults:
         seed=seed,
         commit="abc",
     )
-    return RunResults(
-        run,
-        {
-            "predictions": pd.DataFrame(
-                {"pid": pids, "fold": [None] * len(pids), "probability": 0.3}
-            ),
-            "split_2019": pd.DataFrame({"pid": pids, "split": ["test"] * len(pids)}),
-        },
-    )
+    tables = {
+        "predictions": pd.DataFrame({"pid": pids, "fold": [None] * len(pids), "probability": 0.3})
+    }
+    if split:
+        tables["split_2019"] = pd.DataFrame({"pid": pids, "split": ["test"] * len(pids)})
+    return RunResults(run, tables)
 
 
 def database(tmp_path: Path, extra_pids: tuple[str, ...] = ()) -> str:
@@ -92,8 +89,27 @@ def test_a_private_run_publishes_to_a_local_sqlite_file(tmp_path: Path) -> None:
 
 def test_nothing_is_written_when_a_later_run_has_an_unloaded_participant(tmp_path: Path) -> None:
     url = database(tmp_path)
-    runs = [results("synthetic", ["S001"], seed=1), results("synthetic", ["S999"], seed=2)]
+    runs = [results("synthetic", ["S001"], seed=1), results("synthetic", ["S999"], 2, False)]
     with pytest.raises(PublishError, match="participants are not loaded") as refused:
         publish_runs(url, runs)
     assert "S999" not in str(refused.value)
     assert run_count(url) == 0
+
+
+def test_two_runs_carrying_split_2019_are_refused_before_any_write(tmp_path: Path) -> None:
+    url = database(tmp_path)
+    runs = [results("synthetic", ["S001"], seed=1), results("synthetic", ["S002"], seed=2)]
+    with pytest.raises(PublishError, match="carry split_2019") as refused:
+        publish_runs(url, runs)
+    message = str(refused.value)
+    assert runs[0].run_id in message and runs[1].run_id in message
+    assert "S001" not in message and "S002" not in message
+    assert run_count(url) == 0
+
+
+def test_the_committed_synthetic_results_carry_one_split_and_publish(tmp_path: Path) -> None:
+    runs = [read_results(folder) for folder in run_folders(REPO / "data" / "results")]
+    assert len(runs) == 2 and sum("split_2019" in run.tables for run in runs) == 1
+    url = database(tmp_path)
+    first = publish_runs(url, runs)
+    assert publish_runs(url, runs) == first and run_count(url) == 2
