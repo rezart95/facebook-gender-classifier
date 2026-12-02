@@ -5,13 +5,14 @@ Feature keys and run ids are checked against the snapshot by the route (unknown 
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Transform = Literal["none", "log", "sqrt"]
 TestName = Literal["auto", "student", "welch", "mann_whitney"]
 KEY = Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_]*$")
+FeatureKey = Annotated[str, KEY]
 
 
 class GroupTestRequest(BaseModel):
@@ -57,7 +58,7 @@ class LogitRequest(BaseModel):
         },
     )
 
-    features: list[str] = Field(min_length=1, max_length=15)
+    features: list[FeatureKey] = Field(min_length=1, max_length=15)
     rows: Literal["all", "train_2019"] = "all"
     cv_folds: int = Field(default=5, ge=0, le=10)
 

@@ -1,4 +1,7 @@
-"""Response models of the compute endpoints. Numbers that can be undefined are nullable."""
+"""Response models of the compute endpoints. Numbers that can be undefined are nullable.
+
+(`GroupTestOutcome`, not `TestOutcome`: pytest would try to collect a `Test*` class.)
+"""
 
 from __future__ import annotations
 
@@ -10,14 +13,14 @@ from fbgc_api.schemas.common import Number
 
 
 class Shapiro(BaseModel):
-    w: float
-    p: float
+    w: Number
+    p: Number
 
 
 class VarianceTest(BaseModel):
     f: Number
-    df1: float
-    df2: float
+    df1: Number
+    df2: Number
     p: Number
 
 
@@ -34,7 +37,7 @@ class Decision(BaseModel):
     chosen: str
 
 
-class TestOutcome(BaseModel):
+class GroupTestOutcome(BaseModel):
     test: str
     statistic: Number
     p_value: Number
@@ -59,7 +62,7 @@ class GroupTestResult(BaseModel):
     n_dropped: int
     assumptions: Assumptions
     decision: Decision | None
-    result: TestOutcome
+    result: GroupTestOutcome
     effects: Effects
     p_mann_whitney: Number
     resamples: int
@@ -124,9 +127,9 @@ class LogitResult(BaseModel):
     n_dropped_missing: int
     coefficients: list[Coefficient]
     aliased: list[str]
-    deviance: float
-    null_deviance: float
-    aic: float
+    deviance: Number
+    null_deviance: Number
+    aic: Number
     iterations: int
     converged: bool
     warnings: list[str]
