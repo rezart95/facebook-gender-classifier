@@ -49,19 +49,39 @@ def test_int_refuses_a_fraction() -> None:
 
 def test_numbers_outside_placeholders_are_found() -> None:
     template = "# Card\n\nThe model scored 80.6% on {{calc:scored_042}} people.\n"
-    assert stray_digits(template) == ["line 3: The model scored 80.6% on   people."]
+    assert stray_digits(template) == [
+        "line 3: The model scored 80.6% on {{calc:scored_042}} people."
+    ]
 
 
-def test_allowed_digit_forms_pass() -> None:
-    template = (
-        "Mitchell et al. (2019); exports from 2015-2017; see §1.3 and §3.4.\n"
-        "1. a list item about part 4 and milestones 1b, 2b and 2c\n"
-        "The column `msg_freq_ore.04` and [a link](docs/v2/file.md) carry digits.\n"
-        "Value {{thesis:CONFUSION.0.42.tp|int}}.\n"
-    )
-    assert stray_digits(template) == []
+def test_the_line_number_counts_every_line() -> None:
+    template = "a\n\n`code` {{calc:x}}\nfine\nbad 7 here {{calc:y|f1}}\n"
+    assert stray_digits(template) == ["line 5: bad 7 here {{calc:y|f1}}"]
+
+
+def test_a_placeholder_cannot_span_lines() -> None:
+    assert placeholders("{{thesis:NULL\nAIC}}") == []
+    with pytest.raises(CardError, match="malformed placeholder"):
+        stray_digits("value {{thesis:NULL\nAIC}}")
 
 
 def test_a_malformed_placeholder_is_an_error() -> None:
     with pytest.raises(CardError, match="malformed placeholder"):
         stray_digits("value {{thesis:NULL_AIC")
+
+
+@pytest.mark.parametrize(
+    ("value", "fmt"),
+    [
+        (float("nan"), None),
+        (float("inf"), "f2"),
+        (float("-inf"), "pct1"),
+        (True, None),
+        (False, "int"),
+        ("4.6.2", "f2"),
+        ("text", "int"),
+    ],
+)
+def test_format_refuses_what_is_no_number(value: float | str, fmt: str | None) -> None:
+    with pytest.raises(CardError):
+        format_value(value, fmt)

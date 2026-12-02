@@ -47,7 +47,7 @@ def test_stray_numbers_are_refused() -> None:
 
 
 def test_an_unknown_value_stops_the_render() -> None:
-    with pytest.raises(KeyError):
+    with pytest.raises(CardError, match=r"\{\{fact:gamma\}\}"):
         render("A {{fact:gamma}}.\n", resolve)
 
 

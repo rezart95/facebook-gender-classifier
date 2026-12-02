@@ -7,11 +7,18 @@ render ends with the sources and the runs used (run id, data fingerprint, commit
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from fbgc_ml.cards.placeholders import CardError, Placeholder, placeholders, stray_digits
-from fbgc_ml.cards.safety import check_output
+from fbgc_ml.cards.placeholders import (
+    PLACEHOLDER,
+    CardError,
+    Placeholder,
+    parse_placeholder,
+    stray_digits,
+)
+from fbgc_ml.cards.safety import check_cell, check_output
 
 SYNTHETIC_BANNER = (
     "> **Synthetic placeholder.** The numbers below come from the synthetic dataset, the thesis "
@@ -24,6 +31,7 @@ SYNTHETIC_BANNER = (
 class Resolved:
     text: str
     note: str  # where the value comes from: run id and metric, or file and constant
+    count: int | None = None  # a people count: render refuses one below the smallest cell
 
 
 @dataclass(frozen=True)
@@ -44,16 +52,35 @@ def render(
     if stray:
         raise CardError("numbers outside placeholders: " + "; ".join(stray))
     notes: dict[str, int] = {}
-    body = template
-    for placeholder in placeholders(template):
-        resolved = resolve(placeholder)
+
+    def fill(match: re.Match[str]) -> str:
+        placeholder = parse_placeholder(match)
+        resolved = _resolve(placeholder, resolve)
         number = notes.setdefault(resolved.note, len(notes) + 1)
-        body = body.replace(placeholder.text, f"{resolved.text}[^{number}]", 1)
+        return f"{resolved.text}[^{number}]"
+
+    body = PLACEHOLDER.sub(fill, template)
+    if "{{" in body:
+        raise CardError("a placeholder is left in the rendered card (a value holds one?)")
     parts = [banner, body.rstrip()] if banner else [body.rstrip()]
     parts.append(sources_section(notes, list(runs)))
     text = "\n\n".join(parts) + "\n"
     check_output(text)
     return text
+
+
+def _resolve(placeholder: Placeholder, resolve: Callable[[Placeholder], Resolved]) -> Resolved:
+    try:
+        resolved = resolve(placeholder)
+    except LookupError as error:
+        raise CardError(f"no value for {placeholder.text}: {error}") from error
+    if not resolved.text.strip():
+        raise CardError(f"empty value for {placeholder.text}")
+    if not resolved.note.strip():
+        raise CardError(f"empty source note for {placeholder.text}")
+    if resolved.count is not None:
+        check_cell(resolved.count, placeholder.text)
+    return resolved
 
 
 def sources_section(notes: dict[str, int], runs: list[RunUsed]) -> str:
@@ -64,6 +91,6 @@ def sources_section(notes: dict[str, int], runs: list[RunUsed]) -> str:
         lines.append("|---|---|---|---|")
         lines += [
             f"| {r.alias} | `{r.run_id}` | `{r.fingerprint[:12]}` | `{r.commit[:7]}` |"
-            for r in sorted(runs, key=lambda run: run.alias)
+            for r in sorted(runs, key=lambda run: (run.alias, run.run_id))
         ]
     return "\n".join(lines)
