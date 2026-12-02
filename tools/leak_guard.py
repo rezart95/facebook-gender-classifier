@@ -28,6 +28,7 @@ DATA_ALLOWED = (
     "data/results/",
     "pipeline/src/fbgc_pipeline/features/faithful/data/",
 )
+SQL_SCRIPTS_ALLOWED = ("infra/sql/",)  # role and schema scripts, never dumps
 R_DATA_SUFFIXES = frozenset({".rdata", ".rda", ".rds"})
 PID_FREE_PREFIXES = ("data/synthetic/", "data/results/")  # public data: no private P-ID in it
 ALLOWLIST_PATH = Path(__file__).with_name("leak_guard_allowlist.txt")
@@ -74,7 +75,8 @@ def path_problems(rel: str, size: int) -> list[str]:
         problems.append("R data files are never committed")
     if suffix in PAGE_SUFFIXES and not rel.startswith(PAGE_ALLOWED):
         problems.append("HTML pages are only allowed in test fixtures and web/")
-    if suffix in DATA_SUFFIXES and not rel.startswith(DATA_ALLOWED):
+    sql_script = suffix == ".sql" and rel.startswith(SQL_SCRIPTS_ALLOWED)
+    if suffix in DATA_SUFFIXES and not rel.startswith(DATA_ALLOWED) and not sql_script:
         problems.append("data files are only allowed in data/synthetic/ and data/results/")
     return problems
 
@@ -83,7 +85,7 @@ def check_file(
     rel: str, data: bytes, allowlist: set[str], private_codes: set[str], show_tokens: bool
 ) -> list[str]:
     suffix = PurePosixPath(rel).suffix.lower()  # taken before the name may be withheld
-    in_public_data = rel.startswith(PID_FREE_PREFIXES)
+    in_public_data = rel.startswith((*PID_FREE_PREFIXES, *SQL_SCRIPTS_ALLOWED))
     problems = path_problems(rel, len(data))
     if any(code in rel.upper() for code in private_codes):
         problems.append("file name contains a real folder code")
