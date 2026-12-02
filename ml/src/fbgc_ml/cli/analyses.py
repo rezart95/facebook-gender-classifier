@@ -11,6 +11,7 @@ from fbgc_ml.cli.common import (
     commit,
     echo_json,
     ensure_private_out,
+    ensure_tracking,
     finish,
     mlflow_store,
     results_root,
@@ -47,6 +48,7 @@ def group_tests(
 ) -> None:
     """M vs F for every feature, scale correlations and the chapter-1 statistics."""
     ensure_private_out(source, out)
+    ensure_tracking(not no_mlflow)
     if source is Source.SYNTHETIC:
         data = load_synthetic(synthetic_dir())
     else:

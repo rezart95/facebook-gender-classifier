@@ -14,7 +14,7 @@ import typer
 
 from fbgc_core.settings import is_inside
 from fbgc_ml.results.folder import RunResults, git_commit, write_results
-from fbgc_ml.tracking.mlflow_log import log_run
+from fbgc_ml.tracking.mlflow_log import TrackingError, log_run, quiet_mlflow
 from fbgc_pipeline.cli.common import private_zone, repo_root
 
 RESULTS_DIR = "results"
@@ -51,6 +51,17 @@ def mlflow_store(source: Source) -> Path:
     if source is Source.SYNTHETIC:
         return repo_root() / ".mlflow" / MLFLOW_STORE
     return private_zone().private_dir / MLFLOW_STORE
+
+
+def ensure_tracking(enabled: bool) -> None:
+    """With tracking on, check MLflow can be imported quietly before any work is done."""
+    if not enabled:
+        return
+    try:
+        quiet_mlflow()
+    except TrackingError as error:
+        typer.echo(str(error))
+        raise typer.Exit(1) from None
 
 
 def commit() -> str:
