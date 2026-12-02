@@ -83,6 +83,7 @@ def test_logging_a_run_opens_no_network_connection(
 def test_tracking_is_refused_while_telemetry_is_on(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("MLFLOW_DISABLE_TELEMETRY", "true")  # before mlflow's import builds a client
     import mlflow.telemetry
 
     monkeypatch.setattr(mlflow.telemetry, "get_telemetry_client", lambda: object())
