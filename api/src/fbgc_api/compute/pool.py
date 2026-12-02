@@ -7,6 +7,9 @@ timeout, or whose process dies, gets its process killed; the caller hears at onc
 thread then spawns the replacement and waits for it before it frees the slot. So the respawn
 time is outside every job's timeout, and a slot is free only when no thread uses its pipe (a
 cancelled caller does not free it early). After `stop()` nothing respawns.
+
+One pool serves one event loop: its `free` queue binds to the first loop on which a job has to
+wait for a slot. (Successive `asyncio.run` calls work only while no job ever waits.)
 """
 
 from __future__ import annotations
@@ -17,22 +20,9 @@ from collections.abc import Callable
 from typing import Any
 
 from fbgc_api.compute.refusal import ComputeRefusalError
-from fbgc_api.compute.slot import (
-    START_TIMEOUT,
-    ComputeBusyError,
-    ComputeFailedError,
-    ComputeTimeoutError,
-    Slot,
-)
+from fbgc_api.compute.slot import ComputeBusyError, ComputeFailedError, ComputeTimeoutError, Slot
 
-__all__ = [
-    "START_TIMEOUT",
-    "ComputeBusyError",
-    "ComputeFailedError",
-    "ComputePool",
-    "ComputeTimeoutError",
-    "Slot",
-]
+__all__ = ["ComputeBusyError", "ComputeFailedError", "ComputePool", "ComputeTimeoutError", "Slot"]
 
 
 def settle(answer: asyncio.Future[Any], outcome: Any) -> None:
@@ -80,7 +70,7 @@ class ComputePool:
             self.free.put_nowait(slot)
 
     def start(self) -> None:
-        """Blocking `open()` for callers with no running loop (scripts, tests)."""
+        """Blocking `open()`, called where no loop is running; one loop then uses the pool."""
         self.spawn()
         for slot in self.slots:
             self.free.put_nowait(slot)
@@ -115,18 +105,24 @@ class ComputePool:
         return value
 
     def serve(self, loop: asyncio.AbstractEventLoop, answer: Any, slot: Slot, job: tuple) -> None:
-        """Worker thread: run the job, answer, replace a lost process, then free the slot."""
+        """Worker thread: run the job, answer, replace a lost process, then free the slot.
+
+        Whatever is raised, the caller is answered and the slot freed (a second settle is a no-op).
+        """
+        outcome: Any = ComputeFailedError("the compute job was lost")
         try:
-            with slot.held():
+            with slot.held():  # refused once the slot is stopped
                 try:
-                    outcome: Any = slot.call(*job)
-                except (ComputeFailedError, ComputeTimeoutError) as error:
+                    outcome = slot.call(*job)
+                except Exception as error:
                     outcome = error
                 post(loop, settle, answer, outcome)
                 slot.recover()
-        except ComputeFailedError as error:  # the slot was stopped before the job began
-            post(loop, settle, answer, error)
-        post(loop, self.release, slot)
+        except Exception as error:
+            outcome = error
+        finally:
+            post(loop, settle, answer, outcome)
+            post(loop, self.release, slot)
 
     def release(self, slot: Slot) -> None:
         self.admitted -= 1

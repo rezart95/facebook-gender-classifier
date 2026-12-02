@@ -9,10 +9,40 @@ The worker gets the snapshot's arrays once, as its start argument. Answers:
 
 from __future__ import annotations
 
+import sys
 from multiprocessing.connection import Connection
 from typing import Any
 
 READY = "ready"
+
+
+def child_end(connection: Connection) -> Any:
+    """The worker's pipe end as a spawn argument.
+
+    On Windows a pickled connection leaves a duplicate of its handle in this process for the
+    child to take over when it unpickles its arguments: a child that dies before then leaves the
+    pipe open (and the duplicate leaked). Here the handle is duplicated straight into the child as
+    it is created, so the pipe breaks whenever the child dies. Elsewhere spawn passes the file
+    descriptor at exec already.
+    """
+    if sys.platform == "win32":
+        return WindowsChildEnd(connection.fileno())
+    return connection
+
+
+if sys.platform == "win32":
+    from multiprocessing.connection import PipeConnection
+    from multiprocessing.context import get_spawning_popen
+
+    class WindowsChildEnd:
+        def __init__(self, handle: int) -> None:
+            self.handle = handle
+
+        def __reduce__(self) -> tuple[type[PipeConnection], tuple[int]]:
+            popen = get_spawning_popen()  # set while Process.start() pickles the arguments
+            if popen is None:
+                raise RuntimeError("a child pipe end is pickled only by Process.start()")
+            return PipeConnection, (popen.duplicate_for_child(self.handle),)
 
 
 def answer(name: str, data: Any, payload: dict[str, Any]) -> tuple[str, Any]:

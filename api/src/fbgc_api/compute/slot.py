@@ -1,8 +1,7 @@
 """One compute slot: a spawned worker process and its pipe, used by one job at a time.
 
-Every failure in `call` is a `ComputeFailedError`/`ComputeTimeoutError` that discards the process
-(`recover()` or the next `call` respawns; after `stop()`, `start()` refuses). While a thread
-holds the slot, `stop()` only kills and that thread closes the pipe."""
+Failures in `call` discard the process (respawned by `recover()` or the next `call`; not after
+`stop()`). With a job in flight, `stop()` only kills: the job's thread closes the pipe."""
 
 from __future__ import annotations
 
@@ -10,11 +9,11 @@ import contextlib
 import multiprocessing
 import threading
 from collections.abc import Iterator
-from multiprocessing.connection import Connection
+from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
 from typing import Any, cast
 
-from fbgc_api.compute.worker import READY, worker_main
+from fbgc_api.compute.worker import READY, child_end, worker_main
 
 START_TIMEOUT = 120.0
 
@@ -37,7 +36,7 @@ def kill(process: BaseProcess) -> None:
         process.join(5)
 
 
-class Slot:
+class Slot:  # its connections are PipeConnections on Windows
     def __init__(self, data: Any) -> None:
         self.data = data
         self.context = multiprocessing.get_context("spawn")
@@ -51,8 +50,9 @@ class Slot:
         with self.lock:
             if self.stopped:
                 raise ComputeFailedError("the compute pool is stopped")
-            parent, child = self.context.Pipe()
-            process = self.context.Process(target=worker_main, args=(child, self.data), daemon=True)
+            parent, child = cast(tuple[Connection, Connection], self.context.Pipe())
+            arguments = (child_end(child), self.data)
+            process = self.context.Process(target=worker_main, args=arguments, daemon=True)
             try:
                 process.start()
             except BaseException:
@@ -60,20 +60,21 @@ class Slot:
                 raise
             finally:
                 child.close()
-            self.process, self.ready = process, False
-            self.connection = cast(Connection, parent)  # PipeConnection on Windows
+            self.process, self.connection, self.ready = process, parent, False
 
     def wait_ready(self) -> None:
-        """Block until the process has loaded its data, or raise `ComputeFailedError`."""
-        connection = self.connection
+        """Block until the process has loaded its data; if it dies first, raise at once."""
+        connection, process = self.connection, self.process
         if self.ready:
             return
-        try:
-            ok = connection is not None and connection.poll(START_TIMEOUT)
-            ok = ok and cast(Connection, connection).recv()[0] == READY
+        try:  # the sentinel: a death the pipe does not show (yet) ends the wait too
+            if connection is None or process is None:
+                raise EOFError
+            ok = bool(wait([connection, process.sentinel], START_TIMEOUT)) and connection.poll(0)
+            ready = ok and connection.recv()[0] == READY
         except (EOFError, OSError):
-            ok = False
-        if not ok:
+            ready = False
+        if not ready:
             raise ComputeFailedError("a compute worker did not start")
         self.ready = True
 
@@ -136,8 +137,7 @@ class Slot:
                 connection.close()
 
     def alive(self) -> bool:
-        process = self.process
-        return process is not None and process.is_alive()
+        return (process := self.process) is not None and process.is_alive()
 
     def stop(self) -> None:
         """Stop for good. With a job in flight, kill only; the job's thread closes the pipe."""

@@ -69,12 +69,14 @@ def test_a_worker_that_dies_at_start_fails_the_job_and_the_slot_recovers(make_po
     assert pool.alive()
 
 
-def test_a_restart_that_fails_once_leaves_the_slot_restartable(
+def test_restarts_that_fail_leave_the_slot_restartable(
     make_pool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The first failure is in the recovery after a timeout, the second in the next job's own
+    restart (a `ComputeFailedError`); the third job starts a worker and runs."""
     pool = make_pool()
     slot = pool.slots[0]
-    failures = [OSError("no process this time")]
+    failures = [OSError("no process this time"), OSError("nor this time")]
     real_start = slot.start
 
     def flaky_start() -> None:
@@ -85,7 +87,10 @@ def test_a_restart_that_fails_once_leaves_the_slot_restartable(
     monkeypatch.setattr(slot, "start", flaky_start)
     with pytest.raises(ComputeTimeoutError):
         run(pool, "pause", {"seconds": 30}, timeout=0.3)
-    assert not failures and slot.process is None
+    assert len(failures) == 1 and slot.process is None
+    with pytest.raises(ComputeFailedError):
+        run(pool, "pause", {"seconds": 0})
+    assert not failures
     assert run(pool, "pause", {"seconds": 0}) == {"slept": 0}
 
 
