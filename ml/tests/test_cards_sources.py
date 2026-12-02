@@ -60,6 +60,9 @@ def test_code_constants_come_from_fbgc_packages_only() -> None:
     assert (value, note) == ("5", "constant `K_MIN` in fbgc_pipeline/anonymize/k_anonymity.py")
     with pytest.raises(CardError, match="fbgc packages only"):
         text(card, "{{code:os.sep}}")
+    for private in ("fbgc_ml.cards.constants.__file__", "fbgc_ml.cards.constants._x"):
+        with pytest.raises(CardError, match="public upper-case"):
+            text(card, "{{code:" + private + "}}")
 
 
 def test_facts_and_missing_facts() -> None:
@@ -98,6 +101,17 @@ def test_2026_rows_go_through_the_mapping_and_wait_for_2b() -> None:
         {name: 0.71234},
     )
     assert text(sources(cv_lightgbm_all=run), "{{m2026:cv_lightgbm_all:roc_auc|f3}}")[0] == "0.712"
+
+
+def test_a_private_render_never_prints_pending_2b() -> None:
+    private = sources("private")
+    with pytest.raises(CardError, match="no results folder for cv_lightgbm_all"):
+        text(private, "{{m2026:cv_lightgbm_all:roc_auc}}")
+    with pytest.raises(CardError, match="no results folder for cv_lightgbm_all"):
+        text(private, "{{metric:cv_lightgbm_all:roc_auc.mean}}")
+    run = Run("cv_lightgbm_all", {**RECORD, "run_id": "2026-nested_cv-private-0a1b2c3d"}, {})
+    with pytest.raises(CardError, match="has no metric"):
+        text(sources("private", cv_lightgbm_all=run), "{{m2026:cv_lightgbm_all:roc_auc}}")
 
 
 def test_catalogue_and_people_counts() -> None:

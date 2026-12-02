@@ -39,16 +39,33 @@ def test_selectors_match_dotted_params(tmp_path: Path) -> None:
         metrics([]),
     )
     records = run_records(tmp_path)
-    chosen = select(records, "x", {"kind": "nested_cv", "params.model": "lightgbm"})
+    chosen = select(records, "x", {"kind": "nested_cv", "params.model": "lightgbm"}, "synthetic")
     assert chosen is not None and chosen[1]["run_id"].endswith("00000001")
     with pytest.raises(CardError, match="2 results folders match"):
-        select(records, "x", {"kind": "nested_cv"})
+        select(records, "x", {"kind": "nested_cv"}, "synthetic")
 
 
-def test_a_missing_run_is_an_error_unless_it_is_a_2b_run(tmp_path: Path) -> None:
-    assert select([], "cv_lightgbm_all", {"kind": "nested_cv"}) is None
+def test_a_missing_run_is_an_error_unless_a_synthetic_2b_run(tmp_path: Path) -> None:
+    assert select([], "cv_lightgbm_all", {"kind": "nested_cv"}, "synthetic") is None
     with pytest.raises(CardError, match="replication_2026: no results folder"):
-        select([], "replication_2026", {"kind": "replication"})
+        select([], "replication_2026", {"kind": "replication"}, "synthetic")
+    with pytest.raises(CardError, match="cv_lightgbm_all: no results folder"):
+        select([], "cv_lightgbm_all", {"kind": "nested_cv"}, "private")
+    with pytest.raises(CardError, match="replication_2019: no results folder"):
+        load_runs("private", tmp_path)
+
+
+def test_an_unknown_source_and_duplicate_metrics_are_card_errors(tmp_path: Path) -> None:
+    with pytest.raises(CardError, match="no runs of record for source 'web'"):
+        load_runs("web", tmp_path)
+    path = folder(
+        tmp_path,
+        "2026-nested_cv-synthetic-00000004",
+        {"kind": "nested_cv"},
+        metrics([("roc_auc.mean", None, None, 0.7), ("roc_auc.mean", None, None, 0.8)]),
+    )
+    with pytest.raises(CardError, match="duplicate summary metrics.*roc_auc.mean"):
+        summary_metrics(path)
 
 
 def test_summary_metrics_skip_fold_and_repeat_rows(tmp_path: Path) -> None:

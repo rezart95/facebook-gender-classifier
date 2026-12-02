@@ -32,7 +32,10 @@ class Run:
 
 def run_selectors(source: str) -> dict[str, Selector]:
     text = Path(__file__).with_name("runs.yaml").read_text(encoding="utf-8")
-    return yaml.safe_load(text)[source]
+    selectors = yaml.safe_load(text)
+    if source not in selectors:
+        raise CardError(f"runs.yaml has no runs of record for source {source!r}")
+    return selectors[source]
 
 
 def field(record: dict, dotted: str) -> object:
@@ -47,14 +50,14 @@ def matches(record: dict, selector: dict[str, str]) -> bool:
 
 
 def select(
-    records: list[tuple[Path, dict]], alias: str, selector: dict[str, str]
+    records: list[tuple[Path, dict]], alias: str, selector: dict[str, str], source: str
 ) -> tuple[Path, dict] | None:
     found = [(folder, record) for folder, record in records if matches(record, selector)]
     if len(found) > 1:
         raise CardError(f"{alias}: {len(found)} results folders match its selector")
     if not found:
-        if alias in ALIASES_2026:
-            return None  # rendered as "pending 2b"
+        if source == "synthetic" and alias in ALIASES_2026:
+            return None  # rendered as "pending 2b" (a private render never guesses)
         raise CardError(f"{alias}: no results folder matches its selector")
     return found[0]
 
@@ -65,10 +68,10 @@ def unavailable_aliases(source: str) -> frozenset[str]:
 
 
 def load_runs(source: str, root: Path) -> dict[str, Run | None]:
-    """Every alias of `source`; None where runs.yaml names no run or a 2b run is missing."""
+    """Every alias of `source`; None where there is no run or a synthetic 2b run is not there."""
     records = run_records(root) if root.is_dir() else []
     out: dict[str, Run | None] = {}
     for alias, selector in run_selectors(source).items():
-        chosen = None if selector is None else select(records, alias, selector)
+        chosen = None if selector is None else select(records, alias, selector, source)
         out[alias] = None if chosen is None else Run(alias, chosen[1], summary_metrics(chosen[0]))
     return out

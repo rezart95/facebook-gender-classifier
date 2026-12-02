@@ -95,7 +95,8 @@ class CardSources:
                 raise CardError(f"runs.yaml names no {alias} run for the private render")
             return Resolved(SYNTHETIC_NA, f"runs.yaml: no {alias} run among the synthetic results")
         run = self.runs[alias]
-        if (run is None or name not in run.metrics) and alias in ALIASES_2026:
+        pending = self.source == "synthetic" and alias in ALIASES_2026
+        if (run is None or name not in run.metrics) and pending:
             return Resolved(PENDING_2B, f"no `{name}` in a {alias} run yet (2b)")
         if run is None:
             raise CardError(f"no results folder for {alias}")

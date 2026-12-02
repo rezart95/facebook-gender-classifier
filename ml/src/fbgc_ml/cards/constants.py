@@ -44,6 +44,8 @@ def code_value(path: str) -> tuple[float | str, str]:
     module_name, _, name = path.rpartition(".")
     if not module_name.startswith(("fbgc_core.", "fbgc_pipeline.", "fbgc_ml.")):
         raise CardError(f"code constants come from fbgc packages only: {path}")
+    if not name.isupper() or name.startswith("_"):
+        raise CardError(f"code constants are public upper-case names: {path}")
     try:
         value = getattr(importlib.import_module(module_name), name)
     except (ImportError, AttributeError) as error:

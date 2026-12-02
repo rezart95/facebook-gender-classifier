@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from fbgc_ml.cards.placeholders import CardError
 from fbgc_ml.results.folder import RUN_FILE
 
 
@@ -27,4 +28,8 @@ def summary_metrics(folder: Path) -> dict[str, float]:
     if "repeat" in frame.columns:
         summary &= frame["repeat"].isna()
     rows = frame[summary]
-    return dict(zip(rows["metric"].astype(str), rows["value"].astype(float), strict=True))
+    names = rows["metric"].astype(str)
+    if names.duplicated().any():
+        duplicated = sorted(set(names[names.duplicated()]))
+        raise CardError(f"{folder.name}: duplicate summary metrics {duplicated}")
+    return dict(zip(names, rows["value"].astype(float), strict=True))
