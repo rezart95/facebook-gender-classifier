@@ -47,6 +47,10 @@ def close(python: float | None, r: float | None, tolerance: Tolerance) -> bool:
     a, b = float(python), float(r)
     if math.isnan(a) or math.isnan(b):
         return math.isnan(a) and math.isnan(b)
+    if a == b:  # equal infinities too: inf - inf would be NaN below
+        return True
+    if math.isinf(a) or math.isinf(b):  # a relative tolerance of inf would accept anything
+        return False
     if tolerance.log_scale:
         if a <= 0 or b <= 0:
             return a == b

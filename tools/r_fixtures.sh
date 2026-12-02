@@ -10,8 +10,13 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 out="$repo/ml/tests/data/r"
 if [ "${1:-}" = "--out" ]; then
   [ -n "${2:-}" ] || { echo "usage: bash tools/r_fixtures.sh [--out DIR]" >&2; exit 2; }
+  if [ -e "$2" ] && [ -n "$(ls -A "$2" 2>/dev/null)" ]; then
+    echo "refusing --out $2: it must be a new or empty folder" >&2
+    exit 2
+  fi
   mkdir -p "$2"
   out="$(cd "$2" && pwd)"
+  fresh=1
 elif [ -n "${1:-}" ]; then
   echo "usage: bash tools/r_fixtures.sh [--out DIR]" >&2
   exit 2
@@ -21,7 +26,7 @@ trap 'rm -rf "$inputs"' EXIT
 host_path() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi; }
 
 uv run --project "$repo" python "$repo/ml/tests/r/export_fixture_inputs.py" "$inputs"
-rm -rf "$out"
+[ -n "${fresh:-}" ] || rm -rf "$out" # only the default folder is ever wiped
 mkdir -p "$out"
 MSYS_NO_PATHCONV=1 docker run --rm --network none \
   -v "$(host_path "$repo/ml/tests/r"):/fixtures:ro" \

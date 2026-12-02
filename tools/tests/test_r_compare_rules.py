@@ -67,6 +67,12 @@ def test_close() -> None:
     assert close(1.0, 1.0 + 5e-13, DRIFT) and not close(1.0, 1.0 + 5e-12, DRIFT)
 
 
+def test_equal_infinities_are_close_and_opposite_ones_are_not() -> None:
+    for tolerance in (EXACT, FIT, DRIFT, P_VALUE):
+        assert close(math.inf, math.inf, tolerance) and close(-math.inf, -math.inf, tolerance)
+        assert not close(math.inf, -math.inf, tolerance) and not close(math.inf, 1.0, tolerance)
+
+
 def test_odds_ratios_compare_their_logs() -> None:
     tiny = 1.0055299977864039e-61
     assert close(tiny, tiny * (1 + 1e-10), ODDS_RATIO)
