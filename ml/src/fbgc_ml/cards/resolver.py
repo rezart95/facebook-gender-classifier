@@ -1,9 +1,10 @@
 """Resolve one placeholder to its text and source note, from every source the cards cite.
 
 thesis / code (constants), fact (facts.yaml), metric (a run of record), m2026 (a 2b row via
-sources_2026), catalogue (feature counts), people (participant counts, never below 5), calc
-(arithmetic on the thesis constants). Every value that counts participants is returned with
-`count=`, so the renderer refuses one below the smallest cell.
+sources_2026), agree (yes or no: a run value reproduces a thesis one), catalogue (feature counts),
+people (participant counts, never below 5), calc (arithmetic on the thesis constants). Every
+value that counts participants is returned with `count=`, so the renderer refuses one below the
+smallest cell.
 """
 
 from __future__ import annotations
@@ -15,8 +16,10 @@ import pandas as pd
 import yaml
 
 from fbgc_core.catalogue_model import Catalogue
+from fbgc_ml.cards.agree import parse, reproduced
 from fbgc_ml.cards.constants import code_value, thesis_value
 from fbgc_ml.cards.derived import calculate
+from fbgc_ml.cards.features import feature_count
 from fbgc_ml.cards.placeholders import CardError, Placeholder, format_value
 from fbgc_ml.cards.render import Resolved
 from fbgc_ml.cards.runs import Run
@@ -65,8 +68,10 @@ class CardSources:
         if kind in ("metric", "m2026"):
             alias, _, name = argument.partition(":")
             return self.metric(alias, metric_name(alias, name) if kind == "m2026" else name, fmt)
+        if kind == "agree":
+            return self.agree(argument, fmt)
         if kind == "catalogue":
-            return self.number(*self.feature_count(argument), fmt)
+            return self.number(*feature_count(self.catalogue, argument), fmt)
         if kind == "people":
             return self.people_count(argument, fmt)
         raise CardError(f"unknown placeholder source {kind!r} in {placeholder.text}")
@@ -109,19 +114,13 @@ class CardSources:
         note = f"run `{run.record['run_id']}`, metric `{name}`"
         return self.number(value, note, fmt, count)
 
-    def feature_count(self, argument: str) -> tuple[int, str]:
-        features = self.catalogue.features
-        what, _, value = argument.partition(".")
-        counts = {
-            "total": lambda: len(features),
-            "family": lambda: sum(f.family == value for f in features),
-            "origin": lambda: sum(f.origin == value for f in features),
-            "families": lambda: len({f.family for f in features}),
-            "legacy": lambda: sum(f.legacy_name is not None for f in features),
-        }
-        if what not in counts:
-            raise CardError(f"unknown catalogue count {argument!r}")
-        return counts[what](), f"catalogue/features.yaml: {argument.replace('.', ' ')}"
+    def agree(self, argument: str, fmt: str | None) -> Resolved:
+        alias, name, kind, reference, decimals = parse(argument)
+        found = self.metric(alias, name, "f6")
+        if found.text in (SYNTHETIC_NA, PENDING_2B):
+            return Resolved(format_value(found.text, fmt), found.note)
+        verdict, note = reproduced(float(found.text), kind, reference, decimals)
+        return Resolved(format_value(verdict, fmt), f"{found.note}; {note}")
 
     def people_count(self, argument: str, fmt: str | None) -> Resolved:
         people = self.people
