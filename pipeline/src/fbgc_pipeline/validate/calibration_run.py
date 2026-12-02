@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import multiprocessing
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -15,6 +16,9 @@ from fbgc_pipeline.parse.index_page import parse_index_page
 from fbgc_pipeline.parse.messages_page import parse_messages_page
 from fbgc_pipeline.validate.dictionary_calibration import CountKey, profile_word_counts
 from fbgc_pipeline.window.observation import WindowPolicy, is_windowed, window_bounds
+
+# fork from a threaded parent can deadlock (a DeprecationWarning on 3.12); spawn works everywhere
+SPAWN = multiprocessing.get_context("spawn")
 
 
 def collect_word_counts(
@@ -35,7 +39,7 @@ def collect_word_counts(
     if workers <= 1:
         results = [task(location) for location in chosen]
     else:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
+        with ProcessPoolExecutor(max_workers=workers, mp_context=SPAWN) as pool:
             results = list(pool.map(task, chosen, chunksize=2))
     return {code: counts for code, counts in results if counts is not None}
 

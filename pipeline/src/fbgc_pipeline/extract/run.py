@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import multiprocessing
 from collections import Counter
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -20,6 +21,8 @@ from fbgc_pipeline.extract.options import FaithfulOptions
 from fbgc_pipeline.extract.profile_extractor import ProfileResult, extract_profile
 from fbgc_pipeline.locate.profile_finder import ProfileLocation, list_profiles
 
+# fork from a threaded parent can deadlock (a DeprecationWarning on 3.12); spawn works everywhere
+SPAWN = multiprocessing.get_context("spawn")
 META_COLUMNS = [
     "wave",
     "folder_code",
@@ -37,7 +40,7 @@ def extract_all(
     task = partial(extract_profile, options=options)
     if workers <= 1:
         return [task(location) for location in locations]
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with ProcessPoolExecutor(max_workers=workers, mp_context=SPAWN) as pool:
         return list(pool.map(task, locations, chunksize=4))
 
 
