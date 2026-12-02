@@ -13,10 +13,10 @@ from fbgc_ml.cards.sources_2026 import is_participant_count
 RECORD = {"run_id": "2026-replication-synthetic-0a1b2c3d", "fingerprint": "f", "git_commit": "c"}
 PEOPLE = pd.DataFrame(
     {
-        "wave": [1] * 8 + [2] * 3,
-        "gender": ["F"] * 8 + ["M"] * 3,
-        "has_messages": [True] * 11,
-        "has_survey": [True] * 11,
+        "wave": [1] * 8 + [2] * 8,
+        "gender": ["F"] * 8 + ["M"] * 3 + ["other"] * 5,  # F: 8 of 16, so 8 are left out
+        "has_messages": [True] * 16,
+        "has_survey": [True] * 16,
     }
 )
 METRICS = {"test.n_m": 19.0, "test.n_f_scored": 3.0, "test.tp_at_0.42": 2.0, "model.aic": 246.2}

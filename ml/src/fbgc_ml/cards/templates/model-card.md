@@ -72,32 +72,37 @@ accuracy one place of the percentage). `step()` from the null model stops at its
 data with missing values (R's "number of rows in use has changed" error); the thesis reached
 its model by hand, through the hand-built start marked `#NO` in `stepwise.R`.
 
-## What was wrong with the 2019 model, measured
+## What was wrong with the 2019 model
 
-| Flaw | 2019 table | 2026 features |
-|---|---:|---:|
-| Largest \|estimate / SE\| | {{metric:replication_2019:separation.max_abs_z|f2}} | {{metric:replication_2026:separation.max_abs_z|f2}} |
-| Share of training rows fitted near zero or one | {{metric:replication_2019:separation.share_fitted_extreme|pct1}} | {{metric:replication_2026:separation.share_fitted_extreme|pct1}} |
-| Threshold chosen by cross-validation on training rows | {{metric:replication_2019:cv.threshold|f2}} | {{metric:replication_2026:cv.threshold|f2}} |
-| Test accuracy at that threshold | {{metric:replication_2019:cv.test_accuracy|pct1}} | {{metric:replication_2026:cv.test_accuracy|pct1}} |
-| M in the scored test set | {{metric:replication_2019:test.n_m_scored}} | {{metric:replication_2026:test.n_m_scored}} |
+The table measures the first three flaws below; the last is a labelling fact and is not in it.
+
+| Measure | Thesis | 2019 table | 2026 features |
+|---|---:|---:|---:|
+| Largest \|estimate\| | {{calc:thesis_max_abs_estimate|f1}} | {{metric:replication_2019:separation.max_abs_estimate|f1}} | {{metric:replication_2026:separation.max_abs_estimate|f1}} |
+| Largest standard error | {{calc:thesis_max_std_error|f1}} | {{metric:replication_2019:separation.max_std_error|f1}} | {{metric:replication_2026:separation.max_std_error|f1}} |
+| Share of training rows fitted near zero or one | - | {{metric:replication_2019:separation.share_fitted_extreme|pct1}} | {{metric:replication_2026:separation.share_fitted_extreme|pct1}} |
+| Threshold chosen by cross-validation on training rows | - | {{metric:replication_2019:cv.threshold|f2}} | {{metric:replication_2026:cv.threshold|f2}} |
+| Test accuracy at that threshold | - | {{metric:replication_2019:cv.test_accuracy|pct1}} | {{metric:replication_2026:cv.test_accuracy|pct1}} |
+| M in the scored test set | {{calc:test_m|int}} | {{metric:replication_2019:test.n_m_scored}} | {{metric:replication_2026:test.n_m_scored}} |
 
 - **Quasi-separation.** `msg_freq_ore.04` has an estimate of
   {{thesis:COEFFICIENTS.msg_freq_ore.04.0|f1}} with a standard error of
-  {{thesis:COEFFICIENTS.msg_freq_ore.04.1|f1}}: a coefficient that large means the fit pushed some
-  people to a probability of almost exactly zero or one.
+  {{thesis:COEFFICIENTS.msg_freq_ore.04.1|f1}}: an estimate that large is a sign that the fit
+  pushed some people to a probability of almost exactly zero or one. The ratio of the two is an
+  ordinary z of {{thesis:COEFFICIENTS.msg_freq_ore.04.2|f1}}, because the standard error is just as
+  huge, so the table lists the estimate and the standard error, not their ratio.
 - **The threshold was tuned on the test set.** {{thesis:TUNED_THRESHOLD}} was picked by scanning
   the test accuracy, so the reported accuracy is optimistic by construction.
 - **Few men in the test set.** The scored test set held {{calc:test_m|int}} men; one man moves
   the sensitivity by {{calc:one_man_sensitivity|pct1}}, and the tuned model beats always-F by
   {{calc:correct_minus_always_f|int}} person.
-- **Odds ratios, not hazard ratios.** The thesis printed `exp(β)` as hazard ratios; a logistic
-  model has odds. For a share such as `msg_MFprops.femmine` the readable unit is one percentage
-  point, `exp(0.01 β)`.
+- **Odds ratios, not hazard ratios (a labelling fact, not measured).** The thesis printed `exp(β)`
+  as hazard ratios; a logistic model has odds. For a share such as `msg_MFprops.femmine` the
+  readable unit is one percentage point, `exp(0.01 β)`.
 
 ## Limitations and ethics
 
-The label is a binary profile field from 2015, the sample is a few hundred Padova students, and
+The label is a binary profile field from the 2015-2017 exports, the sample is a few hundred Padova students, and
 the classes are unbalanced. Nothing here describes a person's gender, and nothing here should be
 used to infer it. Read [limitations and ethics](limitations-and-ethics.md) before quoting any
 number from this card.

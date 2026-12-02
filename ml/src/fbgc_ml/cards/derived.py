@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from fbgc_ml.replication.thesis import CONFUSION, HAND, THESIS_TERMS
+from fbgc_ml.replication.thesis import COEFFICIENTS, CONFUSION, HAND, THESIS_TERMS
 
 AT_042, AT_05 = CONFUSION[0.42], CONFUSION[0.5]
 N_M, N_F = int(HAND["s1_1.n_m"][0]), int(HAND["s1_1.n_f"][0])
@@ -50,6 +50,14 @@ CALCULATIONS: dict[str, tuple[Callable[[], float], str]] = {
     "correct_minus_always_f": (
         lambda: AT_042["tp"] - AT_042["fp"],
         f"derived: (tn + tp) - (tn + fp) at 0.42, the model's lead over always-F ({TABLE})",
+    ),
+    "thesis_max_abs_estimate": (
+        lambda: max(abs(estimate) for estimate, *_ in COEFFICIENTS.values()),
+        "derived: the largest |estimate| among the coefficients of thesis COEFFICIENTS (Fig. 3.1)",
+    ),
+    "thesis_max_std_error": (
+        lambda: max(error for _, error, *_ in COEFFICIENTS.values()),
+        "derived: the largest standard error among the coefficients of thesis COEFFICIENTS",
     ),
     "thesis_terms": (lambda: len(THESIS_TERMS), "derived: the terms of thesis THESIS_TERMS"),
     "default_threshold": (lambda: 0.5, "stepwise.R's first cut: M when P(M) is above 0.5"),

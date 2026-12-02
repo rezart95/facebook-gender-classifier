@@ -48,10 +48,27 @@ def test_a_private_render_without_its_runs_is_refused() -> None:
 def test_a_card_error_is_a_clean_exit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from fbgc_ml.cards import build
 
-    monkeypatch.setattr(build, "template", lambda name: "year 1999 {{fact:nope}}")
+    monkeypatch.setattr(build, "template", lambda name: "an unknown fact {{fact:nope}}")
     args = ["ml", "cards", "--source", "synthetic", "--out", str(tmp_path / "out")]
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 1
-    assert result.output.startswith("refusing to render the cards: ")
+    assert result.output == "refusing to render the cards: facts.yaml has no entry 'nope'\n"
     assert result.exception is None or isinstance(result.exception, SystemExit)
     assert not (tmp_path / "out").exists()
+
+
+def test_the_flaws_table_measures_estimate_and_standard_error_not_their_ratio() -> None:
+    model = render_cards(sources("synthetic"))["model-card.md"]
+    template_text = template("model-card.md")
+    assert "max_abs_z" not in template_text and "estimate / SE" not in template_text
+    assert "| Largest \\|estimate\\| | 1633.6[^" in model
+    assert "| Largest standard error | 481.7[^" in model
+    assert "an estimate that large is a sign that the fit" in model
+    assert "a labelling fact, not measured" in model
+
+
+def test_the_label_date_is_the_same_in_all_three_cards() -> None:
+    for name in CARDS:
+        text = template(name)
+        assert "2015-2017 exports" in text, name
+        assert "from 2015" not in text and "in 2015:" not in text, name

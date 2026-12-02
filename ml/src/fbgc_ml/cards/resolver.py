@@ -3,8 +3,8 @@
 thesis / code (constants), fact (facts.yaml), metric (a run of record), m2026 (a 2b row via
 sources_2026), agree (yes or no: a run value reproduces a thesis one), catalogue (feature counts),
 people (participant counts, never below 5), calc (arithmetic on the thesis constants). Every
-value that counts participants is returned with `count=`, so the renderer refuses one below the
-smallest cell.
+value that counts participants is returned with `count=`, and with `complement=` (the total minus
+the count) where a total is shown, so the renderer refuses either below the smallest cell.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ from fbgc_ml.cards.runs import Run
 from fbgc_ml.cards.safety import check_cell
 from fbgc_ml.cards.sources_2026 import (
     ALIASES_2026,
+    COMPLEMENT_OF,
     PENDING_2B,
     is_participant_count,
     metric_name,
@@ -77,10 +78,8 @@ class CardSources:
         raise CardError(f"unknown placeholder source {kind!r} in {placeholder.text}")
 
     @staticmethod
-    def number(
-        value: float | str, note: str, fmt: str | None, count: int | None = None
-    ) -> Resolved:
-        return Resolved(format_value(value, fmt), note, count)
+    def number(value: float | str, note: str, fmt: str | None) -> Resolved:
+        return Resolved(format_value(value, fmt), note)
 
     def fact(self, key: str, fmt: str | None) -> Resolved:
         if key not in self.facts:
@@ -108,11 +107,14 @@ class CardSources:
         if name not in run.metrics:
             raise CardError(f"run {run.record['run_id']} has no metric {name!r}")
         value = run.metrics[name]
-        count = None
+        count = complement = None
         if is_participant_count(name) and float(value).is_integer():
             count = check_cell(int(value), f"metric {name!r} of {alias}")
+            total = run.metrics.get(COMPLEMENT_OF.get(name, ""))
+            if total is not None:
+                complement = int(total) - count
         note = f"run `{run.record['run_id']}`, metric `{name}`"
-        return self.number(value, note, fmt, count)
+        return Resolved(format_value(value, fmt), note, count, complement)
 
     def agree(self, argument: str, fmt: str | None) -> Resolved:
         alias, name, kind, reference, decimals = parse(argument)
@@ -125,6 +127,7 @@ class CardSources:
     def people_count(self, argument: str, fmt: str | None) -> Resolved:
         people = self.people
         what, _, value = argument.partition(".")
+        complement = None
         if what == "total":
             count = len(people)
         elif what in ("gender", "wave"):
@@ -133,10 +136,13 @@ class CardSources:
             count = int(people[what].astype(bool).sum())
         else:
             raise CardError(f"unknown people count {argument!r}")
+        if what != "total":
+            complement = len(people) - count
         table = (
             "data/synthetic/participants.csv"
             if self.source == "synthetic"
             else ("the anonymized participants table (private zone)")
         )
         note = f"{table}: {argument.replace('.', ' = ')}"
-        return self.number(check_cell(count, argument), note, fmt, count)
+        text = format_value(check_cell(count, argument), fmt)
+        return Resolved(text, note, count, complement)

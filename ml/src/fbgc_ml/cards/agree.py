@@ -25,7 +25,10 @@ def reference(kind: str, name: str) -> tuple[float, str]:
     if kind == "thesis":
         return thesis_value(name)
     if kind == "calc":
-        return calculate(name)
+        try:
+            return calculate(name)
+        except KeyError as error:
+            raise CardError(f"no calculation {name!r}") from error
     raise CardError(f"agree compares with thesis or calc, not {kind!r}")
 
 

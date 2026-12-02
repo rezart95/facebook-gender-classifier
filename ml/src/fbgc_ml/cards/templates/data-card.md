@@ -58,14 +58,15 @@ definitions, {{catalogue:family.dictionary}} of them dictionary word counts) and
 
 ## The label
 
-The label is the profile's "Sesso"/"Gender" field in the export, a binary self-report made for
-a platform. It agrees with the 2019 label for {{fact:label_agreement|pct1}} of
+The label is the profile's "Sesso"/"Gender" field in the 2015-2017 exports, a binary self-report
+made for a platform. It agrees with the 2019 label for {{fact:label_agreement|pct1}} of
 {{fact:label_profiles}} profiles. People with another value or none are left out of every model.
 
 ## Counts
 
-From the participants table of this render (marginal counts only; no cell below
-{{code:fbgc_ml.cards.safety.MIN_CELL}} is ever shown):
+From the participants table of this render (marginal counts only). No count is shown when it, or
+the number of people left out of it, is below {{code:fbgc_ml.cards.safety.MIN_CELL}}, so a small
+group cannot be found by subtraction:
 
 | Group | People |
 |---|---:|
@@ -74,14 +75,13 @@ From the participants table of this render (marginal counts only; no cell below
 | Wave two | {{people:wave.2}} |
 | Label F | {{people:gender.F}} |
 | Label M | {{people:gender.M}} |
-| With messages | {{people:has_messages}} |
 | With questionnaire scores | {{people:has_survey}} |
 
 ## Known biases
 
 - **Who:** Padova students, mostly young, who chose to hand over their Facebook data.
 - **Balance:** {{calc:share_f|pct1}} of the 2019 sample were F.
-- **Language and time:** Italian-language accounts on the 2015 platform.
+- **Language and time:** Italian-language accounts on the Facebook of 2015-2017.
 - **Contacts:** the gender of a contact is guessed from the first name with binary
   dictionaries, with an `unknown` class for names they do not cover.
 - **Extraction:** some 2019 features cannot be recomputed exactly (see the golden report).

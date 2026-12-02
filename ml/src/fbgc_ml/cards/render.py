@@ -32,6 +32,7 @@ class Resolved:
     text: str
     note: str  # where the value comes from: run id and metric, or file and constant
     count: int | None = None  # a people count: render refuses one below the smallest cell
+    complement: int | None = None  # total minus count: refused too, or subtraction shows a group
 
 
 @dataclass(frozen=True)
@@ -80,6 +81,8 @@ def _resolve(placeholder: Placeholder, resolve: Callable[[Placeholder], Resolved
         raise CardError(f"empty source note for {placeholder.text}")
     if resolved.count is not None:
         check_cell(resolved.count, placeholder.text)
+    if resolved.complement is not None:
+        check_cell(resolved.complement, f"{placeholder.text} (the total minus this count)")
     return resolved
 
 

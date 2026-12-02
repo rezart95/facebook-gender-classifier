@@ -6,8 +6,8 @@ carries the same source notes.
 
 ## The label is not gender
 
-The label is the "Sesso"/"Gender" field of a Facebook profile in 2015: a binary choice that
-people filled in for a platform. It is not gender identity, and it leaves out everyone it did
+The label is the "Sesso"/"Gender" field of a Facebook profile in the 2015-2017 exports: a binary
+choice that people filled in for a platform. It is not gender identity, and it leaves out everyone it did
 not fit. A model that predicts it predicts a profile field.
 
 ## The sample is small and particular
@@ -29,20 +29,24 @@ correlation, not cause, and not a trait of a person. Models like these can profi
 out people. That is why the repository publishes aggregates only, ships no fitted model, and has
 no endpoint that scores someone new.
 
-## The thesis's flaws, each measured
+## The thesis's flaws
 
-- **Quasi-separation:** `msg_freq_ore.04` has an estimate of
+Three of the four are measured, in the model card; the fourth, the name of the ratios, is a fact
+about a label and has nothing to measure.
+
+- **Quasi-separation (measured):** `msg_freq_ore.04` has an estimate of
   {{thesis:COEFFICIENTS.msg_freq_ore.04.0|f1}} with a standard error of
   {{thesis:COEFFICIENTS.msg_freq_ore.04.1|f1}}; the model card measures the separation of the
   refitted model.
-- **A threshold tuned on the test set:** {{thesis:TUNED_THRESHOLD}} was chosen by scanning test
+- **A threshold tuned on the test set (measured):** {{thesis:TUNED_THRESHOLD}} was chosen by scanning test
   accuracy; the model card shows the threshold that cross-validation on the training rows picks.
-- **A test set with {{calc:test_m|int}} men:** the tuned model beats always-F by
+- **A test set with {{calc:test_m|int}} men (measured):** the tuned model beats always-F by
   {{calc:correct_minus_always_f|int}} person ({{calc:correct_042|int}} against
   {{calc:always_f_correct|int}} of {{calc:scored_042|int}}), and one man moves the sensitivity by
   {{calc:one_man_sensitivity|pct1}}.
-- **Odds ratios printed as hazard ratios:** a logistic model estimates odds; the remake reports
-  `exp(β)` and, for shares, `exp(0.01 β)`, under their right name.
+- **Odds ratios printed as hazard ratios (a labelling fact, not measured):** a logistic model
+  estimates odds; the remake reports `exp(β)` and, for shares, `exp(0.01 β)`, under their right
+  name.
 
 ## What the remake fixes, and what it cannot
 

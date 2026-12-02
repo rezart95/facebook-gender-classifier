@@ -36,7 +36,7 @@ SECTIONS = {
     "limitations-and-ethics.md": [
         "## The label is not gender",
         "## What a prediction means",
-        "## The thesis's flaws, each measured",
+        "## The thesis's flaws",
     ],
 }
 

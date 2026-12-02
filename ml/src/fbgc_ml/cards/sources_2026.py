@@ -52,6 +52,15 @@ SIZE_METRIC = re.compile(
 )
 
 
+# A group size that a card shows next to its total: the total minus the group is a group too.
+COMPLEMENT_OF = {
+    "test.n_m_scored": "test.n_scored",
+    "test.n_f_scored": "test.n_scored",
+    "population.n_m": "population.n",
+    "population.n_f": "population.n",
+}
+
+
 def is_participant_count(metric: str) -> bool:
     """A run metric that counts participants (a group or sample size): never shown below 5."""
     return SIZE_METRIC.search(metric) is not None
