@@ -52,6 +52,18 @@ def test_the_migration_builds_exactly_the_model_schema(tmp_path: Path) -> None:
         assert found == expected, name
 
 
+def test_the_model_declares_the_migration_server_defaults(tmp_path: Path) -> None:
+    url = sqlite_url(tmp_path)
+    upgrade_to_head(url)
+    inspector = inspect(create_engine(url))
+    for name, table in Base.metadata.tables.items():
+        found = {c["name"] for c in inspector.get_columns(name) if c["default"] is not None}
+        expected = {column.name for column in table.columns if column.server_default is not None}
+        assert found == expected, name
+    defaults = {c["name"]: c["default"] for c in inspector.get_columns("model_runs")}
+    assert "synthetic" in str(defaults["source"])
+
+
 def test_the_migration_builds_the_model_uniques_and_indexes(tmp_path: Path) -> None:
     url = sqlite_url(tmp_path)
     upgrade_to_head(url)

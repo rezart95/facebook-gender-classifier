@@ -74,8 +74,10 @@ def add_table(
     candidates: Sequence[str],
     k: float = 2.0,
 ) -> tuple[list[Candidate], int]:
-    """add1(fit, candidates) and the number of rows of the combined frame."""
+    """add1(fit, candidates) and the number of rows of the combined frame (no rows: no fit)."""
     combined = model_frame(frame, response, [*model.terms, *candidates])
+    if len(combined.y) == 0:
+        return [], 0
     width = 1 + len(model.terms)
     base = glm_fit(combined.x[:, :width], combined.y, [INTERCEPT, *model.terms])
     ranks, devs = [float(base.rank)], [base.deviance]

@@ -9,6 +9,8 @@ After a move the model is refitted on its own rows:
   the last accepted model;
 - if the refit's AIC is not below the previous AIC by more than 1e-7, R stops *and returns the
   refitted model anyway*; the port does the same and says so in `stopped`.
+If add1's combined frame has no complete row, R's glm.fit cannot fit it and step() errors; the
+port stops with "empty_combined_frame" and keeps the current model.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from fbgc_ml.stepwise.tables import (
 
 ROWS_CHANGED = "number of rows in use has changed: remove missing values?"
 AIC_TOLERANCE = 1e-7
+EMPTY_COMBINED_FRAME = "empty_combined_frame"
 
 
 @dataclass(frozen=True)
@@ -43,7 +46,8 @@ class StepRecord:
 class StepResult:
     model: CurrentModel
     trace: list[StepRecord]
-    stopped: str  # "best", "aic_not_improved", "rows_changed", "no_candidates", "max_steps"
+    stopped: str  # "best", "aic_not_improved", "rows_changed", "empty_combined_frame",
+    # "no_candidates" or "max_steps"
     warnings: list[str] = field(default_factory=list)
 
     @property
@@ -58,25 +62,27 @@ def _round(
     scope: Sequence[str],
     warnings: list[str],
     number: int,
-) -> tuple[Candidate | None, bool]:
-    """One round of step(): (the chosen move or None, whether any candidate existed)."""
+) -> Candidate | str:
+    """One round of step(): the chosen move, or why step() stops."""
     drops = drop_table(frame, response, model) if model.terms else []
     zero_df = [row for row in drops[1:] if row.df == 0]
     if zero_df:
-        return zero_df[-1], True
+        return zero_df[-1]
     to_add = [term for term in scope if term not in model.terms]
     rows = list(drops)
     if to_add:
         adds, used = add_table(frame, response, model, to_add)
+        if used == 0:
+            return EMPTY_COMBINED_FRAME
         if used < model.fit.n:
             warnings.append(f"using the {used}/{model.fit.n} rows from a combined fit")
         rows = rows + adds[1:] if rows else adds
     if not rows:
-        return None, False
+        return "no_candidates"
     move = choose_move(rows)
     if (tie := near_tie_warning(number, rows, move)) is not None:
         warnings.append(tie)
-    return move, True
+    return "best" if move is None else move
 
 
 def stepwise(
@@ -95,10 +101,9 @@ def stepwise(
     trace = [StepRecord(0, "start", None, model.fit.aic)]
     warnings: list[str] = []
     for number in range(1, max_steps + 1):
-        move, any_candidate = _round(frame, response, model, scope, warnings, number)
-        if move is None:
-            stopped = "best" if any_candidate else "no_candidates"
-            return StepResult(model, trace, stopped, warnings)
+        move = _round(frame, response, model, scope, warnings, number)
+        if isinstance(move, str):
+            return StepResult(model, trace, move, warnings)
         assert move.term is not None
         terms = (
             [*model.terms, move.term]

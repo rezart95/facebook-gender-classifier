@@ -3,8 +3,10 @@
 - step() from the null model over every candidate column (the full trace is kept);
 - step() from the five-term model stepwise.R built by hand (the script's own path);
 - the thesis's eight-term model refitted directly, which drives the coefficient table, the
-  thresholds and the test predictions (Fig. 3.1-3.3);
-- flaw measurements on that model.
+  thresholds and the test predictions (Fig. 3.1-3.3); its tuned threshold is searched on the
+  2019 grid and, as a flaw measurement, on 0.001-0.999;
+- the script's nine-term model (`fit_step2`) refitted directly, for diagnosis (nine_term);
+- flaw measurements on the thesis model.
 """
 
 from __future__ import annotations
@@ -19,15 +21,19 @@ from fbgc_ml.glm.frame import fit_terms
 from fbgc_ml.glm.summary import coefficient_table
 from fbgc_ml.replication import flaws
 from fbgc_ml.replication.design import Split, candidate_columns
+from fbgc_ml.replication.nine_term import nine_term_metrics
 from fbgc_ml.replication.scoring import (
     accuracy,
     always_f_accuracy,
     best_thresholds,
     confusion,
+    cut_metrics,
     predict_probability,
     threshold_table,
 )
-from fbgc_ml.stepwise.step import StepResult, stepwise
+from fbgc_ml.replication.thesis import SCRIPT_STEP_TERMS
+from fbgc_ml.stepwise.ranking import NEAR_TIE
+from fbgc_ml.stepwise.step import EMPTY_COMBINED_FRAME, StepResult, stepwise
 
 RESPONSE = "y"
 
@@ -58,6 +64,8 @@ def path_metrics(prefix: str, result: StepResult) -> dict[str, float]:
         f"{prefix}.moves": float(sum(r.action in ("+", "-") for r in result.trace)),
         f"{prefix}.rows_changed_error": float(result.stopped == "rows_changed"),
         f"{prefix}.aic_not_improved": float(result.stopped == "aic_not_improved"),
+        f"{prefix}.empty_combined_frame": float(result.stopped == EMPTY_COMBINED_FRAME),
+        f"{prefix}.near_ties": float(sum(w.startswith(NEAR_TIE) for w in result.warnings)),
     }
 
 
@@ -67,19 +75,11 @@ def score_metrics(fit: GlmFit, y_test: pd.Series, probability: pd.Series) -> dic
         "model.deviance": fit.deviance,
         "model.n_used": float(fit.n),
         "test.always_f_accuracy": always_f_accuracy(y_test, probability),
+        **cut_metrics("test", y_test, probability),
     }
-    for threshold in (0.5, 0.42):
-        table = confusion(y_test, probability, threshold)
-        out[f"test.accuracy_at_{threshold}"] = accuracy(table)
-        out.update({f"test.{key}_at_{threshold}": float(v) for key, v in table.items()})
-    low, high, best = best_thresholds(y_test, probability)
-    out.update(
-        {
-            "test.tuned_threshold_low": low,
-            "test.tuned_threshold_high": high,
-            "test.tuned_accuracy": best,
-        }
-    )
+    low, high, best = best_thresholds(y_test, probability)  # 0.001-0.999: the leak, widened
+    out["test.tuned_threshold_low"], out["test.tuned_threshold_high"] = low, high
+    out["test.tuned_accuracy"] = best
     return out
 
 
@@ -89,8 +89,10 @@ def replicate(
     split: Split,
     thesis_terms: Sequence[str],
     script_start: Sequence[str],
+    script_terms: Sequence[str] = SCRIPT_STEP_TERMS,
 ) -> Outcome:
-    """`table` holds the explanatory columns; `label` is 1 for M, 0 for F, aligned with it."""
+    """`table` holds the explanatory columns; `label` is 1 for M, 0 for F, aligned with it;
+    `script_terms` are the nine terms of `fit_step2`."""
     candidates, counts = candidate_columns(table, split.train)
     data = table[candidates].assign(**{RESPONSE: label.to_numpy()})
     train, test = data[split.train], data[split.is_test]
@@ -130,6 +132,7 @@ def replicate(
             "cv.test_accuracy": accuracy(confusion(test[RESPONSE], probability, cv_cut)),
         }
     )
+    outcome.metrics.update(nine_term_metrics(train, test, RESPONSE, script_terms, candidates))
     return outcome
 
 

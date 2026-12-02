@@ -12,6 +12,7 @@ from fbgc_ml.replication.thesis import (
     FINAL_AIC,
     HAND,
     NULL_AIC,
+    SCRIPT_STEP_TERMS,
     THESIS_TERMS,
     TUNED_THRESHOLD,
     matches,
@@ -28,9 +29,11 @@ def row(item: str, thesis: object, ours: object, ok: bool) -> str:
 
 
 def model_rows(run: ReplicationRun, m: dict[str, float]) -> list[str]:
-    path = run.outcome.paths["step_null"]
+    path, script = run.outcome.paths["step_null"], run.outcome.paths.get("step_script")
     start, aic = m["step_null.start_aic"], m["model.aic"]
     terms = ", ".join(path.model.terms) or "(none)"
+    ended = "skipped" if script is None else ", ".join(script.model.terms) or "(none)"
+    same = script is not None and set(script.model.terms) == set(SCRIPT_STEP_TERMS)
     return [
         row("null AIC", NULL_AIC, f"{start:.4f}", matches(start, NULL_AIC, 4)),
         row("thesis model AIC", FINAL_AIC, f"{aic:.4f}", matches(aic, FINAL_AIC, 4)),
@@ -38,9 +41,10 @@ def model_rows(run: ReplicationRun, m: dict[str, float]) -> list[str]:
             "step() from null: final terms",
             "the eight of Fig. 3.1",
             terms,
-            path.model.terms == list(THESIS_TERMS),
+            set(path.model.terms) == set(THESIS_TERMS),
         ),
         row("step() from null: outcome", "a model", path.stopped, path.stopped == "best"),
+        row("script path final terms", "the nine of fit_step2", ended, same),
     ]
 
 
@@ -66,6 +70,19 @@ def coefficient_rows(run: ReplicationRun) -> list[str]:
     return rows
 
 
+def always_f_row(m: dict[str, float]) -> str:
+    """Calling everyone F, on the scored test rows (the thesis's from its 0.5 table)."""
+    cells = CONFUSION[0.5]
+    f_rows, n_rows = cells["tn"] + cells["fp"], sum(cells.values())
+    ours = (m["test.n_f_scored"], m["test.n_scored"])
+    return row(
+        "always-F baseline (scored test rows)",
+        f"{f_rows}/{n_rows} = {f_rows / n_rows:.1%}",
+        f"{ours[0]:.0f}/{ours[1]:.0f} = {m['test.always_f_accuracy']:.1%}",
+        ours == (f_rows, n_rows),
+    )
+
+
 def scoring_rows(m: dict[str, float]) -> list[str]:
     rows = []
     for cut, cells in CONFUSION.items():
@@ -78,15 +95,16 @@ def scoring_rows(m: dict[str, float]) -> list[str]:
                 ours == cells,
             )
         )
-    low, high = m["test.tuned_threshold_low"], m["test.tuned_threshold_high"]
+    low, high = m["test.tuned_2019_low"], m["test.tuned_2019_high"]
     rows.append(
         row(
-            "test-tuned threshold",
+            "test-tuned threshold (2019 grid 0.400-0.430)",
             TUNED_THRESHOLD,
             f"{low:.3f}-{high:.3f}",
             low <= TUNED_THRESHOLD <= high,
         )
     )
+    rows.append(always_f_row(m))
     scored = (m["test.n_scored"], m["test.n_m_scored"])
     rows.append(
         row(

@@ -7,6 +7,7 @@ import math
 from fbgc_ml.stepwise.tables import Candidate
 
 TIE_TOLERANCE = 1e-10  # relative: collinear candidates tie up to floating-point noise
+NEAR_TIE = "near tie at step "  # how every near-tie warning starts
 
 
 def _order_key(item: tuple[int, Candidate]) -> tuple[bool, float, int]:
@@ -43,4 +44,4 @@ def near_tie_warning(number: int, rows: list[Candidate], move: Candidate | None)
     if not delta <= TIE_TOLERANCE * max(1.0, abs(best.aic)):
         return None
     labels = f"{best.action} {best.term} and {rest[0].action} {rest[0].term}"
-    return f"near tie at step {number}: {labels} differ by {delta:.1e} in AIC"
+    return f"{NEAR_TIE}{number}: {labels} differ by {delta:.1e} in AIC"

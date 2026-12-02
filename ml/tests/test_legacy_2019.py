@@ -94,6 +94,20 @@ def test_an_r_integer_column_with_na_is_a_candidate_and_a_logical_one_is_not(
     assert "wall_freq_ore.09" not in numeric_columns(merged.table)
 
 
+def test_a_code_and_its_lower_case_zip_name_collide_in_the_codes(legacy_bundle) -> None:
+    features = next(iter(pyreadr.read_r(str(legacy_bundle.features)).values()))
+    info = next(iter(pyreadr.read_r(str(legacy_bundle.info)).values()))
+    plain, zipped = features["CODICE.ZIP"].iloc[9], features["CODICE.ZIP"].iloc[10]
+    renamed = plain.lower() + ".zip"  # the same folder, written the other way
+    features.iloc[10, features.columns.get_loc("CODICE.ZIP")] = renamed
+    info.loc[info["CODICE.ZIP"] == zipped, "CODICE.ZIP"] = renamed  # keeps the label match
+    pyreadr.write_rdata(str(legacy_bundle.features), features, df_name="dati")
+    pyreadr.write_rdata(str(legacy_bundle.info), info, df_name="dati")
+    merged = load_legacy_2019(legacy_bundle.features, legacy_bundle.scales, legacy_bundle.info)
+    assert merged.codes.iloc[9] == merged.codes.iloc[10] == plain
+    assert int(merged.codes.duplicated(keep=False).sum()) == 2
+
+
 def test_the_numeric_columns_among_the_dropped_scale_block_are_counted(legacy_bundle) -> None:
     merged = load_legacy_2019(legacy_bundle.features, legacy_bundle.scales, legacy_bundle.info)
     assert merged.report["scale_columns_dropped_numeric"] == 0  # the fake block is text

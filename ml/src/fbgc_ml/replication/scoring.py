@@ -15,7 +15,9 @@ from fbgc_ml.glm.fit import GlmFit
 from fbgc_ml.glm.frame import INTERCEPT
 
 THRESHOLDS = np.round(np.arange(1, 100) / 100, 2)  # 0.01..0.99, 0.42 included
-FINE_THRESHOLDS = np.round(np.arange(1, 1000) / 1000, 3)  # the 2019 search, widened
+FINE_THRESHOLDS = np.round(np.arange(1, 1000) / 1000, 3)  # the 2019 search, widened (a flaw)
+GRID_2019 = np.arange(400, 431) / 1000  # seq(0.4, 0.43, by = 0.001); integer steps keep 0.43
+CUTS = (0.5, 0.42)
 
 
 def predict_probability(fit: GlmFit, frame: pd.DataFrame) -> pd.Series:
@@ -55,11 +57,27 @@ def threshold_table(y: pd.Series, probability: pd.Series) -> pd.DataFrame:
 def best_thresholds(
     y: pd.Series, probability: pd.Series, grid: np.ndarray = FINE_THRESHOLDS
 ) -> tuple[float, float, float]:
-    """(lowest, highest) threshold reaching the best accuracy on `grid`, and that accuracy."""
+    """(lowest, highest) threshold reaching the best accuracy on `grid`, and that accuracy;
+    NaN for all three when no row is scored."""
     scores = np.array([accuracy(confusion(y, probability, float(t))) for t in grid])
+    if np.isnan(scores).all():
+        return float("nan"), float("nan"), float("nan")
     best = float(np.nanmax(scores))
     winners = grid[np.isclose(scores, best, rtol=0, atol=1e-12)]
     return float(winners.min()), float(winners.max()), best
+
+
+def cut_metrics(prefix: str, y: pd.Series, probability: pd.Series) -> dict[str, float]:
+    """Accuracy and confusion at 0.5 and 0.42, and the tuned range on the 2019 grid."""
+    out: dict[str, float] = {}
+    for threshold in CUTS:
+        table = confusion(y, probability, threshold)
+        out[f"{prefix}.accuracy_at_{threshold}"] = accuracy(table)
+        out.update({f"{prefix}.{key}_at_{threshold}": float(v) for key, v in table.items()})
+    low, high, best = best_thresholds(y, probability, GRID_2019)
+    out[f"{prefix}.tuned_2019_low"], out[f"{prefix}.tuned_2019_high"] = low, high
+    out[f"{prefix}.tuned_2019_accuracy"] = best
+    return out
 
 
 def always_f_accuracy(y: pd.Series, probability: pd.Series) -> float:

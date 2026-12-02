@@ -16,7 +16,7 @@ from fbgc_ml.data.legacy_2019 import Legacy2019
 from fbgc_ml.replication.design import SPLIT_SEED, SYNTHETIC_SPLIT_SEED, Split, r_split
 from fbgc_ml.replication.model_run import Outcome, replicate
 from fbgc_ml.replication.runs import ReplicationRun, assemble, run_record, to_2026
-from fbgc_ml.replication.thesis import SCRIPT_START, THESIS_TERMS
+from fbgc_ml.replication.thesis import SCRIPT_START, SCRIPT_STEP_TERMS, THESIS_TERMS
 from fbgc_ml.rsample.sample import SampleKind
 
 
@@ -39,6 +39,14 @@ def use_2019_names(outcome: Outcome, data: AnalysisData) -> None:
     outcome.thesis_missing = [back[term] for term in outcome.thesis_missing]
 
 
+def run_2026(data: AnalysisData, table: pd.DataFrame, label: pd.Series, split: Split) -> Outcome:
+    """`replicate` with every 2019 term list mapped to the 2026 keys, missing terms named back."""
+    names = (THESIS_TERMS, SCRIPT_START, SCRIPT_STEP_TERMS)
+    outcome = replicate(table, label, split, *(to_2026(terms, data) for terms in names))
+    use_2019_names(outcome, data)
+    return outcome
+
+
 def faithful_run(
     data: AnalysisData, legacy: Legacy2019, pid_map: dict[str, str], kind: SampleKind, commit: str
 ) -> ReplicationRun:
@@ -51,10 +59,7 @@ def faithful_run(
     rows = pd.Index(pids.astype(str))
     table = data.features.loc[rows].reset_index(drop=True)
     label = data.label().loc[rows].reset_index(drop=True)
-    outcome = replicate(
-        table, label, split, to_2026(THESIS_TERMS, data), to_2026(SCRIPT_START, data)
-    )
-    use_2019_names(outcome, data)
+    outcome = run_2026(data, table, label, split)
     outcome.metrics["data.rows_without_pid"] = float((~known).sum())
     outcome.metrics["faithful.duplicate_codes"] = float(shared.sum())
     frame = table.assign(y=label, pid=pids)
@@ -72,8 +77,7 @@ def synthetic_run(data: AnalysisData, commit: str) -> ReplicationRun:
     y = label[labelled].reset_index(drop=True)
     kind = SampleKind.REJECTION
     split = r_split(len(table), kind, seed=SYNTHETIC_SPLIT_SEED)
-    outcome = replicate(table, y, split, to_2026(THESIS_TERMS, data), to_2026(SCRIPT_START, data))
-    use_2019_names(outcome, data)
+    outcome = run_2026(data, table, y, split)
     frame = table.assign(y=y, pid=pids)
     run = run_record("2026", "synthetic", kind, SYNTHETIC_SPLIT_SEED, frame, commit)
     return ReplicationRun(

@@ -28,7 +28,7 @@ class ModelRun(Base):
     cv_scheme: Mapped[str | None] = mapped_column(String(128))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     mlflow_run_id: Mapped[str | None] = mapped_column(String(64))
-    source: Mapped[str] = mapped_column(String(16))
+    source: Mapped[str] = mapped_column(String(16), server_default="synthetic")  # as rev_0002
 
 
 class ModelMetric(Base):

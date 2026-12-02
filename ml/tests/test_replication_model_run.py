@@ -8,6 +8,7 @@ from fbgc_ml.replication.model_run import metric_frame, replicate
 from fbgc_ml.replication.thesis import (
     NULL_AIC,
     SCRIPT_START,
+    SCRIPT_STEP_TERMS,
     THESIS_TERMS,
     matches,
     null_aic,
@@ -74,3 +75,23 @@ def test_thesis_terms_absent_from_the_data_are_counted_and_named(legacy_bundle) 
     assert outcome.metrics["model.thesis_terms_missing"] == 1
     assert outcome.thesis_missing == ["not_a_column"]
     assert run_with(legacy_bundle, THESIS_TERMS, SCRIPT_START).thesis_missing == []
+
+
+def test_the_nine_term_model_is_refitted_and_scored(legacy_bundle) -> None:
+    metrics = run_with(legacy_bundle, THESIS_TERMS, SCRIPT_START).metrics
+    assert metrics["nine_term.available"] == 1.0 and metrics["nine_term.terms_missing"] == 0.0
+    assert metrics["nine_term.n_used"] == 254 and metrics["nine_term.n_scored"] == 70
+    cells = sum(metrics[f"nine_term.{key}_at_0.42"] for key in ("tp", "fp", "tn", "fn"))
+    assert cells == 70 and np.isfinite(metrics["nine_term.aic"])
+    assert 0.4 <= metrics["nine_term.tuned_2019_low"] <= metrics["nine_term.tuned_2019_high"]
+    assert {"step_null.near_ties", "step_script.near_ties", "test.tuned_2019_low"} <= set(metrics)
+
+
+def test_a_nine_term_model_with_a_missing_term_is_skipped(legacy_bundle) -> None:
+    merged = load_legacy_2019(legacy_bundle.features, legacy_bundle.scales, legacy_bundle.info)
+    split = r_split(len(merged.table), SampleKind.REJECTION)
+    nine = (*SCRIPT_STEP_TERMS[:8], "not_a_column")
+    outcome = replicate(merged.table, merged.label, split, THESIS_TERMS, SCRIPT_START, nine)
+    assert outcome.metrics["nine_term.available"] == 0.0
+    assert outcome.metrics["nine_term.terms_missing"] == 1.0
+    assert "nine_term.aic" not in outcome.metrics

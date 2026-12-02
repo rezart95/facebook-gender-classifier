@@ -7,10 +7,13 @@ a P-ID or a row. Diagnosis order for a gap: sampling kind, row order, missing-va
 from __future__ import annotations
 
 from fbgc_ml.replication.report_items import item_rows, metrics_of
+from fbgc_ml.replication.report_nine import NAME, nine_term_section
+from fbgc_ml.replication.report_step import combined_fit_lines, near_tie_lines, script_path_lines
 from fbgc_ml.replication.runs import ReplicationRun
 from fbgc_ml.replication.thesis import (
     NULL_AIC,
     SCRIPT_START,
+    SCRIPT_STEP_TERMS,
     THESIS_TERMS,
     training_males_from_null_aic,
 )
@@ -49,32 +52,33 @@ def kind_lines(checks: dict[str, dict[str, float]]) -> list[str]:
 
 
 def lost_term_lines(run: ReplicationRun) -> list[str]:
-    """What a run could not use: thesis terms absent from the data, a skipped script path."""
-    lines, lost = [], run.outcome.thesis_missing
+    """What a run could not use: thesis terms absent from the data, a skipped script path or
+    nine-term model."""
+    lines, lost, m = [], run.outcome.thesis_missing, metrics_of(run)
     if lost:
         lines.append(
             f"- thesis terms missing: {len(lost)} of {len(THESIS_TERMS)}: {', '.join(lost)}"
         )
-    if metrics_of(run)["model.script_path_available"] == 0.0:
-        n = metrics_of(run)["model.script_terms_missing"]
+    if m["model.script_path_available"] == 0.0:
+        n = m["model.script_terms_missing"]
         lines.append(
             f"- script path skipped: {n:.0f} of {len(SCRIPT_START)} start terms unavailable"
         )
+    if m.get("nine_term.available") == 0.0:
+        n, of = m["nine_term.terms_missing"], len(SCRIPT_STEP_TERMS)
+        lines.append(f"- {NAME} skipped: {n:.0f} of {of} terms unavailable")
     return lines
 
 
 def missing_value_lines(run: ReplicationRun) -> list[str]:
-    path = run.outcome.paths["step_null"]
-    lines = [f"- step() from null stopped with: {path.stopped}"]
-    if path.warnings:
-        lines.append(f"- add1 warned: {path.warnings[0]}")
-    script = run.outcome.paths.get("step_script")
-    if script is not None:
-        terms = ", ".join(script.model.terms)
-        lines.append(f"- step() from the script's five-term model: {script.stopped}; {terms}")
-    lines.append(f"- thesis model rows in use: {metrics_of(run)['model.n_used']:.0f} of 254")
-    lines += lost_term_lines(run)
-    return lines
+    paths = run.outcome.paths
+    return [
+        f"- step() from null stopped with: {paths['step_null'].stopped}",
+        *combined_fit_lines(paths),
+        *script_path_lines(paths),
+        f"- thesis model rows in use: {metrics_of(run)['model.n_used']:.0f} of 254",
+        *lost_term_lines(run),
+    ]
 
 
 def faithful_lines(faithful: ReplicationRun) -> list[str]:
@@ -124,6 +128,11 @@ def render_report(
         "",
         *missing_value_lines(run),
         "",
+        "## Near ties",
+        "",
+        *near_tie_lines(run.outcome.paths),
+        "",
+        *nine_term_section(metrics_of(run)),
     ]
     if faithful is not None:
         parts += faithful_lines(faithful)
