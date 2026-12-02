@@ -73,3 +73,19 @@ def test_overall_leaves_out_a_nan_so_the_json_stays_valid() -> None:
     values = overall(RunResults({}, {"metrics": frame}), ("roc_auc.mean", "roc_auc.sd"))
     assert values == {"roc_auc.mean": 0.7}
     assert "NaN" not in json.dumps(values, allow_nan=False)
+
+
+def test_a_private_2019_run_checks_the_private_zone_before_loading(tmp_path, monkeypatch) -> None:
+    import importlib
+
+    command = importlib.import_module("fbgc_ml.cli.stability")  # the module, not the command
+
+    loaded: list[object] = []
+    monkeypatch.setattr(command, "load_legacy_2019", lambda *paths: loaded.append(paths))
+    monkeypatch.delenv("FBGC_PRIVATE_DIR", raising=False)
+    files = [str(tmp_path / name) for name in ("features", "scales", "info")]
+    flags = ("--features", files[0], "--scales", files[1], "--info", files[2])
+    result = CliRunner().invoke(
+        app, ["ml", "stability", "--source", "private", "--era", "2019", *flags]
+    )
+    assert result.exit_code != 0 and loaded == []

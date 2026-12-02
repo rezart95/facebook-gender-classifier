@@ -27,7 +27,7 @@ from fbgc_ml.modern.stability_run import stability_2019, stability_2026
 from fbgc_ml.rsample.sample import SampleKind
 from fbgc_pipeline.cli.common import ensure_outside_repo
 
-SUMMARY = ("bootstrap.count", "full.terms", "size.median", "reproduces_full_selection")
+STABILITY_SUMMARY = ("bootstrap.count", "full.terms", "size.median", "reproduces_full_selection")
 
 
 def stability(
@@ -45,10 +45,12 @@ def stability(
     """How often each feature enters step() across bootstrap resamples."""
     ensure_private_out(source, out)
     run_profile = chosen_profile(source, profile)
+    if era is Era.THEN and source is not Source.PRIVATE:
+        typer.echo("--era 2019 reads the 2019 files: private only")
+        raise typer.Exit(2)
+    root = results_root(source, out)  # a private run checks FBGC_PRIVATE_DIR before any work
+    store = None if no_mlflow else mlflow_store(source)
     if era is Era.THEN:
-        if source is not Source.PRIVATE:
-            typer.echo("--era 2019 reads the 2019 files: private only")
-            raise typer.Exit(2)
         if features is None or scales is None or info is None:
             typer.echo("--era 2019 needs --features, --scales and --info")
             raise typer.Exit(2)
@@ -58,6 +60,5 @@ def stability(
     else:
         population = study_population(load_data(source))
         results = stability_2026(population, run_profile, jobs, commit())
-    store = None if no_mlflow else mlflow_store(source)
-    folder = finish(results, results_root(source, out), store)
-    echo_json({"run_id": folder.name, **overall(results, SUMMARY)})
+    folder = finish(results, root, store)
+    echo_json({"run_id": folder.name, **overall(results, STABILITY_SUMMARY)})
