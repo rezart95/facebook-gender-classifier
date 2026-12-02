@@ -16,10 +16,11 @@ from scipy.stats import rankdata
 
 from fbgc_ml.glm.fit import GlmError
 from fbgc_ml.glm.frame import fit_terms
+from fbgc_ml.replication.flaws import CV_SEED
+from fbgc_ml.replication.model_run import RESPONSE
 from fbgc_ml.replication.scoring import predict_probability
 
-CV_SEED = 2026
-RESPONSE = "y"
+FIT_ERRORS = (GlmError, np.linalg.LinAlgError, ValueError)
 SCORES = ("roc_auc", "accuracy", "balanced_accuracy", "brier", "always_f_accuracy")
 NOTE = "exploratory: the features were chosen after seeing the data; no selection inside folds"
 
@@ -70,7 +71,7 @@ def quick_cv(frame: pd.DataFrame, features: Sequence[str], k: int) -> dict[str, 
         held = folds == fold
         try:
             fit = fit_terms(frame[~held], RESPONSE, features)
-        except GlmError:
+        except FIT_ERRORS:
             failed += 1
             continue
         warned += bool(fit.warnings)

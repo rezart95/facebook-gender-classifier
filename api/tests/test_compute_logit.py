@@ -24,6 +24,7 @@ def planted(n: int = 200, seed: int = 4) -> pd.DataFrame:
 
 
 def test_the_fit_is_the_r_port_on_complete_labelled_rows() -> None:
+    """Parity with the ml port only: R parity itself is carried by the fbgc_ml glm tests."""
     frame = planted()
     out = logit_report(frame, ["a", "b"], 0)
     expected = coefficient_table(fit_terms(frame.dropna(), "y", ["a", "b"]))

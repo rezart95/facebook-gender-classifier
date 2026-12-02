@@ -15,16 +15,27 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from fbgc_api.compute.cv import quick_cv
+from fbgc_api.compute.cv import FIT_ERRORS, quick_cv
 from fbgc_api.compute.refusal import ComputeRefusalError
-from fbgc_ml.glm.fit import GlmError, GlmFit
+from fbgc_ml.glm.fit import GlmFit
 from fbgc_ml.glm.frame import complete_rows, fit_terms
 from fbgc_ml.glm.summary import coefficient_table
 from fbgc_ml.replication.flaws import separation_metrics
+from fbgc_ml.replication.model_run import RESPONSE
 
 MIN_ROWS = 30
 MIN_PER_CLASS = 10
-RESPONSE = "y"
+
+
+def check_features(features: Sequence[str]) -> None:
+    """Refuse (`bad_features`) a repeated feature or one named like the response column."""
+    repeated = sorted({name for name in features if list(features).count(name) > 1})
+    if repeated or RESPONSE in features:
+        raise ComputeRefusalError(
+            "bad_features",
+            "features must be distinct and none may be named " + repr(RESPONSE),
+            {"repeated": repeated, "reserved": RESPONSE in features},
+        )
 
 
 def model_rows(frame: pd.DataFrame, features: Sequence[str]) -> tuple[pd.DataFrame, int]:
@@ -74,11 +85,12 @@ def separation(fit: GlmFit) -> dict[str, Any]:
 
 def logit_report(frame: pd.DataFrame, features: Sequence[str], cv_folds: int) -> dict[str, Any]:
     """`frame` holds the candidate rows: feature columns plus `y` (1 M, 0 F, NaN unlabelled)."""
+    check_features(features)
     rows, dropped = model_rows(frame, features)
     check_rows(rows)
     try:
         fit = fit_terms(rows, RESPONSE, features)
-    except GlmError as error:
+    except FIT_ERRORS as error:
         raise ComputeRefusalError("fit_failed", str(error)) from None
     return {
         "features": list(features),
