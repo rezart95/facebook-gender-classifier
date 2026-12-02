@@ -5,9 +5,15 @@ Column names are catalogue-like snake_case keys; y is 1 for M (about a quarter o
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
+
+from fbgc_ml.models.gbm import LIGHTGBM
+from fbgc_ml.models.logit_enet import LOGIT_ENET
+from fbgc_ml.models.spec import ModelSpec
 
 ROWS = 160
 
@@ -37,3 +43,14 @@ def noise() -> tuple[pd.DataFrame, np.ndarray]:
     y = labels(rng)
     x = pd.DataFrame(rng.normal(size=(ROWS, ROWS)), columns=[f"n_{i}" for i in range(ROWS)])
     return x, y
+
+
+@pytest.fixture
+def small_logit() -> ModelSpec:
+    return replace(LOGIT_ENET, grid=({"C": 0.1, "l1_ratio": 1.0}, {"C": 1.0, "l1_ratio": 0.5}))
+
+
+@pytest.fixture
+def small_gbm() -> ModelSpec:
+    point = {"num_leaves": 4, "min_child_samples": 10, "n_estimators": 50}
+    return replace(LIGHTGBM, grid=(point, {**point, "n_estimators": 100}))
