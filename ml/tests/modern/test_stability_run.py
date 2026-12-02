@@ -48,22 +48,43 @@ def test_the_2019_record_keeps_the_2019_names(legacy_bundle) -> None:
     assert "msg_MFprops.femmine" in keys and "training rows" in results.run["params"]["population"]
 
 
-def test_the_2026_record_maps_thesis_terms_through_the_catalogue() -> None:
+FEMALE = "msg_MFprops.femmine"  # a thesis term; its 2026 column carries the planted signal
+ABSENT = "msg_freq_ore.04"  # a thesis term whose 2026 column is not among the planted columns
+
+
+def _planted_population():
     catalogue = default_catalogue()
-    mapping = catalogue.legacy_to_key()
-    mapped = [t for t in THESIS_TERMS if t in mapping]
-    keys = catalogue.keys()[:6]
+    keys = [*catalogue.keys()[:5], catalogue.legacy_to_key()[FEMALE]]
     rng = np.random.default_rng(5)
     y = np.zeros(80, dtype=np.int64)
     y[:20] = 1
     x = pd.DataFrame(rng.normal(size=(80, len(keys))), columns=keys)
-    x[keys[0]] += 2.0 * y
+    x[keys[-1]] += 2.0 * y
     x = x.set_axis([f"S{i:03d}" for i in range(1, 81)])
-    population = Population(x, y, 0, "synthetic", catalogue)
+    return Population(x, y, 0, "synthetic", catalogue), keys
+
+
+def _metrics(population: Population) -> pd.Series:
     results = stability_2026(population, TINY, 1, "c")
     assert results.run_id.startswith("2026-stability-synthetic-")
-    metrics = results.tables["metrics"].set_index("metric")["value"]
+    return results.tables["metrics"].set_index("metric")["value"]
+
+
+def test_the_2026_record_maps_thesis_terms_through_the_catalogue() -> None:
+    population, keys = _planted_population()
+    assert population.catalogue.legacy_to_key()[ABSENT] not in keys
+    metrics = _metrics(population)
     assert all(f"thesis_term.{term}" in metrics.index for term in THESIS_TERMS)
-    unmapped = [t for t in THESIS_TERMS if t not in mapped]
-    assert all(metrics[f"thesis_term.{t}"] == 0.0 for t in unmapped)
+    assert metrics[f"thesis_term.{FEMALE}"] > 0  # the mapped, planted column is counted
+    assert metrics[f"thesis_term.{ABSENT}"] == 0.0  # mapped, but its column is not a feature
+    results = stability_2026(population, TINY, 1, "c")
     assert set(results.tables["importance"]["feature_key"]) == set(keys)
+
+
+def test_an_unmapped_thesis_term_counts_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+    population, _ = _planted_population()
+    mapping = population.catalogue.legacy_to_key()
+    del mapping[FEMALE]
+    monkeypatch.setattr(type(population.catalogue), "legacy_to_key", lambda self: mapping)
+    metrics = _metrics(population)
+    assert metrics[f"thesis_term.{FEMALE}"] == 0.0  # no column, though the signal is planted
