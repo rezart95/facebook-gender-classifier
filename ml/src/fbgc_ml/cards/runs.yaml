@@ -1,0 +1,36 @@
+# The runs of record behind the cards, per source. Each alias names exactly one results folder
+# by fields of its run.json (a dotted key reaches into params); two matching folders are an
+# error, never a guess. `null`: the source has no such run (the card prints n/a).
+# The 2026-model aliases (cv_*, stability_*) render "pending 2b" until their runs exist.
+synthetic:
+  replication_2019: null
+  replication_2026: {era: "2026", kind: replication, source: synthetic}
+  group_tests_2026: {era: "2026", kind: group_tests, source: synthetic}
+  cv_logit_enet_all: {kind: nested_cv, source: synthetic, params.model: logit_enet, params.feature_set: all}
+  cv_lightgbm_all: {kind: nested_cv, source: synthetic, params.model: lightgbm, params.feature_set: all}
+  cv_stepwise_aic_all: {kind: nested_cv, source: synthetic, params.model: stepwise_aic, params.feature_set: all}
+  cv_logit_enet_facebook: {kind: nested_cv, source: synthetic, params.model: logit_enet, params.feature_set: facebook}
+  cv_lightgbm_facebook: {kind: nested_cv, source: synthetic, params.model: lightgbm, params.feature_set: facebook}
+  cv_stepwise_aic_facebook: {kind: nested_cv, source: synthetic, params.model: stepwise_aic, params.feature_set: facebook}
+  cv_logit_enet_survey: {kind: nested_cv, source: synthetic, params.model: logit_enet, params.feature_set: survey}
+  cv_lightgbm_survey: {kind: nested_cv, source: synthetic, params.model: lightgbm, params.feature_set: survey}
+  cv_stepwise_aic_survey: {kind: nested_cv, source: synthetic, params.model: stepwise_aic, params.feature_set: survey}
+  stability_2026: {era: "2026", kind: stability, source: synthetic}
+  stability_2019: null
+private:
+  # The 2019 sampling kind is the one the replication report found to reproduce the thesis;
+  # the controller confirms it when rendering the private cards.
+  replication_2019: {era: "2019", kind: replication, source: private, params.sample_kind: rounding}
+  replication_2026: {era: "2026", kind: replication, source: private, params.sample_kind: rounding}
+  group_tests_2026: {era: "2026", kind: group_tests, source: private}
+  cv_logit_enet_all: {kind: nested_cv, source: private, params.model: logit_enet, params.feature_set: all}
+  cv_lightgbm_all: {kind: nested_cv, source: private, params.model: lightgbm, params.feature_set: all}
+  cv_stepwise_aic_all: {kind: nested_cv, source: private, params.model: stepwise_aic, params.feature_set: all}
+  cv_logit_enet_facebook: {kind: nested_cv, source: private, params.model: logit_enet, params.feature_set: facebook}
+  cv_lightgbm_facebook: {kind: nested_cv, source: private, params.model: lightgbm, params.feature_set: facebook}
+  cv_stepwise_aic_facebook: {kind: nested_cv, source: private, params.model: stepwise_aic, params.feature_set: facebook}
+  cv_logit_enet_survey: {kind: nested_cv, source: private, params.model: logit_enet, params.feature_set: survey}
+  cv_lightgbm_survey: {kind: nested_cv, source: private, params.model: lightgbm, params.feature_set: survey}
+  cv_stepwise_aic_survey: {kind: nested_cv, source: private, params.model: stepwise_aic, params.feature_set: survey}
+  stability_2026: {era: "2026", kind: stability, source: private}
+  stability_2019: {era: "2019", kind: stability, source: private}
