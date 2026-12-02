@@ -35,8 +35,14 @@ class TrackingError(RuntimeError):
 def quiet_mlflow() -> ModuleType:
     """Import MLflow with telemetry off, and prove it is off."""
     os.environ.update(QUIET_ENVIRONMENT)
-    import mlflow
-    from mlflow.telemetry import get_telemetry_client
+    try:
+        import mlflow
+        from mlflow.telemetry import get_telemetry_client
+    except ImportError:
+        raise TrackingError(
+            "MLflow is not installed: install fbgc-ml[tracking] (uv sync --all-packages) "
+            "or pass --no-mlflow"
+        ) from None
 
     if get_telemetry_client() is not None:
         raise TrackingError("MLflow telemetry is still enabled; refusing to track")

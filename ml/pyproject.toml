@@ -6,7 +6,6 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "fbgc-core",
   "fbgc-pipeline",
-  "mlflow-skinny==3.18.0",
   "numpy>=2.0",
   "pandas>=2.2",
   "pyarrow>=18",
@@ -14,6 +13,9 @@ dependencies = [
   "sqlalchemy>=2.0",
   "typer>=0.15",
 ]
+
+[project.optional-dependencies]
+tracking = ["mlflow-skinny==3.18.0"]
 
 [project.entry-points."fbgc.commands"]
 ml = "fbgc_ml.cli:ml_app"
