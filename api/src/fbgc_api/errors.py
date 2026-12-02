@@ -1,15 +1,21 @@
 """One error envelope for every non-2xx answer: {"error": {"code", "message", "details"}}.
 
 Messages are English; the site translates by `code`. A validation error lists Pydantic's
-`loc`, `msg` and `type` only, never the input. An unexpected exception becomes a 500 with code
-`internal` and no stack trace (the log has it).
+`loc`, `msg` and `type` only, never the input (a key the client chose is dropped from `loc`). An
+unexpected exception becomes a 500 with code `internal` and no stack trace; the log carries the
+exception class name only, no message and no traceback.
+
+Starlette's `ServerErrorMiddleware` sends this handler's response and then re-raises the exception,
+so the server (uvicorn: "Exception in ASGI application") logs the traceback itself. The app factory
+must catch unexpected exceptions inside that middleware (or filter that logger) to keep it out of
+the logs.
 """
 
 from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -68,29 +74,36 @@ def not_found(what: str) -> ApiError:
     return ApiError(404, "not_found", f"{what} not found")
 
 
+def safe_loc(item: Mapping[str, Any]) -> list[Any]:
+    """Pydantic's `loc`; for `extra_forbidden` its last element is a client-chosen key: drop it."""
+    loc = list(item.get("loc", ()))
+    return loc[:-1] if item.get("type") == "extra_forbidden" else loc
+
+
 async def api_error_handler(request: Request, error: Exception) -> JSONResponse:
-    assert isinstance(error, ApiError)
+    error = cast(ApiError, error)
     return error_response(error.status, error.code, error.message, error.details)
 
 
 async def http_error_handler(request: Request, error: Exception) -> JSONResponse:
-    assert isinstance(error, StarletteHTTPException)
+    error = cast(StarletteHTTPException, error)
     code = HTTP_CODES.get(error.status_code, "http_error")
     message = error.detail if isinstance(error.detail, str) else code.replace("_", " ")
     return error_response(error.status_code, code, message, headers=error.headers)
 
 
 async def validation_error_handler(request: Request, error: Exception) -> JSONResponse:
-    assert isinstance(error, RequestValidationError)
+    error = cast(RequestValidationError, error)
     details = [
-        {"loc": list(item.get("loc", ())), "msg": item.get("msg", ""), "type": item.get("type")}
+        {"loc": safe_loc(item), "msg": item.get("msg", ""), "type": item.get("type")}
         for item in error.errors()
     ]
     return error_response(422, "invalid_request", "the request is not valid", details)
 
 
 async def internal_error_handler(request: Request, error: Exception) -> JSONResponse:
-    LOGGER.error("unhandled %s", type(error).__name__, exc_info=error)  # no path: it may hold a pid
+    # The class name only: the message can hold a pid, the traceback holds file paths.
+    LOGGER.error("unhandled %s", type(error).__name__)
     return error_response(500, "internal", "internal error")
 
 
