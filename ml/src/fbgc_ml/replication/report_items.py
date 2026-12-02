@@ -101,7 +101,7 @@ def scoring_rows(m: dict[str, float]) -> list[str]:
             "test-tuned threshold (2019 grid 0.400-0.430)",
             TUNED_THRESHOLD,
             f"{low:.3f}-{high:.3f}",
-            low <= TUNED_THRESHOLD <= high,
+            m["test.tuned_2019_has_042"] == 1.0,
         )
     )
     rows.append(always_f_row(m))

@@ -21,7 +21,7 @@ def nine_term_rows(m: dict[str, float]) -> list[str]:
         thesis, rerun = list(cells.values()), list(ours.values())
         rows.append(row(f"{NAME}: confusion at {cut}", thesis, rerun, ours == cells))
     low, high = m["nine_term.tuned_2019_low"], m["nine_term.tuned_2019_high"]
-    ok, tuned = low <= TUNED_THRESHOLD <= high, f"{low:.3f}-{high:.3f}"
+    ok, tuned = m["nine_term.tuned_2019_has_042"] == 1.0, f"{low:.3f}-{high:.3f}"
     rows.append(row(f"{NAME}: tuned threshold (2019 grid)", TUNED_THRESHOLD, tuned, ok))
     return rows
 

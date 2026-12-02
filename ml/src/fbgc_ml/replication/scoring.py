@@ -54,29 +54,43 @@ def threshold_table(y: pd.Series, probability: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def winning_thresholds(
+    y: pd.Series, probability: pd.Series, grid: np.ndarray = FINE_THRESHOLDS
+) -> tuple[np.ndarray, float]:
+    """Every threshold on `grid` reaching the best accuracy, and that accuracy; no winners and
+    NaN when no row is scored."""
+    scores = np.array([accuracy(confusion(y, probability, float(t))) for t in grid])
+    if np.isnan(scores).all():
+        return np.array([]), float("nan")
+    best = float(np.nanmax(scores))
+    return grid[np.isclose(scores, best, rtol=0, atol=1e-12)], best
+
+
 def best_thresholds(
     y: pd.Series, probability: pd.Series, grid: np.ndarray = FINE_THRESHOLDS
 ) -> tuple[float, float, float]:
     """(lowest, highest) threshold reaching the best accuracy on `grid`, and that accuracy;
     NaN for all three when no row is scored."""
-    scores = np.array([accuracy(confusion(y, probability, float(t))) for t in grid])
-    if np.isnan(scores).all():
+    winners, best = winning_thresholds(y, probability, grid)
+    if not len(winners):
         return float("nan"), float("nan"), float("nan")
-    best = float(np.nanmax(scores))
-    winners = grid[np.isclose(scores, best, rtol=0, atol=1e-12)]
     return float(winners.min()), float(winners.max()), best
 
 
 def cut_metrics(prefix: str, y: pd.Series, probability: pd.Series) -> dict[str, float]:
-    """Accuracy and confusion at 0.5 and 0.42, and the tuned range on the 2019 grid."""
+    """Accuracy and confusion at 0.5 and 0.42, the tuned range on the 2019 grid, and whether
+    0.42 is itself among the winning thresholds (the range alone can span a gap)."""
     out: dict[str, float] = {}
     for threshold in CUTS:
         table = confusion(y, probability, threshold)
         out[f"{prefix}.accuracy_at_{threshold}"] = accuracy(table)
         out.update({f"{prefix}.{key}_at_{threshold}": float(v) for key, v in table.items()})
-    low, high, best = best_thresholds(y, probability, GRID_2019)
+    winners, best = winning_thresholds(y, probability, GRID_2019)
+    low, high = (float(winners.min()), float(winners.max())) if len(winners) else (np.nan,) * 2
     out[f"{prefix}.tuned_2019_low"], out[f"{prefix}.tuned_2019_high"] = low, high
     out[f"{prefix}.tuned_2019_accuracy"] = best
+    has_042 = bool(np.isclose(winners, CUTS[1], rtol=0, atol=1e-9).any())
+    out[f"{prefix}.tuned_2019_has_042"] = (1.0 if has_042 else 0.0) if len(winners) else np.nan
     return out
 
 
