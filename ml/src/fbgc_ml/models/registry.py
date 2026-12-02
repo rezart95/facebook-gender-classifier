@@ -19,4 +19,4 @@ def model_spec(name: str, grid_points: int | None, max_step_columns: int | None)
     spec = {"logit_enet": LOGIT_ENET, "lightgbm": LIGHTGBM}.get(name)
     if spec is None:
         raise ValueError(f"unknown model: {name}")
-    return replace(spec, grid=spec.grid[:grid_points]) if grid_points else spec
+    return replace(spec, grid=spec.grid[:grid_points]) if grid_points is not None else spec
