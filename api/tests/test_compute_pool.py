@@ -85,6 +85,16 @@ def test_a_full_queue_is_refused(pool: ComputePool) -> None:
     assert pool.admitted == 0
 
 
+def test_back_to_back_jobs_are_never_refused_below_capacity(pool: ComputePool) -> None:
+    """The slot is counted free before the caller resumes, so its next job is admitted."""
+
+    async def back_to_back() -> list:
+        return [await pool.run("pause", {"seconds": 0}, 30.0) for _ in range(50)]
+
+    assert asyncio.run(back_to_back()) == [{"slept": 0}] * 50
+    assert pool.admitted == 0
+
+
 def test_open_and_close_serve_from_the_running_loop() -> None:
     pool = ComputePool(DATA, workers=2, queue=0)
 

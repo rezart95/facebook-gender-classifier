@@ -95,7 +95,8 @@ class ComputePool:
         try:
             loop.run_in_executor(None, self.serve, loop, answer, slot, (name, payload, timeout))
         except BaseException:  # the executor is shut down: the loop is closing
-            self.release(slot)
+            self.admitted -= 1
+            self.free.put_nowait(slot)
             raise
         status, value = await answer
         if status == "refused":
@@ -105,9 +106,11 @@ class ComputePool:
         return value
 
     def serve(self, loop: asyncio.AbstractEventLoop, answer: Any, slot: Slot, job: tuple) -> None:
-        """Worker thread: run the job, answer, replace a lost process, then free the slot.
+        """Worker thread: run the job, then free the slot and answer in one loop callback.
 
-        Whatever is raised, the caller is answered and the slot freed (a second settle is a no-op).
+        Freeing comes first, so a caller that resumes and asks again is admitted. Only after a
+        timeout or a dead process is the caller answered at once and the slot freed after the
+        respawn. Whatever is raised, the caller is answered and the slot freed.
         """
         outcome: Any = ComputeFailedError("the compute job was lost")
         try:
@@ -116,17 +119,19 @@ class ComputePool:
                     outcome = slot.call(*job)
                 except Exception as error:
                     outcome = error
-                post(loop, settle, answer, outcome)
-                slot.recover()
+                if not slot.alive():
+                    post(loop, settle, answer, outcome)
+                    slot.recover()
         except Exception as error:
             outcome = error
         finally:
-            post(loop, settle, answer, outcome)
-            post(loop, self.release, slot)
+            post(loop, self.finish, slot, answer, outcome)
 
-    def release(self, slot: Slot) -> None:
+    def finish(self, slot: Slot, answer: asyncio.Future[Any], outcome: Any) -> None:
+        """On the loop: free the slot, then answer (a no-op if answered or cancelled)."""
         self.admitted -= 1
         self.free.put_nowait(slot)
+        settle(answer, outcome)
 
     def alive(self) -> bool:
         return bool(self.slots) and all(slot.alive() for slot in self.slots)
