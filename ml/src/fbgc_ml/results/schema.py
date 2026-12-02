@@ -1,6 +1,8 @@
 """What a results folder may hold: one Parquet file per table, with fixed columns and dtypes.
 
-Numbers are float64 (counts are int64, an optional fold is a nullable Int64); text is str.
+Numbers are float64 (counts are int64; an optional fold or repeat is a nullable Int64); text is
+str. A prediction's repeat is the CV repetition (0 for a holdout run); a metric's repeat and fold
+are both missing on overall rows.
 `check_table` refuses a frame that does not match, so `publish` never guesses.
 """
 
@@ -17,7 +19,7 @@ COUNT = "int64"
 OPTIONAL_COUNT = "Int64"
 
 TABLES: dict[str, dict[str, str]] = {
-    "metrics": {"metric": TEXT, "fold": OPTIONAL_COUNT, "value": FLOAT},
+    "metrics": {"metric": TEXT, "repeat": OPTIONAL_COUNT, "fold": OPTIONAL_COUNT, "value": FLOAT},
     "coefficients": {
         "feature_key": TEXT,
         "estimate": FLOAT,
@@ -27,7 +29,7 @@ TABLES: dict[str, dict[str, str]] = {
     },
     "stepwise": {"step": COUNT, "action": TEXT, "feature_key": TEXT, "aic": FLOAT},
     "thresholds": {"threshold": FLOAT, "tp": COUNT, "fp": COUNT, "tn": COUNT, "fn": COUNT},
-    "predictions": {"pid": TEXT, "fold": OPTIONAL_COUNT, "probability": FLOAT},
+    "predictions": {"pid": TEXT, "repeat": COUNT, "fold": OPTIONAL_COUNT, "probability": FLOAT},
     "split_2019": {"pid": TEXT, "split": TEXT},
     "group_tests": {
         "feature_key": TEXT,
@@ -54,6 +56,15 @@ TABLES: dict[str, dict[str, str]] = {
         },
     },
     "correlations": {"a": TEXT, "b": TEXT, "rho": FLOAT, "n": COUNT},
+    "calibration": {"bin": COUNT, "mean_predicted": FLOAT, "observed": FLOAT, "n": COUNT},
+    "importance": {
+        "feature_key": TEXT,
+        "measure": TEXT,
+        "value": FLOAT,
+        "lo": FLOAT,
+        "hi": FLOAT,
+    },
+    "permutation": {"permutation": COUNT, "metric": TEXT, "value": FLOAT},
 }
 RUN_FIELDS = (
     "run_id",

@@ -40,7 +40,9 @@ def results(source: str = "synthetic", pid: str = "S001") -> RunResults:
     return RunResults(
         run,
         {
-            "metrics": pd.DataFrame({"metric": ["a", "b"], "fold": [None, 1], "value": [1.0, nan]}),
+            "metrics": pd.DataFrame(
+                {"metric": ["a", "b"], "repeat": [None, 0], "fold": [None, 1], "value": [1.0, nan]}
+            ),
             "stepwise": pd.DataFrame(
                 {
                     "step": [0, 1],
@@ -49,7 +51,9 @@ def results(source: str = "synthetic", pid: str = "S001") -> RunResults:
                     "aic": [300.0, 290.0],
                 }
             ),
-            "predictions": pd.DataFrame({"pid": [pid], "fold": [None], "probability": [0.3]}),
+            "predictions": pd.DataFrame(
+                {"pid": [pid], "repeat": [0], "fold": [None], "probability": [0.3]}
+            ),
             "split_2019": pd.DataFrame({"pid": [pid, pid[0] + "002"], "split": ["test", "train"]}),
             "group_tests": pd.DataFrame(
                 {

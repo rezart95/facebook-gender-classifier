@@ -31,7 +31,9 @@ def results(source: str, pids: list[str], seed: int = 50, split: bool = True) ->
         commit="abc",
     )
     tables = {
-        "predictions": pd.DataFrame({"pid": pids, "fold": [None] * len(pids), "probability": 0.3})
+        "predictions": pd.DataFrame(
+            {"pid": pids, "repeat": 0, "fold": [None] * len(pids), "probability": 0.3}
+        )
     }
     if split:
         tables["split_2019"] = pd.DataFrame({"pid": pids, "split": ["test"] * len(pids)})

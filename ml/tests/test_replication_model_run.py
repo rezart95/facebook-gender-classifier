@@ -45,7 +45,8 @@ def test_the_null_aic_depends_only_on_the_training_labels(legacy_bundle) -> None
     expected = 2 - 2 * (k * np.log(p) + (254 - k) * np.log(1 - p))
     assert np.isclose(outcome.metrics["step_null.start_aic"], expected)
     frame = metric_frame(outcome.metrics)
-    assert list(frame.columns) == ["metric", "fold", "value"] and frame["fold"].isna().all()
+    assert list(frame.columns) == ["metric", "repeat", "fold", "value"]
+    assert frame["fold"].isna().all() and frame["repeat"].isna().all()
 
 
 def test_the_thesis_null_aic_means_48_males_among_254_training_rows() -> None:

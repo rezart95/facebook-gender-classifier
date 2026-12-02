@@ -81,10 +81,10 @@ def hand_metrics(section: str, values: pd.Series, label: pd.Series) -> list[tupl
 
 
 def hand_metric_frame(columns: dict[str, pd.Series], label: pd.Series) -> pd.DataFrame:
-    """Metric rows (metric, fold, value) for every section whose column is given."""
+    """Metric rows (metric, repeat, fold, value) for every section whose column is given."""
     rows = [
-        {"metric": name, "fold": None, "value": float(value)}
+        {"metric": name, "repeat": None, "fold": None, "value": float(value)}
         for section, values in columns.items()
         for name, value in hand_metrics(section, values, label)
     ]
-    return pd.DataFrame(rows, columns=["metric", "fold", "value"])
+    return pd.DataFrame(rows, columns=["metric", "repeat", "fold", "value"])

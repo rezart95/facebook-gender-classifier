@@ -25,7 +25,12 @@ def with_pids(outcome: Outcome, pids: pd.Series, split: Split) -> dict[str, pd.D
     assert outcome.probability is not None
     test_pids = pids[split.is_test].to_numpy()
     predictions = pd.DataFrame(
-        {"pid": test_pids, "fold": None, "probability": outcome.probability.to_numpy()}
+        {
+            "pid": test_pids,
+            "repeat": 0,
+            "fold": None,
+            "probability": outcome.probability.to_numpy(),
+        }
     )
     split_table = pd.DataFrame(
         {"pid": pids.to_numpy(), "split": np.where(split.is_test, "test", "train")}
