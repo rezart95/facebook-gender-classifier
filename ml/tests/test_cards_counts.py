@@ -40,15 +40,21 @@ def test_people_and_size_metrics_carry_their_count() -> None:
 
 def test_a_size_below_the_threshold_stops_the_render() -> None:
     assert "8[^1]" in render("F: {{people:gender.F}}", card().resolve)
-    for template in ("M: {{people:gender.M}}", "F: {{metric:replication_2026:test.n_f_scored}}"):
+    for template in (
+        "M: {{people:gender.M}}",
+        "F: {{metric:replication_2026:test.n_f_scored}}",
+        "TP: {{metric:replication_2026:test.tp_at_0.42}}",  # a confusion cell is a cross-tab cell
+    ):
         with pytest.raises(CardError, match="below 5"):
             render(template, card().resolve)
 
 
 def test_which_metrics_count_participants() -> None:
     sizes = ["s1_1.n_m", "data.train_rows", "model.n_used", "population.n", "test.n_m_scored"]
-    assert all(is_participant_count(name) for name in sizes)
-    assert not any(is_participant_count(n) for n in ["model.aic", "cv.n_folds", "test.tp_at_0.42"])
+    cells = ["test.tp_at_0.42", "test.fn_at_0.5", "nine_term.tn_at_0.42"]
+    assert all(is_participant_count(name) for name in sizes + cells)
+    others = ["model.aic", "cv.n_folds", "test.accuracy_at_0.42", "test.tuned_2019_has_042"]
+    assert not any(is_participant_count(n) for n in others)
 
 
 def test_a_text_value_refuses_a_number_format() -> None:

@@ -44,8 +44,11 @@ def metric_name(alias: str, row: str) -> str:
     return rows[row]
 
 
+# Spec 2c §7: no cross-tab cell below 5, so confusion cells computed from data count too
+# (thesis constants are already public and stay exempt: they come from `thesis:`, not a run).
 SIZE_METRIC = re.compile(
-    r"(?:^|\.)(?:n|n_m|n_f|n_used|n_scored|n_m_scored|n_f_scored|train_rows|test_rows)$"
+    r"(?:^|\.)(?:n|n_m|n_f|n_used|n_scored|n_m_scored|n_f_scored|train_rows|test_rows"
+    r"|(?:tp|fp|tn|fn)_at_[0-9.]+)$"
 )
 
 
