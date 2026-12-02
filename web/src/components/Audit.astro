@@ -1,0 +1,293 @@
+---
+// "2019 vs 2026": four claims in a fixed table. The 2019 claim is always the salmon card on the
+// left, the 2026 answer always the white card on the right. Violet stamps press in as a row scrolls
+// into view; the stamp's word and frame carry the verdict.
+import { t, type Lang } from "../i18n";
+import { GOLDEN_GAPS, GOLDEN_REPORT } from "../lib/facts";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang).audit;
+type Mark = "verified" | "published" | "contradicted";
+const holes = (n: number, of: number) => Array.from({ length: of }, (_, i) => i < n);
+---
+
+<section class="audit wrap" aria-labelledby="audit-title">
+  <h2 id="audit-title">{s.title}</h2>
+  <p class="intro">{s.intro}</p>
+
+  <div class="pairs">
+    <div class="heads" aria-hidden="true">
+      <p class="dots then-head">{s.then}</p>
+      <p class="dots now-head">{s.now}</p>
+    </div>
+    {
+      s.items.map((it) => (
+        <article class="pair" data-pair>
+          <h3 class="topic">{it.topic}</h3>
+          <div class="card then card-lift claim">
+            <p class="big">{it.thenHead}</p>
+            <p class="body">{it.thenBody}</p>
+            {it.id === "window" && (
+              <div class="strip" aria-hidden="true">
+                {holes(6, 12).map((h) => <span class={h ? "h" : "o"} />)}
+              </div>
+            )}
+            {it.id === "agreement" && (
+              <div class="grid100 ref" aria-hidden="true">
+                {holes(0, 100).map(() => <span class="o" />)}
+              </div>
+            )}
+            {it.id === "protection" && (
+              <div class="crowd" aria-hidden="true">
+                <span class="h" />
+              </div>
+            )}
+            <p class="edge dots">{s.then}</p>
+            <span class={`stamp ${it.thenMark as Mark}`} style="--tilt:-6deg">{s.stamps[it.thenMark as Mark]}</span>
+          </div>
+          <div class="card card-lift answer">
+            <p class="big">{it.nowHead}</p>
+            <p class="body">{it.nowBody}</p>
+            {it.id === "window" && (
+              <div class="strip" aria-hidden="true">
+                {holes(12, 12).map((h, i) => <span class={h ? "h p" : "o"} style={`--d:${i * 45}ms`} />)}
+              </div>
+            )}
+            {it.id === "agreement" && (
+              <div class="grid100" aria-hidden="true">
+                {holes(70, 100).map((h, i) => <span class={h ? "h p" : "o"} style={`--d:${i * 9}ms`} />)}
+              </div>
+            )}
+            {it.id === "protection" && (
+              <div class="crowd five" aria-hidden="true">
+                {holes(5, 5).map((_, i) => <span class="h p" style={`--d:${i * 80}ms`} />)}
+              </div>
+            )}
+            <p class="edge dots">{s.now}</p>
+            <span class="stamp verified" style="--tilt:4deg">{s.stamps.verified}</span>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+  <p class="note">{s.labelNote}</p>
+  <p class="links"><a href={GOLDEN_REPORT}>{s.report}</a> · <a href={GOLDEN_GAPS}>{s.gaps}</a></p>
+</section>
+
+<script>
+  // Stamps and punches wait for their pair to scroll in. Without this script they simply show.
+  document.documentElement.classList.add("js");
+  const pairs = document.querySelectorAll<HTMLElement>("[data-pair]");
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("seen");
+        io.unobserve(e.target);
+      }),
+    { rootMargin: "0px 0px -25% 0px" },
+  );
+  pairs.forEach((p) => io.observe(p));
+</script>
+
+<style>
+  .audit {
+    padding-block: var(--section) clamp(2.5rem, 6vw, 4.5rem);
+  }
+  h2 {
+    font-size: var(--fs-h2);
+    font-stretch: 68%;
+  }
+  .intro {
+    font-size: var(--fs-lead);
+    color: var(--ink-2);
+    margin: 0.9rem 0 0;
+  }
+  /* One grid for the whole table, so the 2019 column and the 2026 column never move. */
+  .pairs {
+    --cols: 8.5rem minmax(0, 0.85fr) minmax(0, 1fr);
+    display: grid;
+    gap: clamp(1.75rem, 3.5vw, 2.75rem);
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+  .heads,
+  .pair {
+    display: grid;
+    grid-template-columns: var(--cols);
+    column-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    align-items: start;
+  }
+  .heads {
+    margin-bottom: calc(-1 * clamp(1rem, 2.5vw, 1.75rem));
+  }
+  .heads p {
+    margin: 0;
+    font-size: var(--fs-small);
+    font-weight: 900;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid currentColor;
+  }
+  .then-head {
+    grid-column: 2;
+    color: var(--then-print);
+  }
+  .now-head {
+    grid-column: 3;
+    color: var(--print);
+  }
+  .topic {
+    font-size: 1.05rem;
+    font-stretch: 72%;
+    line-height: 1.15;
+    padding-top: 1.35rem;
+  }
+  .claim {
+    --cut: 1.2rem;
+    padding: 1.15rem 1.4rem 1.3rem;
+    transform: rotate(-0.5deg);
+  }
+  .answer {
+    --cut: 1.2rem;
+    padding: 1.15rem 1.4rem 1.3rem;
+    transform: rotate(0.35deg);
+  }
+  /* The keypunch's printed line along the card's bottom edge says which card this is. */
+  .edge {
+    margin: 1rem 0 0;
+    padding-top: 0.45rem;
+    border-top: 1px dashed currentColor;
+    font-size: var(--fs-small);
+    font-weight: 900;
+    color: var(--print);
+  }
+  .claim .edge {
+    color: var(--then-print);
+  }
+  .big {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 850;
+    font-stretch: 64%;
+    font-size: var(--fs-big);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    padding-right: 8.5rem;
+  }
+  .body {
+    margin: 0.5rem 0 0;
+    max-width: 46ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .stamp {
+    position: absolute;
+    right: 1.25rem;
+    top: 1.05rem;
+    font-size: 0.78rem;
+    transition:
+      transform 320ms var(--ease),
+      opacity 160ms ease-out;
+  }
+  :global(.js) .pair:not(.seen) .stamp {
+    opacity: 0;
+    transform: scale(1.7) rotate(var(--tilt));
+  }
+  .pair.seen .claim .stamp {
+    transition-delay: 250ms;
+  }
+  .pair.seen .answer .stamp {
+    transition-delay: 800ms;
+  }
+
+  /* Hole strips: the twelve months, the 100-cell agreement grid, the crowd a person hides in. */
+  .strip,
+  .grid100,
+  .crowd {
+    display: grid;
+    gap: 4px;
+    margin-top: 0.9rem;
+  }
+  .strip {
+    grid-template-columns: repeat(12, 0.6rem);
+  }
+  .grid100 {
+    grid-template-columns: repeat(25, 0.45rem);
+    gap: 3px 4px;
+  }
+  .crowd {
+    grid-template-columns: repeat(5, 0.6rem);
+  }
+  .strip span,
+  .crowd span {
+    height: 1.15rem;
+  }
+  .grid100 span {
+    height: 0.8rem;
+  }
+  .h {
+    background: var(--hole);
+    border-radius: 1px;
+  }
+  .o {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 40%, transparent);
+    border-radius: 1px;
+  }
+  .claim .o {
+    color: var(--then-print);
+  }
+  .answer .o {
+    color: var(--print);
+  }
+  :global(.js) .pair:not(.seen) .p {
+    transform: scale(0.15, 0.05);
+    opacity: 0;
+  }
+  .p {
+    transition:
+      transform 240ms var(--ease) var(--d),
+      opacity 200ms var(--ease) var(--d);
+  }
+  .note {
+    margin: clamp(2.25rem, 5vw, 3.5rem) 0 0;
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+  .links {
+    margin-top: 0.6rem;
+    font-family: var(--display);
+    font-stretch: 90%;
+    font-weight: 650;
+  }
+  @media (max-width: 56rem) {
+    /* Narrow screens keep the order instead of the columns: topic, then 2019, then 2026. */
+    .heads {
+      display: none;
+    }
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.6rem;
+    }
+    .topic {
+      padding-top: 0;
+    }
+    .claim {
+      margin-right: 1.25rem;
+    }
+    .answer {
+      margin-left: 1.25rem;
+    }
+    .big {
+      padding-right: 0;
+    }
+    /* Stamps leave the headings alone on narrow cards: they press in under the printed edge. */
+    .stamp {
+      position: relative;
+      right: auto;
+      top: auto;
+      margin-top: 0.8rem;
+    }
+  }
+</style>

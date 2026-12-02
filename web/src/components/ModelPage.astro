@@ -1,0 +1,158 @@
+---
+// The model page: the 2019 model as published (salmon), four first-person notes on what I would do
+// differently today, and the 2026 demo classifier on the synthetic deck. No real participant data.
+import catalogue from "../data/catalogue.json";
+import type { Lang } from "../i18n";
+import { modelPage } from "../i18n/model";
+import { demoModel } from "../lib/classify";
+import { readSynthetic } from "../lib/density";
+import { REPO, THESIS_PDF } from "../lib/facts";
+import Model2019 from "./model/Model2019";
+import Model2026, { type DemoData } from "./model/Model2026";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const p = modelPage[lang];
+
+const demo = demoModel();
+const people = readSynthetic(demo.keys[0]).people;
+if (!people.every((x) => /^S\d{3,}$/.test(x.pid))) throw new Error("the model page only ever renders synthetic cards");
+const byKey = new Map(catalogue.features.map((f) => [f.key, f]));
+const round = (v: number, digits: number) => Number(v.toFixed(digits));
+const data: DemoData = {
+  pid: people.map((x) => x.pid),
+  truth: demo.truth,
+  prob: demo.prob.map((v) => round(v, 6)),
+  fold: demo.fold,
+  x: demo.x.map((row) => row.map((v) => round(v, 4))),
+  weights: demo.weights.map((w) => w.map((v) => round(v, 5))),
+  keys: demo.keys,
+  full: demo.keys.map((key) => byKey.get(key)?.[lang] ?? key),
+  baseline: demo.baseline,
+  folds: demo.folds,
+};
+---
+
+<div class="model-page">
+  <section class="wrap head" aria-labelledby="model-title">
+    <h1 id="model-title">{p.title}</h1>
+    <p class="intro">{p.intro}</p>
+  </section>
+
+  <section class="wrap then-block" aria-labelledby="m2019-title">
+    <Model2019 client:load s={p.y2019} lang={lang} />
+  </section>
+
+  <section class="wrap notes" aria-labelledby="notes-title">
+    <div class="card card-lift notes-card">
+      <h2 id="notes-title">{p.notes.heading}</h2>
+      <dl>
+        {
+          p.notes.items.map((it) => (
+            <div>
+              <dt>{it.head}</dt>
+              <dd>{it.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap now-block" aria-labelledby="m2026-title">
+    <Model2026 client:load data={data} s={p.y2026} lang={lang} />
+  </section>
+
+  <section class="wrap close" aria-label={p.close.thesis}>
+    <p class="part2">{p.close.body}</p>
+    <p class="more">
+      <a href={THESIS_PDF}>{p.close.thesis}</a>
+      <a href={REPO}>{p.close.code}</a>
+    </p>
+  </section>
+</div>
+
+<style>
+  .model-page {
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(3.5rem, 7vw, 5.5rem);
+  }
+  h1 {
+    font-size: var(--fs-h1);
+    font-stretch: 66%;
+  }
+  .intro {
+    margin: 0.9rem 0 0;
+    max-width: 78ch;
+    font-size: var(--fs-lead);
+    color: var(--ink-2);
+  }
+  .then-block {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  /* The notes are a white 2026 card laid over the lower edge of the salmon one. */
+  .notes {
+    position: relative;
+    z-index: 1;
+    margin-top: -1.25rem;
+  }
+  .notes-card {
+    --cut: 1.8rem;
+    margin-left: clamp(0rem, 5vw, 4.5rem);
+    padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1.1rem, 3vw, 2.5rem) clamp(1.6rem, 3vw, 2.4rem);
+  }
+  .notes h2 {
+    font-size: var(--fs-h2);
+    font-stretch: 68%;
+  }
+  .notes dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 1.9rem) clamp(1.5rem, 4vw, 3.5rem);
+    margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 0;
+  }
+  .notes dt {
+    padding-top: 0.75rem;
+    border-top: 2px solid var(--ink);
+    font-family: var(--display);
+    font-weight: 750;
+    font-stretch: 80%;
+    font-size: 1.15rem;
+    line-height: 1.15;
+  }
+  .notes dd {
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .now-block {
+    margin-top: var(--section);
+  }
+  .close {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .part2 {
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 2px solid var(--ink);
+    max-width: 78ch;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 1.1rem 0 0;
+    font-family: var(--display);
+    font-stretch: 90%;
+    font-weight: 650;
+  }
+  @media (max-width: 48rem) {
+    .notes dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .notes-card {
+      margin-left: 0;
+    }
+  }
+</style>

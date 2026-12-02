@@ -1,0 +1,241 @@
+---
+// The first viewport is one huge white card. Its first columns are punched with the profile's
+// code in real Hollerith encoding, and the keypunch prints the same characters along the top edge.
+import trace from "../../../data/demo/trace-fake-01.json";
+import { t, type Lang } from "../i18n";
+import { CARD_H, CARD_W, COLS, HOLE_H, HOLE_W, colX, punch, rowY } from "../lib/card";
+import { REPO, THESIS_PDF } from "../lib/facts";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+// Columns 1–12: the profile code. Columns 66–79: the start of its real row of numbers, drawn in a
+// second, right-anchored layer so it always ends inside the card's right edge.
+const CODE = "FAKE-01 2015";
+const ROW_FROM = 66;
+const RIGHT_X = colX(64) - 4.35;
+const values = (trace.stages.find((x) => x.stage === "features") as { values: Record<string, number> }).values;
+const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v < 1 ? v.toFixed(2).slice(1) : v.toFixed(1));
+const ROW = Object.values(values).map(fmt).join(" ").slice(0, COLS - ROW_FROM).trimEnd();
+const holes = punch(CODE);
+const rowHoles = punch(ROW, ROW_FROM);
+const digitRows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+const cols = Array.from({ length: COLS }, (_, i) => i + 1);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-card card card-lift">
+    <svg class="print" viewBox={`0 0 ${CARD_W} ${CARD_H}`} preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+      <defs>
+        <pattern id="digit-column" x={colX(1) - 4.35} y="0" width="8.7" height={CARD_H} patternUnits="userSpaceOnUse">
+          {digitRows.map((d) => <text x="4.35" y={rowY(d) + 2.6} class="digit">{d}</text>)}
+        </pattern>
+      </defs>
+      <rect x="0" y={rowY(0) - 9} width={CARD_W} height={rowY(9) - rowY(0) + 18} fill="url(#digit-column)" />
+      {cols.map((c) => <text x={colX(c)} y={rowY(0) + 11.5} class="colnum">{c}</text>)}
+      {cols.map((c) => <text x={colX(c)} y={rowY(9) + 11.5} class="colnum">{c}</text>)}
+      {[...CODE].map((ch, i) => <text x={colX(i + 1)} y="11" class="interp">{ch}</text>)}
+      {
+        holes.map((h, i) => (
+          <g style={`--d:${(0.35 + i * 0.07).toFixed(2)}s`}>
+            <rect class="hole" x={colX(h.col) - HOLE_W / 2} y={rowY(h.row) - HOLE_H / 2} width={HOLE_W} height={HOLE_H} rx="0.8" />
+            <rect class="chad" x={colX(h.col) - HOLE_W / 2} y={rowY(h.row) - HOLE_H / 2} width={HOLE_W} height={HOLE_H} rx="0.8" />
+          </g>
+        ))
+      }
+    </svg>
+    <svg class="print right" viewBox={`${RIGHT_X} 0 ${CARD_W - RIGHT_X} ${CARD_H}`} aria-hidden="true">
+      <rect x={RIGHT_X} y="0" width={CARD_W - RIGHT_X} height={CARD_H} class="field" />
+      <rect x="0" y={rowY(0) - 9} width={CARD_W} height={rowY(9) - rowY(0) + 18} fill="url(#digit-column)" />
+      {cols.slice(63).map((c) => <text x={colX(c)} y={rowY(0) + 11.5} class="colnum">{c}</text>)}
+      {cols.slice(63).map((c) => <text x={colX(c)} y={rowY(9) + 11.5} class="colnum">{c}</text>)}
+      {[...ROW].map((ch, i) => <text x={colX(ROW_FROM + i)} y="11" class="interp">{ch}</text>)}
+      {
+        rowHoles.map((h) => (
+          <g style={`--d:${(1.2 + (h.col - ROW_FROM) * 0.06).toFixed(2)}s`}>
+            <rect class="hole" x={colX(h.col) - HOLE_W / 2} y={rowY(h.row) - HOLE_H / 2} width={HOLE_W} height={HOLE_H} rx="0.8" />
+            <rect class="chad" x={colX(h.col) - HOLE_W / 2} y={rowY(h.row) - HOLE_H / 2} width={HOLE_W} height={HOLE_H} rx="0.8" />
+          </g>
+        ))
+      }
+    </svg>
+
+    <div class="copy">
+      <h1 id="hero-title">{s.hero.title}</h1>
+      <p class="subtitle">{s.hero.subtitle}</p>
+      <div class="actions">
+        <a class="button" href="#story">
+          {s.hero.start}
+          <svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 1v15M1.5 10.5 7 16l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" /></svg>
+        </a>
+        <a class="quiet" href={THESIS_PDF}>{s.hero.thesis}</a>
+        <a class="quiet" href={REPO}>{s.hero.code}</a>
+      </div>
+      <p class="credit">{s.hero.credit}</p>
+    </div>
+    <p class="visually-hidden">{s.hero.punched}</p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: clamp(0.75rem, 2vw, 1.5rem) var(--gutter) 0;
+  }
+  .hero-card {
+    --cut: clamp(1.75rem, 3.4vw, 3.25rem);
+    min-height: calc(100svh - 3rem - clamp(0.75rem, 2vw, 1.5rem) * 2);
+    display: grid;
+    grid-template-columns: 26% 1fr;
+    align-items: center;
+    overflow: hidden;
+  }
+  .print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .print.right {
+    left: auto;
+    width: auto;
+    aspect-ratio: 168.65 / 325;
+  }
+  .field {
+    fill: var(--stock-hi);
+  }
+  .digit,
+  .colnum,
+  .interp {
+    font-family: var(--dots);
+    text-anchor: middle;
+    fill: var(--print);
+  }
+  .digit {
+    font-size: 6.4px;
+    font-weight: 700;
+    opacity: 0.42;
+  }
+  .colnum {
+    font-size: 2.6px;
+    font-weight: 700;
+    opacity: 0.45;
+  }
+  .interp {
+    font-size: 8px;
+    font-weight: 800;
+    fill: var(--ink);
+    animation: type 0.01s steps(1) backwards;
+    animation-delay: 0.3s;
+  }
+  .hole {
+    fill: var(--hole);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: punch 0.22s var(--ease) backwards;
+    animation-delay: var(--d);
+  }
+  .chad {
+    fill: var(--stock-hi);
+    stroke: var(--print);
+    stroke-width: 0.3;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: chad 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+    animation-delay: var(--d);
+  }
+  @keyframes punch {
+    from {
+      transform: scale(0.2, 0.05);
+      opacity: 0;
+    }
+  }
+  @keyframes chad {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(3px, 60px) rotate(70deg);
+    }
+  }
+  @keyframes type {
+    from {
+      opacity: 0;
+    }
+  }
+  /* The copy sits on an unprinted field of card: no digit row runs through the words. */
+  .copy {
+    grid-column: 2;
+    justify-self: start;
+    position: relative;
+    max-width: 36rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem);
+    margin-left: calc(-1 * clamp(1.25rem, 2.5vw, 2rem));
+    background: var(--stock-hi);
+  }
+  h1 {
+    font-size: var(--fs-hero);
+    font-stretch: 68%;
+    max-width: 15ch;
+    color: var(--ink);
+    animation: settle 1.1s var(--ease) backwards;
+    animation-delay: 0.15s;
+  }
+  @keyframes settle {
+    from {
+      font-stretch: 130%;
+      letter-spacing: 0.02em;
+      opacity: 0;
+    }
+  }
+  .subtitle {
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 46ch;
+    margin: clamp(1rem, 2vw, 1.5rem) 0 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+  .quiet {
+    font-family: var(--display);
+    font-stretch: 90%;
+    font-weight: 650;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .credit {
+    margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  @media (max-width: 52rem) {
+    .print.right {
+      display: none;
+    }
+    .hero-card {
+      grid-template-columns: 1fr;
+      align-items: end;
+      min-height: calc(100svh - 6rem);
+    }
+    .copy {
+      grid-column: 1;
+      justify-self: stretch;
+      max-width: none;
+      margin-left: 0;
+      margin-top: 24svh;
+      padding: 1.5rem 1.25rem 2rem;
+      background: var(--stock-hi);
+      box-shadow: 0 -1px 0 color-mix(in srgb, var(--print) 35%, transparent);
+    }
+  }
+</style>

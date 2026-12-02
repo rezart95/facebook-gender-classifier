@@ -1,0 +1,786 @@
+/* The model page. The 2019 model is a salmon card printed in brick; the 2026 demo keeps its table on
+   white card and its deck on the machine bed. Filled marks push toward M or are right; open marks
+   push toward F or are wrong. Violet is only ever interactive state. */
+
+/* ── shared pieces ─────────────────────────────────────── */
+.m19 h2,
+.m26 h2 {
+  font-size: var(--fs-h2);
+  font-stretch: 68%;
+}
+.fine {
+  margin: 0.75rem 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.cite,
+.chart-label {
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-print);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cite {
+  white-space: nowrap;
+}
+
+/* Bars drawn in a stretched SVG: x is the scale, y only fills the row. */
+.barcell {
+  position: relative;
+  min-height: 2.15rem;
+}
+.barcell svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.barcell line,
+.barcell rect {
+  vector-effect: non-scaling-stroke;
+}
+.zero {
+  stroke: var(--bar-ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+}
+.wbar {
+  fill: var(--hole);
+  stroke: var(--bar-ink);
+  stroke-width: 0;
+}
+.wbar.open {
+  fill: transparent;
+  stroke-width: 1.6;
+}
+.whisk {
+  stroke: var(--bar-ink);
+  stroke-width: 1.4;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.num {
+  text-align: right;
+  align-self: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The tape axis in HTML. */
+.htape-run {
+  position: relative;
+  height: 1.9rem;
+}
+.htape-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% + 8px);
+  height: 11px;
+  background: var(--tape-fill, var(--stock-lo));
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+}
+.htape-tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 11px;
+  background: var(--tape-ink, var(--print));
+}
+.htape-tick.minor {
+  height: 5px;
+}
+.htape-tick b {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  transform: translateX(-50%);
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-print);
+  white-space: nowrap;
+  color: var(--tape-text, var(--print));
+}
+.htape-ends {
+  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.1rem;
+  max-width: none;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--tape-text, var(--ink-2));
+}
+.htape-title {
+  margin: 0;
+  max-width: none;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--tape-text, var(--ink-2));
+}
+
+/* Machine controls: a two-position switch and the card stepper. */
+.seg,
+.picker-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--machine);
+  clip-path: polygon(0.5rem 0, 100% 0, 100% 100%, 0 100%, 0 0.5rem);
+}
+.seg-label {
+  padding: 0 0.7rem 0 0.8rem;
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-print);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-machine);
+}
+.seg button,
+.picker-keys button {
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 700;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-machine);
+  background: var(--machine-2);
+  border: 0;
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  transition:
+    background 150ms var(--ease),
+    color 150ms var(--ease);
+}
+.seg button:hover,
+.picker-keys button:hover {
+  background: #39404a;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--stock);
+  color: var(--hole);
+}
+.picker-keys button:active {
+  background: var(--stock);
+  color: var(--hole);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 0.85rem 0 0;
+}
+.stats div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.stats dt {
+  font-size: var(--fs-small);
+}
+.stats dd {
+  margin: 0;
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── 2019: the published model, on salmon ──────────────── */
+.m19 {
+  --cut: 2rem;
+  --bar-ink: var(--then-print);
+  --glyph: var(--then-ink);
+  --glyph-w: 2;
+  --tape-fill: color-mix(in srgb, var(--then-print) 22%, var(--then));
+  --tape-ink: var(--then-print);
+  --tape-text: var(--then-ink);
+  padding: clamp(1.4rem, 3vw, 2.4rem) clamp(1.1rem, 3vw, 2.5rem) clamp(1.6rem, 3vw, 2.6rem);
+}
+.m19 .fine,
+.m19 .gloss,
+.m19 .stats dt {
+  color: var(--then-ink);
+}
+.m19-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: start;
+  margin-top: 1.4rem;
+}
+.formula {
+  margin: 0;
+  max-width: none;
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-size: 0.82rem;
+  line-height: 2;
+}
+.formula .lhs {
+  font-weight: 600;
+}
+.term {
+  white-space: nowrap;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0.12rem 0.3rem;
+  cursor: pointer;
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--then-print) 55%, transparent);
+  transition:
+    background 150ms var(--ease),
+    color 150ms var(--ease);
+}
+.term:hover,
+.term.hot,
+.term[aria-pressed="true"] {
+  background: var(--then-ink);
+  color: var(--then);
+  box-shadow: none;
+}
+.formula {
+  margin-top: 1rem;
+}
+.fit {
+  margin: 0 0 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--then-print) 60%, transparent);
+  font-size: 0.95rem;
+}
+
+.wchart {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) auto auto minmax(8rem, 1fr);
+  column-gap: 1.1rem;
+}
+.wrow {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  border-bottom: 1px dotted color-mix(in srgb, var(--then-print) 60%, transparent);
+  transition: background 150ms var(--ease);
+}
+.wrow.whead {
+  align-items: end;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--then-print);
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-print);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--then-ink);
+}
+.wrow.whead .num {
+  font: inherit;
+}
+.wrow.hot {
+  background: color-mix(in srgb, var(--then-ink) 13%, transparent);
+}
+.wrow .name {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.4rem 0 0.45rem;
+}
+.wrow .name code {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.gloss {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.wrow.waxis {
+  border: 0;
+  padding-top: 1px;
+}
+
+.m19-test h3 {
+  font-size: var(--fs-h3);
+  font-stretch: 70%;
+}
+.m19-test .seg {
+  margin: 1rem 0 0.9rem;
+}
+.matrix,
+.acc-tape {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.acc-tape {
+  margin-top: 0.9rem;
+}
+.mx-head {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--then-ink);
+}
+.mx-count,
+.mx-n {
+  font-family: var(--dots);
+  font-weight: 900;
+  fill: var(--then-ink);
+}
+.mx-count {
+  font-size: 13px;
+}
+.mx-n {
+  font-size: 11.5px;
+}
+.mx-rule {
+  stroke: var(--then-print);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 3;
+  opacity: 0.6;
+}
+.unit {
+  fill: var(--hole);
+  stroke: var(--then-print);
+  stroke-width: 0;
+  transition:
+    transform 700ms var(--ease),
+    fill 300ms var(--ease) 350ms,
+    stroke-width 300ms var(--ease) 350ms;
+}
+.unit.open {
+  fill: transparent;
+  stroke-width: 1.4;
+}
+.base-line {
+  stroke: var(--then-ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}
+.tape-note {
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--then-ink);
+}
+.acc-mark {
+  transition: transform 700ms var(--ease);
+}
+
+/* ── 2026: the demo classifier ─────────────────────────── */
+.m26 .lede {
+  margin: 0.9rem 0 0;
+  max-width: 78ch;
+  color: var(--ink-2);
+}
+.m26-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.75rem);
+  align-items: start;
+  margin-top: 1.6rem;
+}
+/* The deck stays in view while the table scrolls past it. */
+.m26-deck {
+  position: sticky;
+  top: 0.75rem;
+}
+.m26-table {
+  --cut: 1.6rem;
+  --bar-ink: var(--print);
+  padding: 1.2rem clamp(1rem, 2vw, 1.6rem) 1.4rem;
+}
+.chart-label {
+  margin: 0;
+  max-width: none;
+  color: var(--ink-2);
+}
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.6rem 0 0.9rem;
+}
+.picker p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.picker .pid {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--stamp);
+}
+.ftable {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(7rem, 0.9fr) auto minmax(6.5rem, 1.2fr);
+  column-gap: 1rem;
+}
+.frow {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  border-bottom: 1px dotted color-mix(in srgb, var(--print) 55%, transparent);
+  transition: background 150ms var(--ease);
+}
+.frow.fhead {
+  align-items: end;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--print);
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-print);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--print);
+}
+.frow.fhead .num {
+  font: inherit;
+}
+.frow.hot {
+  background: color-mix(in srgb, var(--print) 13%, transparent);
+}
+.feat {
+  display: grid;
+  gap: 0.05rem;
+  width: 100%;
+  padding: 0.32rem 0.3rem 0.36rem;
+  margin-left: -0.3rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.feat span,
+.plain {
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+.feat code {
+  font-size: 0.72rem;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.feat[aria-pressed="true"] span {
+  box-shadow: inset 0 -2px 0 var(--stamp);
+  justify-self: start;
+}
+.plain {
+  display: block;
+  padding: 0.55rem 0;
+  font-weight: 600;
+}
+.val {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.link {
+  stroke: var(--print);
+  stroke-width: 1;
+  stroke-dasharray: 1.5 2.5;
+}
+.thr-line {
+  stroke: var(--stamp);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 3;
+}
+.end {
+  fill: var(--hole);
+}
+.frow.fsum {
+  border-bottom: 2px solid var(--print);
+}
+.name.sum {
+  grid-column: 1 / -2;
+  padding: 0.5rem 0 0.55rem;
+}
+.name.sum .plain {
+  padding: 0;
+}
+.sumtext {
+  display: block;
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.frow.faxis {
+  border: 0;
+  padding-top: 1px;
+}
+
+.m26-deck {
+  --violet: var(--stamp-on-machine);
+  --glyph: var(--on-machine);
+  --glyph-w: 2;
+  --tape-fill: var(--stock-hi);
+  --tape-ink: var(--print);
+  --tape-text: var(--on-machine);
+  padding: 1.1rem clamp(0.9rem, 2vw, 1.4rem) 1.3rem;
+  background: var(--machine);
+  color: var(--on-machine);
+}
+.m26-deck .chart-label {
+  color: var(--on-machine);
+}
+.m26-deck .fine {
+  color: color-mix(in srgb, var(--on-machine) 84%, var(--machine));
+}
+.m26-deck .stats dt {
+  color: var(--steel);
+}
+.deck-plot {
+  position: relative;
+  margin-top: 0.4rem;
+}
+.deck-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.deck-plot svg.can-pick {
+  cursor: pointer;
+}
+.floor {
+  stroke: var(--steel);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.dcard {
+  fill: var(--stock-hi);
+  stroke: var(--stock-lo);
+  stroke-width: 0;
+}
+.dcard.wrong {
+  fill: var(--violet);
+}
+.dcard.push-f {
+  fill: transparent;
+  stroke-width: 0.9;
+}
+.deck-n,
+.thr text,
+.pick-id {
+  font-family: var(--dots);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--on-machine);
+}
+.deck-n,
+.thr text {
+  font-size: 12.5px;
+}
+.thr line {
+  stroke: var(--violet);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+.ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+.ring.soft {
+  stroke: var(--steel);
+  stroke-width: 1;
+}
+.pick-id {
+  font-size: 12px;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: var(--machine);
+  stroke-width: 4px;
+}
+
+/* The threshold is a real range input laid over the tape; its thumb rides the strip. */
+.thr-input {
+  position: absolute;
+  height: 26px;
+  margin: 0;
+  transform: translateY(-100%);
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.thr-input::-webkit-slider-runnable-track {
+  height: 26px;
+  background: transparent;
+}
+.thr-input::-moz-range-track {
+  height: 26px;
+  background: transparent;
+}
+.thr-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(to right, transparent 8px, var(--hole) 8px 10px, transparent 10px),
+    var(--violet);
+  clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+}
+.thr-input::-moz-range-thumb {
+  width: 18px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(to right, transparent 8px, var(--hole) 8px 10px, transparent 10px),
+    var(--violet);
+  clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+}
+.thr-input:hover::-webkit-slider-thumb {
+  background:
+    linear-gradient(to right, transparent 8px, var(--hole) 8px 10px, transparent 10px),
+    #fff;
+}
+.thr-input:hover::-moz-range-thumb {
+  background:
+    linear-gradient(to right, transparent 8px, var(--hole) 8px 10px, transparent 10px),
+    #fff;
+}
+.thr-input:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+@media (max-width: 66rem) {
+  .m19-grid,
+  .m26-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m19-test {
+    max-width: 32rem;
+  }
+}
+@media (max-width: 40rem) {
+  /* Narrow screens: each term's name takes a line of its own, its numbers and bar sit under it. */
+  .wchart,
+  .ftable {
+    display: block;
+  }
+  .wrow {
+    grid-template-columns: 5.4rem 4.6rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+  .wrow .name {
+    grid-column: 1 / -1;
+    padding-bottom: 0.1rem;
+  }
+  .wrow.whead > span:first-child,
+  .wrow.waxis > span:first-child {
+    display: none;
+  }
+  .wrow .num {
+    padding-bottom: 0.3rem;
+  }
+  .frow {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 1.75rem;
+  }
+  .frow .name {
+    grid-area: 1 / 1 / 2 / 3;
+    padding-right: 5.5rem;
+  }
+  .frow.fhead > span:first-child {
+    grid-area: 1 / 1;
+  }
+  .frow .val {
+    grid-area: 1 / 2;
+    align-self: center;
+    text-align: right;
+  }
+  .frow .wt,
+  .frow.faxis .htape:first-of-type {
+    grid-area: 2 / 1;
+  }
+  .frow .add,
+  .frow.faxis .htape:last-of-type {
+    grid-area: 2 / 2;
+  }
+  .frow.fsum .name {
+    grid-column: 1 / -1;
+  }
+  .frow.faxis .name,
+  .frow.faxis .val {
+    display: none;
+  }
+  .frow.faxis .htape {
+    grid-row: 1;
+  }
+  .frow .barcell {
+    min-height: 1.9rem;
+  }
+  .formula {
+    font-size: 0.76rem;
+  }
+  .term {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .htape-title {
+    font-size: 0.7rem;
+  }
+  .thr-input {
+    height: 20px;
+  }
+  .thr-input::-webkit-slider-runnable-track {
+    height: 20px;
+  }
+  .thr-input::-moz-range-track {
+    height: 20px;
+  }
+  .thr-input::-webkit-slider-thumb {
+    height: 20px;
+  }
+  .thr-input::-moz-range-thumb {
+    height: 20px;
+  }
+  /* The deck renders at about 0.6 scale here: its labels grow to stay readable. */
+  .deck-n,
+  .thr text {
+    font-size: 17px;
+  }
+  .pick-id {
+    font-size: 16px;
+  }
+  .m26-deck .tape-label {
+    font-size: 16px !important;
+  }
+  .m26-deck .tape-title {
+    font-size: 16px !important;
+  }
+}

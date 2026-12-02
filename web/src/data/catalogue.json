@@ -1,0 +1,5197 @@
+{
+ "features": [
+  {
+   "key": "msg_n_contacts",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "people",
+   "count": true,
+   "en": "Distinct people who wrote in the owner's chats, owner included",
+   "it": "Persone distinte che hanno scritto nelle chat dell'utente, utente incluso"
+  },
+  {
+   "key": "msg_per_contact",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "messages_per_person",
+   "count": false,
+   "en": "Messages per distinct person",
+   "it": "Messaggi per persona distinta"
+  },
+  {
+   "key": "msg_count",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "messages",
+   "count": true,
+   "en": "Messages sent and received in the observation window",
+   "it": "Messaggi inviati e ricevuti nella finestra di osservazione"
+  },
+  {
+   "key": "msg_chars_total",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "characters",
+   "count": true,
+   "en": "Characters across all messages",
+   "it": "Caratteri in tutti i messaggi"
+  },
+  {
+   "key": "msg_chars_min",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "characters",
+   "count": true,
+   "en": "Length of the shortest message",
+   "it": "Lunghezza del messaggio più corto"
+  },
+  {
+   "key": "msg_chars_q1",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "characters_per_message",
+   "count": false,
+   "en": "First quartile of message length",
+   "it": "Primo quartile della lunghezza dei messaggi"
+  },
+  {
+   "key": "msg_chars_median",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "characters_per_message",
+   "count": false,
+   "en": "Median message length",
+   "it": "Lunghezza mediana dei messaggi"
+  },
+  {
+   "key": "msg_chars_mean",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "characters_per_message",
+   "count": false,
+   "en": "Mean message length",
+   "it": "Lunghezza media dei messaggi"
+  },
+  {
+   "key": "msg_chars_q3",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "characters_per_message",
+   "count": false,
+   "en": "Third quartile of message length",
+   "it": "Terzo quartile della lunghezza dei messaggi"
+  },
+  {
+   "key": "msg_chars_max",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "characters",
+   "count": true,
+   "en": "Length of the longest message",
+   "it": "Lunghezza del messaggio più lungo"
+  },
+  {
+   "key": "msg_contact_gini",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "index",
+   "count": false,
+   "en": "Normalised Gini heterogeneity of messages across people (1 = evenly spread)",
+   "it": "Eterogeneità di Gini normalizzata dei messaggi tra le persone (1 = distribuiti in modo uniforme)"
+  },
+  {
+   "key": "msg_contacts_male_share",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of name-classified people in the chats with a male first name",
+   "it": "Quota di persone classificate dal nome con un nome maschile"
+  },
+  {
+   "key": "msg_contacts_female_share",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of name-classified people in the chats with a female first name",
+   "it": "Quota di persone classificate dal nome con un nome femminile"
+  },
+  {
+   "key": "msg_top1_share",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages written by the most frequent sender (often the owner)",
+   "it": "Quota di messaggi scritti dal mittente più frequente (spesso l'utente)"
+  },
+  {
+   "key": "msg_top2_share",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages written by the second most frequent sender",
+   "it": "Quota di messaggi scritti dal secondo mittente più frequente"
+  },
+  {
+   "key": "msg_top3_share",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages written by the third most frequent sender",
+   "it": "Quota di messaggi scritti dal terzo mittente più frequente"
+  },
+  {
+   "key": "msg_days_active",
+   "family": "messages",
+   "origin": "2019",
+   "unit": "days",
+   "count": true,
+   "en": "Days with at least one message",
+   "it": "Giorni con almeno un messaggio"
+  },
+  {
+   "key": "msg_hour_00",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 00:00 and 00:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 00:00 e le 00:59"
+  },
+  {
+   "key": "msg_hour_01",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 01:00 and 01:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 01:00 e le 01:59"
+  },
+  {
+   "key": "msg_hour_02",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 02:00 and 02:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 02:00 e le 02:59"
+  },
+  {
+   "key": "msg_hour_03",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 03:00 and 03:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 03:00 e le 03:59"
+  },
+  {
+   "key": "msg_hour_04",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 04:00 and 04:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 04:00 e le 04:59"
+  },
+  {
+   "key": "msg_hour_05",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 05:00 and 05:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 05:00 e le 05:59"
+  },
+  {
+   "key": "msg_hour_06",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 06:00 and 06:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 06:00 e le 06:59"
+  },
+  {
+   "key": "msg_hour_07",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 07:00 and 07:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 07:00 e le 07:59"
+  },
+  {
+   "key": "msg_hour_08",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 08:00 and 08:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 08:00 e le 08:59"
+  },
+  {
+   "key": "msg_hour_09",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 09:00 and 09:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 09:00 e le 09:59"
+  },
+  {
+   "key": "msg_hour_10",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 10:00 and 10:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 10:00 e le 10:59"
+  },
+  {
+   "key": "msg_hour_11",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 11:00 and 11:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 11:00 e le 11:59"
+  },
+  {
+   "key": "msg_hour_12",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 12:00 and 12:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 12:00 e le 12:59"
+  },
+  {
+   "key": "msg_hour_13",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 13:00 and 13:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 13:00 e le 13:59"
+  },
+  {
+   "key": "msg_hour_14",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 14:00 and 14:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 14:00 e le 14:59"
+  },
+  {
+   "key": "msg_hour_15",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 15:00 and 15:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 15:00 e le 15:59"
+  },
+  {
+   "key": "msg_hour_16",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 16:00 and 16:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 16:00 e le 16:59"
+  },
+  {
+   "key": "msg_hour_17",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 17:00 and 17:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 17:00 e le 17:59"
+  },
+  {
+   "key": "msg_hour_18",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 18:00 and 18:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 18:00 e le 18:59"
+  },
+  {
+   "key": "msg_hour_19",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 19:00 and 19:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 19:00 e le 19:59"
+  },
+  {
+   "key": "msg_hour_20",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 20:00 and 20:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 20:00 e le 20:59"
+  },
+  {
+   "key": "msg_hour_21",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 21:00 and 21:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 21:00 e le 21:59"
+  },
+  {
+   "key": "msg_hour_22",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 22:00 and 22:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 22:00 e le 22:59"
+  },
+  {
+   "key": "msg_hour_23",
+   "family": "message_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received between 23:00 and 23:59",
+   "it": "Quota di messaggi inviati o ricevuti tra le 23:00 e le 23:59"
+  },
+  {
+   "key": "msg_weekday_mon",
+   "family": "message_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received on Monday",
+   "it": "Quota di messaggi inviati o ricevuti di lunedì"
+  },
+  {
+   "key": "msg_weekday_tue",
+   "family": "message_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received on Tuesday",
+   "it": "Quota di messaggi inviati o ricevuti di martedì"
+  },
+  {
+   "key": "msg_weekday_wed",
+   "family": "message_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received on Wednesday",
+   "it": "Quota di messaggi inviati o ricevuti di mercoledì"
+  },
+  {
+   "key": "msg_weekday_thu",
+   "family": "message_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received on Thursday",
+   "it": "Quota di messaggi inviati o ricevuti di giovedì"
+  },
+  {
+   "key": "msg_weekday_fri",
+   "family": "message_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received on Friday",
+   "it": "Quota di messaggi inviati o ricevuti di venerdì"
+  },
+  {
+   "key": "msg_weekday_sat",
+   "family": "message_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received on Saturday",
+   "it": "Quota di messaggi inviati o ricevuti di sabato"
+  },
+  {
+   "key": "msg_weekday_sun",
+   "family": "message_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of messages sent or received on Sunday",
+   "it": "Quota di messaggi inviati o ricevuti di domenica"
+  },
+  {
+   "key": "wall_hour_00",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 00:00 and 00:59",
+   "it": "Quota di elementi del diario tra le 00:00 e le 00:59"
+  },
+  {
+   "key": "wall_hour_01",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 01:00 and 01:59",
+   "it": "Quota di elementi del diario tra le 01:00 e le 01:59"
+  },
+  {
+   "key": "wall_hour_02",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 02:00 and 02:59",
+   "it": "Quota di elementi del diario tra le 02:00 e le 02:59"
+  },
+  {
+   "key": "wall_hour_03",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 03:00 and 03:59",
+   "it": "Quota di elementi del diario tra le 03:00 e le 03:59"
+  },
+  {
+   "key": "wall_hour_04",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 04:00 and 04:59",
+   "it": "Quota di elementi del diario tra le 04:00 e le 04:59"
+  },
+  {
+   "key": "wall_hour_05",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 05:00 and 05:59",
+   "it": "Quota di elementi del diario tra le 05:00 e le 05:59"
+  },
+  {
+   "key": "wall_hour_06",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 06:00 and 06:59",
+   "it": "Quota di elementi del diario tra le 06:00 e le 06:59"
+  },
+  {
+   "key": "wall_hour_07",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 07:00 and 07:59",
+   "it": "Quota di elementi del diario tra le 07:00 e le 07:59"
+  },
+  {
+   "key": "wall_hour_08",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 08:00 and 08:59",
+   "it": "Quota di elementi del diario tra le 08:00 e le 08:59"
+  },
+  {
+   "key": "wall_hour_09",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 09:00 and 09:59",
+   "it": "Quota di elementi del diario tra le 09:00 e le 09:59"
+  },
+  {
+   "key": "wall_hour_10",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 10:00 and 10:59",
+   "it": "Quota di elementi del diario tra le 10:00 e le 10:59"
+  },
+  {
+   "key": "wall_hour_11",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 11:00 and 11:59",
+   "it": "Quota di elementi del diario tra le 11:00 e le 11:59"
+  },
+  {
+   "key": "wall_hour_12",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 12:00 and 12:59",
+   "it": "Quota di elementi del diario tra le 12:00 e le 12:59"
+  },
+  {
+   "key": "wall_hour_13",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 13:00 and 13:59",
+   "it": "Quota di elementi del diario tra le 13:00 e le 13:59"
+  },
+  {
+   "key": "wall_hour_14",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 14:00 and 14:59",
+   "it": "Quota di elementi del diario tra le 14:00 e le 14:59"
+  },
+  {
+   "key": "wall_hour_15",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 15:00 and 15:59",
+   "it": "Quota di elementi del diario tra le 15:00 e le 15:59"
+  },
+  {
+   "key": "wall_hour_16",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 16:00 and 16:59",
+   "it": "Quota di elementi del diario tra le 16:00 e le 16:59"
+  },
+  {
+   "key": "wall_hour_17",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 17:00 and 17:59",
+   "it": "Quota di elementi del diario tra le 17:00 e le 17:59"
+  },
+  {
+   "key": "wall_hour_18",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 18:00 and 18:59",
+   "it": "Quota di elementi del diario tra le 18:00 e le 18:59"
+  },
+  {
+   "key": "wall_hour_19",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 19:00 and 19:59",
+   "it": "Quota di elementi del diario tra le 19:00 e le 19:59"
+  },
+  {
+   "key": "wall_hour_20",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 20:00 and 20:59",
+   "it": "Quota di elementi del diario tra le 20:00 e le 20:59"
+  },
+  {
+   "key": "wall_hour_21",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 21:00 and 21:59",
+   "it": "Quota di elementi del diario tra le 21:00 e le 21:59"
+  },
+  {
+   "key": "wall_hour_22",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 22:00 and 22:59",
+   "it": "Quota di elementi del diario tra le 22:00 e le 22:59"
+  },
+  {
+   "key": "wall_hour_23",
+   "family": "wall_hours",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items between 23:00 and 23:59",
+   "it": "Quota di elementi del diario tra le 23:00 e le 23:59"
+  },
+  {
+   "key": "wall_weekday_mon",
+   "family": "wall_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items on Monday",
+   "it": "Quota di elementi del diario di lunedì"
+  },
+  {
+   "key": "wall_weekday_tue",
+   "family": "wall_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items on Tuesday",
+   "it": "Quota di elementi del diario di martedì"
+  },
+  {
+   "key": "wall_weekday_wed",
+   "family": "wall_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items on Wednesday",
+   "it": "Quota di elementi del diario di mercoledì"
+  },
+  {
+   "key": "wall_weekday_thu",
+   "family": "wall_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items on Thursday",
+   "it": "Quota di elementi del diario di giovedì"
+  },
+  {
+   "key": "wall_weekday_fri",
+   "family": "wall_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items on Friday",
+   "it": "Quota di elementi del diario di venerdì"
+  },
+  {
+   "key": "wall_weekday_sat",
+   "family": "wall_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items on Saturday",
+   "it": "Quota di elementi del diario di sabato"
+  },
+  {
+   "key": "wall_weekday_sun",
+   "family": "wall_weekdays",
+   "origin": "2019",
+   "unit": "share",
+   "count": false,
+   "en": "Share of wall items on Sunday",
+   "it": "Quota di elementi del diario di domenica"
+  },
+  {
+   "key": "wall_friendships",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Wall items about new friendships",
+   "it": "Elementi del diario su nuove amicizie"
+  },
+  {
+   "key": "wall_status_updates",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Status updates",
+   "it": "Aggiornamenti di stato"
+  },
+  {
+   "key": "wall_likes",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Wall items reporting a like",
+   "it": "Elementi del diario che riportano un mi piace"
+  },
+  {
+   "key": "wall_shared_photos",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Shared photos",
+   "it": "Foto condivise"
+  },
+  {
+   "key": "wall_links_by_others",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Links others posted on the owner's wall",
+   "it": "Link pubblicati da altri sul diario dell'utente"
+  },
+  {
+   "key": "wall_links_by_owner",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Links the owner shared",
+   "it": "Link condivisi dall'utente"
+  },
+  {
+   "key": "wall_attended",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Wall items about attending something",
+   "it": "Elementi del diario su partecipazioni"
+  },
+  {
+   "key": "wall_posts_by_others",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Posts others wrote on the owner's wall",
+   "it": "Post scritti da altri sul diario dell'utente"
+  },
+  {
+   "key": "wall_profile_picture_updates",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Profile picture updates",
+   "it": "Aggiornamenti dell'immagine del profilo"
+  },
+  {
+   "key": "wall_new_photos",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "Photos added to albums",
+   "it": "Foto aggiunte agli album"
+  },
+  {
+   "key": "wall_items_total",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "items",
+   "count": true,
+   "en": "All wall items in the observation window",
+   "it": "Tutti gli elementi del diario nella finestra"
+  },
+  {
+   "key": "wall_days_active",
+   "family": "wall",
+   "origin": "2019",
+   "unit": "days",
+   "count": true,
+   "en": "Days with at least one wall item",
+   "it": "Giorni con almeno un elemento del diario"
+  },
+  {
+   "key": "friends_accepted",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "people",
+   "count": true,
+   "en": "Friends",
+   "it": "Amici"
+  },
+  {
+   "key": "friends_requests_sent",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "requests",
+   "count": true,
+   "en": "Friend requests the owner sent",
+   "it": "Richieste di amicizia inviate"
+  },
+  {
+   "key": "friends_requests_received",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "requests",
+   "count": true,
+   "en": "Friend requests the owner received",
+   "it": "Richieste di amicizia ricevute"
+  },
+  {
+   "key": "friends_removed",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "people",
+   "count": true,
+   "en": "Removed friends",
+   "it": "Amici rimossi"
+  },
+  {
+   "key": "events_going",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "events",
+   "count": true,
+   "en": "Events with confirmed attendance",
+   "it": "Eventi con partecipazione confermata"
+  },
+  {
+   "key": "events_maybe",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "events",
+   "count": true,
+   "en": "Events answered maybe",
+   "it": "Eventi con risposta forse"
+  },
+  {
+   "key": "events_declined",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "events",
+   "count": true,
+   "en": "Events declined",
+   "it": "Eventi con partecipazione rifiutata"
+  },
+  {
+   "key": "events_no_reply",
+   "family": "friends_events",
+   "origin": "2019",
+   "unit": "events",
+   "count": true,
+   "en": "Events without a reply",
+   "it": "Eventi senza risposta"
+  },
+  {
+   "key": "dict_owner_group_domanda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'domanda' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'domanda' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_esclamativo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esclamativo' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'esclamativo' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_virgole_punti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'virgole_punti' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'virgole_punti' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotegood",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEGOOD' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEGOOD' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotelove",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOVE' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOVE' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotebad",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBAD' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBAD' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotewink",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWINK' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWINK' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteshock",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESHOCK' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTESHOCK' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteamaze",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAMAZE' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAMAZE' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotezzz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEZZZ' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEZZZ' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotesiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESIII' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTESIII' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotenooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTENOOO' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTENOOO' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteahhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHHH' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHHH' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteehhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHHH' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHHH' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteohoh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOHOH' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOHOH' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteihih",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEIHIH' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEIHIH' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteuhuh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEUHUH' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEUHUH' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteahah",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHAH' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHAH' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteeheh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHEH' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHEH' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteazz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAZZ' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAZZ' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotedaiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEDAIII' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEDAIII' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_cazzo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzo' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'cazzo' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_cazzata",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzata' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'cazzata' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_merda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merda' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'merda' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteaaa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAAA' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAAA' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOOO' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOOO' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emoteeee",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEEE' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEEE' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotelol",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOL' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOL' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotesos",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESOS' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTESOS' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotebasta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBASTA' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBASTA' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_emotewow",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWOW' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWOW' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_bello",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bello' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'bello' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_sicuro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sicuro' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sicuro' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_nonloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonLoSo' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'NonLoSo' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_boh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'boh' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'boh' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_bho",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bho' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'bho' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_aiuto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aiuto' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'aiuto' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_agitat",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'agitat' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'agitat' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_ansia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ansia' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ansia' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_ragione",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ragione' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ragione' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_giusto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giusto' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'giusto' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_scusa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scusa' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'scusa' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_dispiace",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dispiace' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'dispiace' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_ascolto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ascolto' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ascolto' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_capisco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'capisco' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'capisco' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_disturbo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disturbo' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'disturbo' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_dimmi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dimmi' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'dimmi' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_bene",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bene' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'bene' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_male",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'male' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'male' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_ok",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ok' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ok' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_mai",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'mai' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'mai' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_sempre",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sempre' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sempre' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_impossibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impossibile' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'impossibile' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_io",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'io' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'io' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_lui",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lui' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'lui' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_lei",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lei' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'lei' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_loro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'loro' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'loro' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_voi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'voi' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'voi' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_nervoso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nervoso' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'nervoso' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_triste",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'triste' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'triste' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_interessa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'interessa' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'interessa' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_secondome",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoMe' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'secondoMe' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_secondote",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoTe' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'secondoTe' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_vicino",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'vicino' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'vicino' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_umore",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'umore' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'umore' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_nonriesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonRiesco' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'nonRiesco' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_riesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'riesco' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'riesco' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_giumorale",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giuMorale' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'giuMorale' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_impazzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impazzi' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'impazzi' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_angoscia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'angoscia' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'angoscia' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_oppresso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'oppresso' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'oppresso' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_preoccupato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'preoccupato' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'preoccupato' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_sensibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensibile' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sensibile' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_incubo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'incubo' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'incubo' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_aspettare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aspettare' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'aspettare' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_pensare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pensare' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'pensare' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_infastidire",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'infastidire' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'infastidire' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_scocciare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scocciare' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'scocciare' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_esasperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esasperato' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'esasperato' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_pezzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pezzi' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'pezzi' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_stufo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'stufo' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'stufo' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_accorgersi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'accorgersi' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'accorgersi' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_conto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conto' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'conto' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_pazienza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pazienza' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'pazienza' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_consapevole",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'consapevole' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'consapevole' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_scrupoloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scrupoloso' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'scrupoloso' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_sensato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensato' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sensato' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_responsabile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'responsabile' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'responsabile' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_inconsciente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'inconsciente' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'inconsciente' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_chepalle",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'chePalle' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'chePalle' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_importa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'importa' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'importa' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_nonmimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonMImporta' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'NonMImporta' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_nonimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonImporta' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'nonImporta' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_frustrante",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'frustrante' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'frustrante' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_merito",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merito' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'merito' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_colpa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'colpa' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'colpa' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_disperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disperato' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'disperato' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_sopportare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sopportare' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sopportare' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_conseguenza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conseguenza' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'conseguenza' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_causa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'causa' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'causa' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_perdono",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'perdono' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'perdono' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_sento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sento' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sento' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_comesento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSento' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'comeSento' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_senti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'senti' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'senti' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_comesenti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSenti' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'comeSenti' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_si",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'si' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'si' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_no",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'no' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'no' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_niente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'niente' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'niente' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_assolutamente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'assolutamente' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'assolutamente' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_group_tu",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'tu' in messages the owner wrote in group chats",
+   "it": "Occorrenze del modello 2019 'tu' nei messaggi scritti dall'utente nelle chat di gruppo"
+  },
+  {
+   "key": "dict_owner_personal_domanda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'domanda' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'domanda' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_esclamativo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esclamativo' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'esclamativo' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_virgole_punti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'virgole_punti' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'virgole_punti' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotegood",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEGOOD' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEGOOD' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotelove",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOVE' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOVE' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotebad",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBAD' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBAD' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotewink",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWINK' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWINK' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteshock",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESHOCK' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTESHOCK' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteamaze",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAMAZE' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAMAZE' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotezzz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEZZZ' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEZZZ' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotesiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESIII' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTESIII' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotenooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTENOOO' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTENOOO' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteahhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHHH' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHHH' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteehhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHHH' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHHH' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteohoh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOHOH' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOHOH' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteihih",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEIHIH' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEIHIH' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteuhuh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEUHUH' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEUHUH' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteahah",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHAH' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHAH' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteeheh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHEH' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHEH' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteazz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAZZ' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAZZ' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotedaiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEDAIII' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEDAIII' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_cazzo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzo' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'cazzo' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_cazzata",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzata' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'cazzata' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_merda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merda' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'merda' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteaaa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAAA' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAAA' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOOO' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOOO' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emoteeee",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEEE' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEEE' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotelol",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOL' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOL' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotesos",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESOS' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTESOS' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotebasta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBASTA' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBASTA' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_emotewow",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWOW' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWOW' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_bello",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bello' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'bello' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_sicuro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sicuro' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sicuro' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_nonloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonLoSo' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'NonLoSo' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_boh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'boh' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'boh' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_bho",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bho' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'bho' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_aiuto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aiuto' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'aiuto' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_agitat",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'agitat' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'agitat' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_ansia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ansia' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ansia' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_ragione",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ragione' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ragione' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_giusto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giusto' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'giusto' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_scusa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scusa' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'scusa' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_dispiace",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dispiace' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'dispiace' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_ascolto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ascolto' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ascolto' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_capisco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'capisco' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'capisco' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_disturbo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disturbo' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'disturbo' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_dimmi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dimmi' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'dimmi' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_bene",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bene' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'bene' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_male",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'male' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'male' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_ok",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ok' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ok' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_mai",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'mai' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'mai' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_sempre",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sempre' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sempre' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_impossibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impossibile' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'impossibile' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_io",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'io' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'io' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_lui",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lui' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'lui' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_lei",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lei' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'lei' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_loro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'loro' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'loro' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_voi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'voi' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'voi' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_nervoso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nervoso' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'nervoso' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_triste",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'triste' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'triste' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_interessa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'interessa' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'interessa' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_secondome",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoMe' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'secondoMe' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_secondote",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoTe' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'secondoTe' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_vicino",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'vicino' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'vicino' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_umore",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'umore' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'umore' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_nonriesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonRiesco' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'nonRiesco' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_riesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'riesco' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'riesco' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_giumorale",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giuMorale' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'giuMorale' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_impazzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impazzi' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'impazzi' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_angoscia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'angoscia' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'angoscia' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_oppresso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'oppresso' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'oppresso' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_preoccupato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'preoccupato' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'preoccupato' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_sensibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensibile' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sensibile' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_incubo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'incubo' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'incubo' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_aspettare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aspettare' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'aspettare' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_pensare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pensare' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'pensare' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_infastidire",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'infastidire' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'infastidire' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_scocciare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scocciare' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'scocciare' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_esasperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esasperato' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'esasperato' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_pezzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pezzi' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'pezzi' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_stufo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'stufo' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'stufo' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_accorgersi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'accorgersi' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'accorgersi' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_conto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conto' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'conto' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_pazienza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pazienza' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'pazienza' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_consapevole",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'consapevole' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'consapevole' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_scrupoloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scrupoloso' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'scrupoloso' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_sensato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensato' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sensato' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_responsabile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'responsabile' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'responsabile' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_inconsciente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'inconsciente' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'inconsciente' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_chepalle",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'chePalle' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'chePalle' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_importa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'importa' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'importa' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_nonmimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonMImporta' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'NonMImporta' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_nonimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonImporta' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'nonImporta' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_frustrante",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'frustrante' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'frustrante' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_merito",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merito' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'merito' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_colpa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'colpa' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'colpa' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_disperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disperato' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'disperato' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_sopportare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sopportare' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sopportare' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_conseguenza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conseguenza' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'conseguenza' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_causa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'causa' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'causa' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_perdono",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'perdono' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'perdono' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_sento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sento' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sento' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_comesento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSento' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'comeSento' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_senti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'senti' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'senti' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_comesenti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSenti' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'comeSenti' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_si",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'si' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'si' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_no",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'no' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'no' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_niente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'niente' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'niente' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_assolutamente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'assolutamente' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'assolutamente' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_owner_personal_tu",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'tu' in messages the owner wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'tu' nei messaggi scritti dall'utente nelle chat private"
+  },
+  {
+   "key": "dict_others_group_domanda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'domanda' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'domanda' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_esclamativo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esclamativo' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'esclamativo' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_virgole_punti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'virgole_punti' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'virgole_punti' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotegood",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEGOOD' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEGOOD' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotelove",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOVE' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOVE' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotebad",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBAD' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBAD' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotewink",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWINK' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWINK' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteshock",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESHOCK' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTESHOCK' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteamaze",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAMAZE' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAMAZE' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotezzz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEZZZ' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEZZZ' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotesiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESIII' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTESIII' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotenooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTENOOO' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTENOOO' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteahhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHHH' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHHH' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteehhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHHH' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHHH' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteohoh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOHOH' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOHOH' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteihih",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEIHIH' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEIHIH' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteuhuh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEUHUH' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEUHUH' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteahah",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHAH' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHAH' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteeheh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHEH' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHEH' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteazz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAZZ' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAZZ' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotedaiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEDAIII' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEDAIII' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_cazzo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzo' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'cazzo' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_cazzata",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzata' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'cazzata' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_merda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merda' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'merda' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteaaa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAAA' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAAA' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOOO' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOOO' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emoteeee",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEEE' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEEE' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotelol",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOL' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOL' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotesos",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESOS' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTESOS' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotebasta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBASTA' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBASTA' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_emotewow",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWOW' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWOW' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_bello",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bello' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'bello' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_sicuro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sicuro' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sicuro' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_nonloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonLoSo' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'NonLoSo' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_boh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'boh' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'boh' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_bho",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bho' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'bho' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_aiuto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aiuto' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'aiuto' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_agitat",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'agitat' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'agitat' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_ansia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ansia' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ansia' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_ragione",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ragione' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ragione' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_giusto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giusto' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'giusto' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_scusa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scusa' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'scusa' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_dispiace",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dispiace' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'dispiace' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_ascolto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ascolto' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ascolto' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_capisco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'capisco' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'capisco' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_disturbo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disturbo' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'disturbo' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_dimmi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dimmi' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'dimmi' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_bene",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bene' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'bene' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_male",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'male' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'male' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_ok",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ok' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'ok' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_mai",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'mai' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'mai' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_sempre",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sempre' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sempre' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_impossibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impossibile' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'impossibile' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_io",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'io' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'io' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_lui",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lui' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'lui' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_lei",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lei' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'lei' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_loro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'loro' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'loro' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_voi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'voi' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'voi' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_nervoso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nervoso' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'nervoso' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_triste",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'triste' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'triste' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_interessa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'interessa' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'interessa' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_secondome",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoMe' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'secondoMe' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_secondote",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoTe' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'secondoTe' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_vicino",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'vicino' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'vicino' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_umore",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'umore' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'umore' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_nonriesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonRiesco' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'nonRiesco' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_riesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'riesco' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'riesco' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_giumorale",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giuMorale' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'giuMorale' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_impazzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impazzi' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'impazzi' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_angoscia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'angoscia' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'angoscia' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_oppresso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'oppresso' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'oppresso' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_preoccupato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'preoccupato' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'preoccupato' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_sensibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensibile' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sensibile' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_incubo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'incubo' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'incubo' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_aspettare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aspettare' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'aspettare' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_pensare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pensare' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'pensare' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_infastidire",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'infastidire' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'infastidire' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_scocciare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scocciare' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'scocciare' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_esasperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esasperato' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'esasperato' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_pezzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pezzi' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'pezzi' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_stufo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'stufo' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'stufo' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_accorgersi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'accorgersi' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'accorgersi' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_conto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conto' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'conto' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_pazienza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pazienza' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'pazienza' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_consapevole",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'consapevole' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'consapevole' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_scrupoloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scrupoloso' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'scrupoloso' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_sensato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensato' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sensato' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_responsabile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'responsabile' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'responsabile' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_inconsciente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'inconsciente' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'inconsciente' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_chepalle",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'chePalle' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'chePalle' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_importa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'importa' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'importa' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_nonmimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonMImporta' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'NonMImporta' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_nonimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonImporta' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'nonImporta' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_frustrante",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'frustrante' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'frustrante' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_merito",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merito' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'merito' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_colpa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'colpa' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'colpa' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_disperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disperato' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'disperato' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_sopportare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sopportare' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sopportare' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_conseguenza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conseguenza' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'conseguenza' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_causa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'causa' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'causa' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_perdono",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'perdono' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'perdono' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_sento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sento' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'sento' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_comesento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSento' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'comeSento' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_senti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'senti' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'senti' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_comesenti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSenti' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'comeSenti' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_si",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'si' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'si' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_no",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'no' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'no' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_niente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'niente' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'niente' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_assolutamente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'assolutamente' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'assolutamente' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_group_tu",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'tu' in messages others wrote in group chats",
+   "it": "Occorrenze del modello 2019 'tu' nei messaggi scritti dagli altri nelle chat di gruppo"
+  },
+  {
+   "key": "dict_others_personal_domanda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'domanda' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'domanda' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_esclamativo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esclamativo' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'esclamativo' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_virgole_punti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'virgole_punti' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'virgole_punti' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotegood",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEGOOD' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEGOOD' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotelove",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOVE' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOVE' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotebad",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBAD' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBAD' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotewink",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWINK' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWINK' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteshock",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESHOCK' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTESHOCK' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteamaze",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAMAZE' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAMAZE' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotezzz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEZZZ' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEZZZ' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotesiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESIII' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTESIII' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotenooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTENOOO' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTENOOO' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteahhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHHH' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHHH' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteehhh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHHH' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHHH' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteohoh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOHOH' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOHOH' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteihih",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEIHIH' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEIHIH' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteuhuh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEUHUH' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEUHUH' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteahah",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAHAH' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAHAH' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteeheh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEHEH' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEHEH' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteazz",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAZZ' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAZZ' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotedaiii",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEDAIII' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEDAIII' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_cazzo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzo' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'cazzo' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_cazzata",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'cazzata' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'cazzata' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_merda",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merda' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'merda' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteaaa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEAAA' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEAAA' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteooo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEOOO' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEOOO' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emoteeee",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEEEE' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEEEE' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotelol",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTELOL' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTELOL' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotesos",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTESOS' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTESOS' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotebasta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEBASTA' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEBASTA' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_emotewow",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'EMOTEWOW' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'EMOTEWOW' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_bello",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bello' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'bello' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_sicuro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sicuro' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sicuro' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_nonloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonLoSo' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'NonLoSo' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_boh",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'boh' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'boh' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_bho",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bho' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'bho' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_aiuto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aiuto' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'aiuto' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_agitat",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'agitat' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'agitat' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_ansia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ansia' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ansia' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_ragione",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ragione' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ragione' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_giusto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giusto' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'giusto' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_scusa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scusa' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'scusa' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_dispiace",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dispiace' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'dispiace' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_ascolto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ascolto' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ascolto' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_capisco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'capisco' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'capisco' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_disturbo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disturbo' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'disturbo' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_dimmi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'dimmi' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'dimmi' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_bene",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'bene' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'bene' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_male",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'male' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'male' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_ok",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'ok' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'ok' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_mai",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'mai' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'mai' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_sempre",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sempre' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sempre' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_impossibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impossibile' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'impossibile' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_io",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'io' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'io' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_lui",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lui' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'lui' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_lei",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'lei' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'lei' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_loro",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'loro' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'loro' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_voi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'voi' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'voi' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_nervoso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nervoso' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'nervoso' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_triste",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'triste' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'triste' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_interessa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'interessa' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'interessa' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_secondome",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoMe' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'secondoMe' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_secondote",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'secondoTe' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'secondoTe' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_vicino",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'vicino' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'vicino' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_umore",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'umore' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'umore' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_nonriesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonRiesco' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'nonRiesco' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_riesco",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'riesco' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'riesco' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_giumorale",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'giuMorale' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'giuMorale' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_impazzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'impazzi' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'impazzi' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_angoscia",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'angoscia' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'angoscia' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_oppresso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'oppresso' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'oppresso' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_preoccupato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'preoccupato' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'preoccupato' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_sensibile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensibile' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sensibile' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_incubo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'incubo' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'incubo' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_aspettare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'aspettare' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'aspettare' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_pensare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pensare' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'pensare' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_infastidire",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'infastidire' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'infastidire' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_scocciare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scocciare' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'scocciare' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_esasperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'esasperato' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'esasperato' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_pezzi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pezzi' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'pezzi' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_stufo",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'stufo' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'stufo' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_accorgersi",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'accorgersi' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'accorgersi' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_conto",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conto' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'conto' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_pazienza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'pazienza' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'pazienza' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_consapevole",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'consapevole' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'consapevole' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_scrupoloso",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'scrupoloso' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'scrupoloso' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_sensato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sensato' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sensato' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_responsabile",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'responsabile' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'responsabile' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_inconsciente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'inconsciente' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'inconsciente' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_chepalle",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'chePalle' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'chePalle' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_importa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'importa' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'importa' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_nonmimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'NonMImporta' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'NonMImporta' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_nonimporta",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'nonImporta' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'nonImporta' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_frustrante",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'frustrante' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'frustrante' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_merito",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'merito' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'merito' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_colpa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'colpa' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'colpa' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_disperato",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'disperato' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'disperato' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_sopportare",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sopportare' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sopportare' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_conseguenza",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'conseguenza' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'conseguenza' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_causa",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'causa' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'causa' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_perdono",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'perdono' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'perdono' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_sento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'sento' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'sento' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_comesento",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSento' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'comeSento' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_senti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'senti' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'senti' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_comesenti",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'comeSenti' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'comeSenti' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_si",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'si' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'si' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_no",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'no' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'no' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_niente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'niente' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'niente' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_assolutamente",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'assolutamente' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'assolutamente' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "dict_others_personal_tu",
+   "family": "dictionary",
+   "origin": "2019",
+   "unit": "matches",
+   "count": true,
+   "en": "Matches of the 2019 pattern 'tu' in messages others wrote in one-to-one chats",
+   "it": "Occorrenze del modello 2019 'tu' nei messaggi scritti dagli altri nelle chat private"
+  },
+  {
+   "key": "gpius_posi",
+   "family": "survey_gpius",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "GPIUS2 preference for online social interaction (1–8, higher = more problematic)",
+   "it": "GPIUS2 preferenza per l'interazione sociale online (1–8, più alto = più problematico)"
+  },
+  {
+   "key": "gpius_mood",
+   "family": "survey_gpius",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "GPIUS2 mood regulation online (1–8, higher = more problematic)",
+   "it": "GPIUS2 regolazione dell'umore online (1–8, più alto = più problematico)"
+  },
+  {
+   "key": "gpius_cognitive",
+   "family": "survey_gpius",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "GPIUS2 cognitive preoccupation (1–8, higher = more problematic)",
+   "it": "GPIUS2 preoccupazione cognitiva (1–8, più alto = più problematico)"
+  },
+  {
+   "key": "gpius_compulsive",
+   "family": "survey_gpius",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "GPIUS2 compulsive use (1–8, higher = more problematic)",
+   "it": "GPIUS2 uso compulsivo (1–8, più alto = più problematico)"
+  },
+  {
+   "key": "gpius_negative",
+   "family": "survey_gpius",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "GPIUS2 negative outcomes (1–8, higher = more problematic)",
+   "it": "GPIUS2 conseguenze negative (1–8, più alto = più problematico)"
+  },
+  {
+   "key": "gpius_total",
+   "family": "survey_gpius",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "GPIUS2 total problematic Internet use (1–8, higher = more problematic)",
+   "it": "GPIUS2 uso problematico di Internet, totale (1–8, più alto = più problematico)"
+  },
+  {
+   "key": "motive_coping",
+   "family": "survey_motives",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Facebook use to cope with negative feelings (0–5)",
+   "it": "Uso di Facebook per gestire le emozioni negative (0–5)"
+  },
+  {
+   "key": "motive_conformity",
+   "family": "survey_motives",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Facebook use to fit in with others (0–5)",
+   "it": "Uso di Facebook per sentirsi accettati dagli altri (0–5)"
+  },
+  {
+   "key": "motive_enhancement",
+   "family": "survey_motives",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Facebook use to feel good or excited (0–5)",
+   "it": "Uso di Facebook per provare emozioni positive (0–5)"
+  },
+  {
+   "key": "motive_social",
+   "family": "survey_motives",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Facebook use to socialise (0–5)",
+   "it": "Uso di Facebook per socializzare (0–5)"
+  },
+  {
+   "key": "big5_openness",
+   "family": "survey_big_five",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Big Five openness (mean of 4 items, 1–5; 1 = absolutely true for me, so lower scores mean more openness)",
+   "it": "Big Five apertura mentale (media di 4 item, 1–5; 1 = assolutamente vero per me, quindi punteggi più bassi indicano più apertura mentale)"
+  },
+  {
+   "key": "big5_emotional_stability",
+   "family": "survey_big_five",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Big Five emotional stability (mean of 4 items, 1–5; 1 = absolutely true for me, so lower scores mean more emotional stability)",
+   "it": "Big Five stabilità emotiva (media di 4 item, 1–5; 1 = assolutamente vero per me, quindi punteggi più bassi indicano più stabilità emotiva)"
+  },
+  {
+   "key": "big5_conscientiousness",
+   "family": "survey_big_five",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Big Five conscientiousness (mean of 4 items, 1–5; 1 = absolutely true for me, so lower scores mean more conscientiousness)",
+   "it": "Big Five coscienziosità (media di 4 item, 1–5; 1 = assolutamente vero per me, quindi punteggi più bassi indicano più coscienziosità)"
+  },
+  {
+   "key": "big5_extraversion",
+   "family": "survey_big_five",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Big Five extraversion (mean of 4 items, 1–5; 1 = absolutely true for me, so lower scores mean more extraversion)",
+   "it": "Big Five estroversione (media di 4 item, 1–5; 1 = assolutamente vero per me, quindi punteggi più bassi indicano più estroversione)"
+  },
+  {
+   "key": "big5_agreeableness",
+   "family": "survey_big_five",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Big Five agreeableness (mean of 4 items, 1–5; 1 = absolutely true for me, so lower scores mean more agreeableness)",
+   "it": "Big Five amicalità (media di 4 item, 1–5; 1 = assolutamente vero per me, quindi punteggi più bassi indicano più amicalità)"
+  },
+  {
+   "key": "seh_self_efficacy",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: self-efficacy (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: autoefficacia (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_self_awareness",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: self-awareness (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: consapevolezza di sé (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_persistence",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: persistence (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: perseveranza (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_school_support",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: school support (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: sostegno scolastico (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_family_coherence",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: family coherence (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: coesione familiare (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_peer_support",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: peer support (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: sostegno dei pari (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_emotional_regulation",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: emotional regulation (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: regolazione emotiva (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_empathy",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: empathy (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: empatia (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_behavioral_self_control",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: behavioural self-control (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: autocontrollo comportamentale (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_optimism",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: optimism (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: ottimismo (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_gratitude",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: gratitude (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: gratitudine (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_zest",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: zest (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: entusiasmo (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_belief_in_self",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: belief in self (self-efficacy, self-awareness, persistence) (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: fiducia in sé (autoefficacia, consapevolezza di sé, perseveranza) (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_belief_in_others",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: belief in others (school support, family coherence, peer support) (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: fiducia negli altri (sostegno scolastico, coesione familiare, sostegno dei pari) (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_emotional_competence",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: emotional competence (emotional regulation, empathy, behavioural self-control) (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: competenza emotiva (regolazione emotiva, empatia, autocontrollo comportamentale) (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_engaged_living",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: engaged living (gratitude, zest, optimism) (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: vita coinvolta (gratitudine, entusiasmo, ottimismo) (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "seh_total",
+   "family": "survey_social_emotional",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Social-emotional health: total score (covitality) (higher = stronger; items scored 1–4, gratitude and zest 1–5)",
+   "it": "Salute socio-emotiva: punteggio totale (covitalità) (più alto = più forte; item da 1–4, gratitudine ed entusiasmo da 1–5)"
+  },
+  {
+   "key": "self_esteem",
+   "family": "survey_self_esteem",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Rosenberg self-esteem score (1–4)",
+   "it": "Autostima di Rosenberg (1–4)"
+  },
+  {
+   "key": "mcq_positive_beliefs",
+   "family": "survey_metacognitions",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Metacognitions (MCQ): positive beliefs about worry (1–4; missing in one wave)",
+   "it": "Metacognizioni (MCQ): convinzioni positive sul rimuginio (1–4; assente in un'ondata)"
+  },
+  {
+   "key": "mcq_negative_beliefs",
+   "family": "survey_metacognitions",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Metacognitions (MCQ): worry is uncontrollable and dangerous (1–4; missing in one wave)",
+   "it": "Metacognizioni (MCQ): il rimuginio è incontrollabile e pericoloso (1–4; assente in un'ondata)"
+  },
+  {
+   "key": "mcq_cognitive_confidence",
+   "family": "survey_metacognitions",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Metacognitions (MCQ): low cognitive confidence (1–4; missing in one wave)",
+   "it": "Metacognizioni (MCQ): scarsa fiducia cognitiva (1–4; assente in un'ondata)"
+  },
+  {
+   "key": "mcq_need_control",
+   "family": "survey_metacognitions",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Metacognitions (MCQ): need to control thoughts (1–4; missing in one wave)",
+   "it": "Metacognizioni (MCQ): bisogno di controllare i pensieri (1–4; assente in un'ondata)"
+  },
+  {
+   "key": "mcq_cognitive_self_consciousness",
+   "family": "survey_metacognitions",
+   "origin": "survey",
+   "unit": "score",
+   "count": false,
+   "en": "Metacognitions (MCQ): cognitive self-consciousness (1–4; missing in one wave)",
+   "it": "Metacognizioni (MCQ): autoconsapevolezza cognitiva (1–4; assente in un'ondata)"
+  }
+ ]
+}

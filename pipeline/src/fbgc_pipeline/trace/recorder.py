@@ -36,7 +36,7 @@ def is_fake_export(root: Path) -> bool:
     return index.is_file() and FAKE_MARKER in index.read_text(encoding="utf-8", errors="replace")
 
 
-def record_trace(root: Path, label: str, max_messages: int = 10) -> dict[str, object]:
+def record_trace(root: Path, label: str, max_messages: int = 60) -> dict[str, object]:
     if not is_fake_export(root):
         raise NotAFakeProfileError("traces are recorded on fake profiles only")
     options = FaithfulOptions()

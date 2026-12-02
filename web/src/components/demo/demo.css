@@ -1,0 +1,491 @@
+/* The keypunch station: a machine bar of controls, a rail of stage tabs, the printout on the
+   machine, and beside it the current stage's explanation and the card it punches. On a laptop
+   the whole station fits the first viewport, so one stage is never split by scrolling. */
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  background: var(--machine);
+  padding: 2px;
+  margin-bottom: clamp(0.75rem, 1.6vw, 1.1rem);
+}
+.demo-controls button,
+.stage-margin button {
+  font: inherit;
+  cursor: pointer;
+}
+.demo-controls button {
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--on-machine);
+  background: var(--machine-2);
+  border: 0;
+  padding: 0.55rem 1.1rem;
+  transition:
+    background 150ms var(--ease),
+    color 150ms var(--ease);
+}
+.demo-controls button:hover:not(:disabled) {
+  background: #39404a;
+}
+.demo-controls button[aria-pressed="true"],
+.demo-controls button.play {
+  background: var(--stock);
+  color: var(--hole);
+}
+.demo-controls button.play:hover {
+  background: var(--stock-hi);
+}
+.demo-controls button:disabled {
+  color: #7d878e;
+  cursor: not-allowed;
+}
+.demo-pos {
+  margin-left: auto;
+  padding-inline: 1rem;
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-small);
+  color: var(--stock);
+}
+.demo-body {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(0.9rem, 2vw, 1.5rem);
+  align-items: start;
+}
+
+/* Stage tabs: index cards on a rail; done ones are punched, the current one is lifted. */
+.stage-margin {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.stage-margin button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  text-align: left;
+  font-family: var(--display);
+  font-stretch: 88%;
+  font-weight: 650;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--stock-hi) 45%, transparent);
+  border: 0;
+  padding: 0.5rem 0.65rem;
+  clip-path: polygon(0.5rem 0, 100% 0, 100% 100%, 0 100%, 0 0.5rem);
+  transition:
+    background 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+.stage-margin button .mono {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 0.7rem;
+  height: 1.2rem;
+  font-size: 0;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1.5px var(--print);
+}
+.stage-margin button:hover {
+  background: var(--stock-hi);
+}
+.stage-margin button.done {
+  color: var(--ink);
+}
+.stage-margin button.done .mono,
+.stage-margin button.now .mono {
+  background: var(--hole);
+  box-shadow: none;
+}
+.stage-margin button.now {
+  background: var(--stock-hi);
+  color: var(--ink);
+  transform: translateX(0.4rem);
+  filter: drop-shadow(0 3px 5px rgb(var(--lift) / 0.16));
+}
+
+/* The printout: what the pipeline said, on the machine. It scrolls inside its own panel. */
+.console {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  background: var(--machine);
+  color: var(--on-machine);
+  padding: 0.8rem 1rem;
+  overflow: auto;
+  scrollbar-color: var(--steel) var(--machine-2);
+}
+.console .prompt {
+  color: var(--stock);
+  user-select: none;
+}
+.console .out {
+  color: color-mix(in srgb, var(--on-machine) 72%, var(--machine));
+}
+.demo-console {
+  max-height: 24rem;
+}
+.chunk + .chunk {
+  margin-top: 0.8rem;
+}
+/* Long calls wrap with a hanging indent instead of running off the panel. */
+.chunk div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+.chunk.current {
+  animation: chunk-in 0.6s var(--ease) both;
+}
+.chunk.current > div:first-child {
+  color: #fff;
+}
+.chunk:not(.current) .out {
+  color: #8e979c;
+}
+
+/* The current stage: what it does, then what it made. */
+.stage-note {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  max-width: none;
+}
+.visual {
+  animation: layer-in 0.6s var(--ease) both;
+}
+
+.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.plot .sheet {
+  fill: var(--stock-hi);
+  filter: drop-shadow(0 4px 8px rgb(var(--lift) / 0.14));
+}
+.plot .grid {
+  stroke: var(--print);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 3;
+  opacity: 0.6;
+}
+.plot .night-hatch {
+  stroke: var(--print);
+  stroke-width: 1.2;
+  opacity: 0.3;
+}
+.plot .grid.solid {
+  stroke-dasharray: none;
+}
+.plot .night-label,
+.plot .tick {
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: 10.5px;
+  fill: var(--print);
+}
+.plot .night-label {
+  letter-spacing: 0.02em;
+}
+.plot .axis-title {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  fill: var(--ink-2);
+}
+.plot .legend-text,
+.plot .key {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--ink);
+}
+.plot .n {
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: 12px;
+  fill: var(--print);
+}
+.dot {
+  stroke: var(--print);
+  stroke-width: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 0.45s var(--ease),
+    stroke-width 0.45s var(--ease);
+}
+.dot.owner {
+  fill: var(--hole);
+}
+.dot.other {
+  fill: transparent;
+  stroke-width: 1.4;
+}
+.visual .dot,
+.visual .bar {
+  animation: punch 0.26s var(--ease) both;
+}
+.bar {
+  fill: var(--hole);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Stage 1: the export page as a browser shows it. Plain, as the 2015 export was. */
+.page-view {
+  background: var(--stock-hi);
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0 100%, 0 0.9rem);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+.page-view p {
+  margin: 0;
+  max-width: none;
+}
+.pv-path {
+  padding: 0.3rem 1rem 0.3rem 1.4rem;
+  font-size: 0.74rem;
+  color: var(--print);
+  border-bottom: 1px dotted color-mix(in srgb, var(--print) 50%, transparent);
+}
+.pv-body {
+  padding: 0.5rem 1rem 0.1rem;
+}
+.pv-thread {
+  font-weight: 700;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--ink);
+}
+.pv-msg {
+  padding-block: 0.22rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--print) 50%, transparent);
+}
+.pv-head span {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  margin-left: 0.35rem;
+}
+.pv-more {
+  padding: 0.3rem 1rem 0.45rem;
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-print);
+  text-transform: uppercase;
+  color: var(--print);
+}
+
+/* Stages 5 and 6: the row, typed on a card. */
+.row-table {
+  overflow-x: auto;
+  background: var(--stock-hi);
+  padding: 0.55rem 0.9rem 0.6rem;
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0 100%, 0 0.9rem);
+}
+.row-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.row-table caption {
+  text-align: left;
+  font-family: var(--dots);
+  font-weight: 900;
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  padding: 0 0 0.3rem 0.6rem;
+}
+.row-table .who,
+.row-table .pid {
+  display: inline-block;
+}
+.row-table .pid {
+  margin-left: 0.9rem;
+  color: var(--stamp);
+}
+.row-table.anon .who {
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.row-table th,
+.row-table td {
+  text-align: left;
+  padding: 0.1rem 0.5rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--print) 50%, transparent);
+  font-weight: 400;
+}
+.row-table thead th {
+  font-family: var(--dots);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--print);
+  border-bottom: 2px solid var(--print);
+}
+.row-table td:nth-child(2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.row-table td:nth-child(3) {
+  color: var(--ink-2);
+}
+.row-table .rounded {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+  font-family: var(--dots);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+.k-note {
+  margin: 0.5rem 0 0;
+  max-width: none;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.k-note code {
+  display: block;
+  color: var(--stamp);
+  font-size: 0.74rem;
+}
+
+@keyframes punch {
+  from {
+    transform: scale(0.15, 0.05);
+    opacity: 0;
+  }
+}
+@keyframes layer-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(-1rem);
+    opacity: 1;
+  }
+}
+@keyframes chunk-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+/* A laptop or larger: the station takes exactly the height the page gives it, the printout
+   scrolls inside its panel, and the visual scales to its panel. */
+@media (min-width: 72rem) and (min-height: 46rem) {
+  .demo {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .demo-body {
+    min-height: 0;
+    align-items: stretch;
+  }
+  /* Under the six tabs the rail runs on as blank card: ghosted punch positions, fading out. */
+  .stage-margin {
+    grid-template-rows: repeat(6, auto) minmax(0, 1fr);
+  }
+  .stage-margin::after {
+    content: "";
+    margin: 1rem 0 0 0.65rem;
+    background: repeating-linear-gradient(to right, var(--print) 0 0.34rem, transparent 0.34rem 0.87rem);
+    opacity: 0.13;
+    mask-image:
+      repeating-linear-gradient(to bottom, #000 0 0.78rem, transparent 0.78rem 1.56rem),
+      linear-gradient(to bottom, #000 15%, transparent 92%);
+    mask-composite: intersect;
+  }
+  .demo-console {
+    max-height: none;
+    min-height: 0;
+  }
+  .stage-note {
+    min-height: 4.35em;
+  }
+  .demo-view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .visual {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+  }
+  .visual > .plot {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .visual > .page-view,
+  .visual > .row-table {
+    max-height: 100%;
+    overflow: auto;
+  }
+}
+@media (max-width: 71.99rem) {
+  .demo-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  }
+  .stage-margin {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stage-margin button.now {
+    transform: translateY(-0.2rem);
+  }
+}
+@media (max-width: 44rem) {
+  .demo-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-margin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo-console {
+    max-height: 15rem;
+  }
+  /* The row keeps to the phone's width: long keys and units break at their underscores. */
+  .row-table table {
+    table-layout: fixed;
+  }
+  .row-table thead th:nth-child(1) {
+    width: 54%;
+  }
+  .row-table thead th:nth-child(2) {
+    width: 16%;
+  }
+  .row-table th code {
+    overflow-wrap: anywhere;
+  }
+  .row-table .pid {
+    margin-left: 0;
+  }
+  .row-table .rounded {
+    display: block;
+    margin-left: 0;
+    white-space: normal;
+  }
+  .demo-pos {
+    margin-left: 0;
+    width: 100%;
+    padding: 0.4rem 0.75rem;
+  }
+}

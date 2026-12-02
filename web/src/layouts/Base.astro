@@ -1,0 +1,189 @@
+---
+import "../styles/global.css";
+import { ROUTES, t, type Lang, type Page } from "../i18n";
+import { REPO, THESIS_PDF } from "../lib/facts";
+
+interface Props {
+  lang: Lang;
+  page: Page;
+  title?: string;
+}
+const { lang, page, title } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === "en" ? "it" : "en";
+const nav: { page: Page; label: string }[] = [
+  { page: "home", label: s.nav.home },
+  { page: "extraction", label: s.nav.extraction },
+  { page: "model", label: s.nav.model },
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · ${s.htmlTitle}` : s.htmlTitle}</title>
+    <meta name="description" content={s.description} />
+    <meta name="theme-color" content="#1b1e22" />
+    <link rel="alternate" hreflang={other} href={ROUTES[page][other]} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{s.skip}</a>
+    <header class="machine-bar">
+      <div class="wrap bar">
+        <a class="wordmark dots" href={ROUTES.home[lang]} aria-label="facebook-gender-classifier">FBGC<span aria-hidden="true">·2026</span></a>
+        <nav aria-label="Primary">
+          <ul>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={ROUTES[item.page][lang]} aria-current={item.page === page ? "page" : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li><a href={THESIS_PDF}>{s.nav.thesis}</a></li>
+            <li><a href={REPO}>{s.nav.code}</a></li>
+          </ul>
+        </nav>
+        <div class="langs" role="group" aria-label={s.langLabel}>
+          <a href={ROUTES[page].en} hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+          <a href={ROUTES[page].it} hreflang="it" lang="it" aria-current={lang === "it" ? "true" : undefined}>IT</a>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="machine-bar colophon">
+      <div class="wrap">
+        <p class="caption">{s.caption}</p>
+        <p class="caption">
+          {s.footerSynthetic} {s.footerLicence} <a href={REPO}>github.com/rezart95/facebook-gender-classifier</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 10;
+    background: var(--stamp);
+    color: #fff;
+    padding: 0.5rem 0.9rem;
+  }
+  .skip:focus {
+    top: 0.5rem;
+  }
+  .machine-bar {
+    background: var(--machine);
+    color: var(--on-machine);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 2rem;
+    min-height: 3rem;
+    padding-block: 0.4rem;
+  }
+  .wordmark {
+    font-size: 1.05rem;
+    text-decoration: none;
+    color: var(--stock);
+    letter-spacing: 0.12em;
+  }
+  .wordmark span {
+    color: var(--steel);
+    margin-left: 0.15em;
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    font-family: var(--display);
+    font-stretch: 88%;
+    font-weight: 600;
+    font-size: 0.92rem;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    color: var(--steel);
+    padding-block: 0.3rem;
+    transition: color 150ms var(--ease);
+  }
+  nav a:hover {
+    color: var(--on-machine);
+  }
+  nav a[aria-current="page"] {
+    color: var(--stock);
+    box-shadow: inset 0 -2px 0 var(--stock);
+  }
+  .langs {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 2px;
+  }
+  .langs a {
+    font-family: var(--dots);
+    font-weight: 800;
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    color: var(--steel);
+    padding: 0.2rem 0.5rem;
+    background: var(--machine-2);
+    clip-path: polygon(0.4rem 0, 100% 0, 100% 100%, 0 100%, 0 0.4rem);
+  }
+  .langs a:hover {
+    color: var(--on-machine);
+  }
+  .langs a[aria-current] {
+    background: var(--stock);
+    color: var(--hole);
+  }
+  .colophon {
+    padding-block: 2.5rem 3rem;
+  }
+  .caption {
+    max-width: 100ch;
+    margin: 0 0 0.6rem;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--on-machine) 78%, var(--machine));
+  }
+  @media (max-width: 46rem) {
+    .bar {
+      gap: 0.25rem 1rem;
+    }
+    nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      /* The last links fade at the edge, a cue that the row scrolls. */
+      mask-image: linear-gradient(to right, #000 82%, transparent);
+    }
+    nav ul {
+      flex-wrap: nowrap;
+      gap: 0 1.1rem;
+    }
+    nav li {
+      flex: none;
+    }
+    nav a {
+      white-space: nowrap;
+    }
+  }
+</style>
