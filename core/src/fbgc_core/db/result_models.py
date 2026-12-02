@@ -1,7 +1,8 @@
 """Model and analysis results, written only by `fbgc ml publish` (one transaction per run).
 
 Every row belongs to a run; the unique constraints make a repeated publish replace rows rather
-than add them. A missing fold counts as one value (NULLS NOT DISTINCT on PostgreSQL 15+).
+than add them. A missing fold or repeat counts as one value (NULLS NOT DISTINCT on PostgreSQL
+15+). The 2026 model's tables (calibration, importance, permutations) are in result_models_2026.
 """
 
 from __future__ import annotations
@@ -29,18 +30,25 @@ class ModelRun(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     mlflow_run_id: Mapped[str | None] = mapped_column(String(64))
     source: Mapped[str] = mapped_column(String(16), server_default="synthetic")  # as rev_0002
+    kind: Mapped[str] = mapped_column(String(32))  # rev_0003, from run.json
 
 
 class ModelMetric(Base):
     __tablename__ = "model_metrics"
     __table_args__ = (
         UniqueConstraint(
-            "run_id", "metric", "fold", name="uq_model_metrics", postgresql_nulls_not_distinct=True
+            "run_id",
+            "metric",
+            "repeat",
+            "fold",
+            name="uq_model_metrics",
+            postgresql_nulls_not_distinct=True,
         ),
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     run_id: Mapped[str] = run_fk()
     metric: Mapped[str] = mapped_column(String(64))
+    repeat: Mapped[int | None] = mapped_column(Integer)  # NULL on overall rows
     fold: Mapped[int | None] = mapped_column(Integer)
     value: Mapped[float] = mapped_column(Float)
 
@@ -61,13 +69,19 @@ class Prediction(Base):
     __tablename__ = "predictions"
     __table_args__ = (
         UniqueConstraint(
-            "run_id", "pid", "fold", name="uq_predictions", postgresql_nulls_not_distinct=True
+            "run_id",
+            "pid",
+            "repeat",
+            "fold",
+            name="uq_predictions",
+            postgresql_nulls_not_distinct=True,
         ),
         Index("ix_predictions_pid", "pid"),
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     run_id: Mapped[str] = run_fk()
     pid: Mapped[str] = mapped_column(ForeignKey("participants.pid"))
+    repeat: Mapped[int] = mapped_column(Integer, server_default="0")  # CV repetition (rev_0003)
     fold: Mapped[int | None] = mapped_column(Integer)
     probability: Mapped[float] = mapped_column(Float)
 

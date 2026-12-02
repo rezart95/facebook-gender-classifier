@@ -23,6 +23,9 @@ TABLES = {
     "model_thresholds",
     "group_tests",
     "scale_correlations",
+    "calibration_bins",
+    "feature_importance",
+    "permutation_scores",
 }
 
 
@@ -98,7 +101,7 @@ def test_upgrading_twice_is_a_no_op(tmp_path: Path) -> None:
 
 def test_alembic_ini_finds_the_migrations() -> None:
     script = ScriptDirectory.from_config(Config(str(CORE / "alembic.ini")))
-    assert script.get_current_head() == "0002"
+    assert script.get_current_head() == "0003"
 
 
 def test_local_postgres_is_postgres_17_bound_to_localhost() -> None:
