@@ -20,9 +20,10 @@ def tiny_app() -> FastAPI:
     app = FastAPI()
     install_error_handlers(app)
     app.state.snapshot = SimpleNamespace(fingerprint="abc123")
+    # Added first = innermost: the body limit's 413 still gets no-store and CORS headers.
+    app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(BaseHTTPMiddleware, dispatch=cache_headers)
     install_cors(app, ApiSettings(allowed_origins="https://example.org"))
-    app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(BaseHTTPMiddleware, dispatch=log_request)
 
     @app.get("/v1/things/{pid}")
@@ -73,6 +74,17 @@ def test_a_large_body_is_refused_with_413() -> None:
     )
     assert chunked.status_code == 413
     assert client.post("/v1/compute/echo", json={"a": "x" * 100}).status_code == 200
+
+
+def test_a_413_still_carries_cors_and_no_store() -> None:
+    """The body limit is the innermost guard, so its 413 passes through cache and CORS."""
+    origin = {"Origin": "https://example.org"}
+    response = TestClient(tiny_app()).post(
+        "/v1/compute/echo", json={"a": "x" * 5000}, headers=origin
+    )
+    assert response.status_code == 413
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["access-control-allow-origin"] == "https://example.org"
 
 
 def test_the_log_line_has_the_template_not_the_pid(caplog: pytest.LogCaptureFixture) -> None:
