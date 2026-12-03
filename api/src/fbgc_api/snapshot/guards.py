@@ -4,7 +4,9 @@
   and every `model_runs.source` must agree;
 - the source must be the one FBGC_API_DATA_SOURCE expects;
 - a private snapshot only from a local database, with no libpq redirect variable (the 1b/2a
-  rule; Part 4 replaces it with the launch-gate flag, on the owner's word only);
+  rule; Part 4 replaces it with the launch-gate flag, on the owner's word only), and served to
+  local clients only: no FBGC_API_TRUST_CLOUDFLARE and no allowed origin other than localhost,
+  127.0.0.1 or [::1] (the request side is `guards/local_clients.py`);
 - every trace has exactly the six stages `record_trace` writes, which records fake profiles only
   (`fbgc load` refuses a trace not marked fake; the flag itself is not stored), and every trace's
   `profile_label` starts with `fake-`, so a real trace row is never served.
@@ -14,7 +16,8 @@ Messages carry counts, never ids or the URL.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from urllib.parse import urlsplit
 
 import pandas as pd
 from sqlalchemy import make_url
@@ -27,6 +30,7 @@ from fbgc_pipeline.load.sources import PRIVATE_ID, SYNTHETIC_ID
 
 PATTERNS = {"synthetic": SYNTHETIC_ID, "private": PRIVATE_ID}
 FAKE_LABEL = "fake-"
+LOCAL_ORIGIN_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 TRACE_STAGES = (
     "raw_html",
     "parsed_messages",
@@ -71,6 +75,28 @@ def check_private_destination(url: str, environ: Mapping[str, str] = os.environ)
         raise SnapshotError("the database URL is not valid") from None
     if not is_local_database(parsed) or LIBPQ_REDIRECTS & environ.keys():
         raise SnapshotError("private data is served only from a local database before launch")
+
+
+def is_local_origin(origin: str) -> bool:
+    try:
+        parts = urlsplit(origin)
+        return parts.scheme in ("http", "https") and parts.hostname in LOCAL_ORIGIN_HOSTS
+    except ValueError:
+        return False
+
+
+def check_private_clients(trust_cloudflare: bool, origins: Sequence[str]) -> None:
+    if trust_cloudflare:
+        raise SnapshotError(
+            "private data is not served through Cloudflare before launch "
+            "(FBGC_API_TRUST_CLOUDFLARE is true)"
+        )
+    foreign = sum(not is_local_origin(origin) for origin in origins)
+    if foreign:
+        raise SnapshotError(
+            f"private data is served to local clients only before launch: {foreign} "
+            "allowed origins are not local"
+        )
 
 
 def check_traces(traces: pd.DataFrame) -> None:

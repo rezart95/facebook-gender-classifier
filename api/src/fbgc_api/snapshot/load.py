@@ -17,6 +17,7 @@ from fbgc_api.settings import ApiSettings
 from fbgc_api.snapshot.build import build_snapshot, plain_json
 from fbgc_api.snapshot.guards import (
     check_expected_source,
+    check_private_clients,
     check_private_destination,
     check_runs_source,
     check_traces,
@@ -43,6 +44,7 @@ def load_snapshot(settings: ApiSettings) -> Snapshot:
     url = settings.url()
     if settings.data_source == "private":
         check_private_destination(url)  # before connecting
+        check_private_clients(settings.trust_cloudflare, settings.origins())
     engine = create_engine(url, hide_parameters=True)
     try:
         with snapshot_connection(engine) as connection:

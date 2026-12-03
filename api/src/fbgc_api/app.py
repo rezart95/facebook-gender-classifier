@@ -2,9 +2,10 @@
 
 Run with `uvicorn fbgc_api.app:create_app --factory --workers 1 --no-access-log --log-config
 api/logging.json` (one log line per request; uvicorn's access line is dropped). Middleware,
-outermost first: request log, CORS, cache headers, rate limits, body limit, then the catch for
-unhandled exceptions, right outside the routes. So a 413, a 429 or a 500 still carries
-`Cache-Control: no-store` and the CORS headers, and every answer gets one log line.
+outermost first: request log, the local-clients check for a private snapshot (the outermost
+check: a refused request reaches nothing else), CORS, cache headers, rate limits, body limit,
+then the catch for unhandled exceptions, right outside the routes. So a 413, a 429 or a 500
+still carries `Cache-Control: no-store` and the CORS headers, and every answer gets one log line.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from fbgc_api.errors import install_error_handlers
 from fbgc_api.guards.body_limit import BodyLimitMiddleware
 from fbgc_api.guards.cache import cache_headers
 from fbgc_api.guards.cors import install_cors
+from fbgc_api.guards.local_clients import LocalClientsOnly
 from fbgc_api.guards.rate_limit import install_rate_limits
 from fbgc_api.guards.request_log import log_request
 from fbgc_api.guards.unhandled import CatchUnhandled, install_no_traceback
@@ -55,6 +57,7 @@ def create_app(
     limiter = install_rate_limits(app, settings)
     app.add_middleware(BaseHTTPMiddleware, dispatch=cache_headers)
     install_cors(app, settings)
+    app.add_middleware(LocalClientsOnly, data_source=settings.data_source)
     app.add_middleware(BaseHTTPMiddleware, dispatch=log_request)
     for factory in ROUTERS if routers is None else routers:
         add_routes(app, factory(limiter, settings))

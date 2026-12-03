@@ -92,7 +92,9 @@ uv run fbgc api openapi                                # regenerate api/openapi.
 read-only JSON under `/v1`, plus three live computations (`/v1/compute/group-test`, `threshold`,
 `logit`) in a small process pool with timeouts and rate limits. `/docs` shows the schema. It
 refuses to start on mixed or unexpected participant ids, and serves private (P-ID) data only from
-a local database. Outside local use it connects as a SELECT-only role
+a local database and only to clients on this machine: it refuses to start with
+`FBGC_API_TRUST_CLOUDFLARE` or a non-local allowed origin, and answers 403 to any request from a
+non-loopback address or carrying a proxy header (until the Part 4 launch gate). Outside local use it connects as a SELECT-only role
 (`infra/sql/api_readonly_role.sql`) and checks that the role cannot write. Its log has one line
 per request (method, route template, status, duration); uvicorn's own access line, which holds
 the client address and the query string, is always dropped.
