@@ -223,21 +223,21 @@ number from this card.
 [^79]: run `2026-stability-synthetic-f0da38ec`, metric `bootstrap.count`
 [^80]: run `2026-stability-synthetic-f0da38ec`, metric `size.median`
 [^81]: run `2026-stability-synthetic-f0da38ec`, metric `reproduces_full_selection`
-[^82]: run `2026-stability-synthetic-f0da38ec` has no `glm_errors` row (counted as 0, synthetic only)
+[^82]: run `2026-stability-synthetic-f0da38ec`, metric `glm_errors`
 [^83]: runs.yaml: no stability_2019 run among the synthetic results
 
 Runs used:
 
 | Alias | Run | Data fingerprint | Commit |
 |---|---|---|---|
-| cv_lightgbm_all | `2026-nested_cv-synthetic-a886f369` | `832578334295` | `bd58273` |
-| cv_lightgbm_facebook | `2026-nested_cv-synthetic-fc2af302` | `368bac31f7bc` | `0a2748e` |
-| cv_lightgbm_survey | `2026-nested_cv-synthetic-4cc56477` | `aec2ddf8cd20` | `0a2748e` |
-| cv_logit_enet_all | `2026-nested_cv-synthetic-774c7789` | `832578334295` | `bd58273` |
-| cv_logit_enet_facebook | `2026-nested_cv-synthetic-cbcadb83` | `368bac31f7bc` | `0a2748e` |
-| cv_logit_enet_survey | `2026-nested_cv-synthetic-2247fa14` | `aec2ddf8cd20` | `0a2748e` |
-| cv_stepwise_aic_all | `2026-nested_cv-synthetic-197c8e51` | `832578334295` | `bd58273` |
-| cv_stepwise_aic_facebook | `2026-nested_cv-synthetic-15e5324d` | `368bac31f7bc` | `0a2748e` |
-| cv_stepwise_aic_survey | `2026-nested_cv-synthetic-4c8f2c03` | `aec2ddf8cd20` | `0a2748e` |
+| cv_lightgbm_all | `2026-nested_cv-synthetic-a886f369` | `832578334295` | `93c08bd` |
+| cv_lightgbm_facebook | `2026-nested_cv-synthetic-fc2af302` | `368bac31f7bc` | `93c08bd` |
+| cv_lightgbm_survey | `2026-nested_cv-synthetic-4cc56477` | `aec2ddf8cd20` | `93c08bd` |
+| cv_logit_enet_all | `2026-nested_cv-synthetic-774c7789` | `832578334295` | `93c08bd` |
+| cv_logit_enet_facebook | `2026-nested_cv-synthetic-cbcadb83` | `368bac31f7bc` | `93c08bd` |
+| cv_logit_enet_survey | `2026-nested_cv-synthetic-2247fa14` | `aec2ddf8cd20` | `93c08bd` |
+| cv_stepwise_aic_all | `2026-nested_cv-synthetic-197c8e51` | `832578334295` | `93c08bd` |
+| cv_stepwise_aic_facebook | `2026-nested_cv-synthetic-15e5324d` | `368bac31f7bc` | `93c08bd` |
+| cv_stepwise_aic_survey | `2026-nested_cv-synthetic-4c8f2c03` | `aec2ddf8cd20` | `93c08bd` |
 | replication_2026 | `2026-replication-synthetic-af70be22` | `7eb5a73de18f` | `df8e04a` |
-| stability_2026 | `2026-stability-synthetic-f0da38ec` | `832578334295` | `0a2748e` |
+| stability_2026 | `2026-stability-synthetic-f0da38ec` | `832578334295` | `93c08bd` |

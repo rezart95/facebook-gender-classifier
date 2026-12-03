@@ -67,13 +67,21 @@ def test_a_metric_with_an_n_finite_row_is_refused() -> None:
         render_cards(toy)
 
 
+def without_glm_errors(source: str) -> CardSources:
+    run = sources(source).runs["stability_2026"]
+    assert run is not None
+    metrics = {name: value for name, value in run.metrics.items() if name != "glm_errors"}
+    changed = replace(run, metrics=metrics)
+    return sources(source, stability_2026=changed, stability_2019=changed)
+
+
 def test_a_missing_glm_errors_row_counts_as_zero_in_the_synthetic_render_only() -> None:
-    found = sources("synthetic").metric("stability_2026", "glm_errors", None)
+    found = without_glm_errors("synthetic").metric("stability_2026", "glm_errors", None)
     assert found.text == "0" and "no `glm_errors` row" in found.note
     with pytest.raises(CardError, match="glm_errors"):
-        sources("private").metric("stability_2026", "glm_errors", None)
+        without_glm_errors("private").metric("stability_2026", "glm_errors", None)
     with pytest.raises(CardError, match="glm_errors"):
-        render_cards(sources("private"))
+        render_cards(without_glm_errors("private"))
 
 
 def test_the_glm_errors_count_is_shown_next_to_the_reproduced_count() -> None:
