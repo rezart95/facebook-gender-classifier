@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from fbgc_ml.cards.guards_2026 import for_source
 from fbgc_ml.cards.placeholders import placeholders
 from fbgc_ml.cards.render import SYNTHETIC_BANNER, RunUsed, render
 from fbgc_ml.cards.resolver import CardSources
@@ -30,6 +31,6 @@ def render_cards(sources: CardSources) -> dict[str, str]:
     banner = SYNTHETIC_BANNER if sources.source == "synthetic" else None
     out = {}
     for name in CARDS:
-        text = template(name)
+        text = for_source(template(name), sources.source)
         out[name] = render(text, sources.resolve, runs_cited(text, sources), banner)
     return out

@@ -37,11 +37,16 @@ STABILITY_ROWS = {
 }
 
 
+# Written by 2b only when it applies (see guards_2026): not part of the names the test requires.
+STABILITY_OPTIONAL_ROWS = {"glm_errors": "glm_errors"}
+
+
 def metric_name(alias: str, row: str) -> str:
-    rows = STABILITY_ROWS if alias in STABILITY_ALIASES else NESTED_CV_ROWS
     if alias not in ALIASES_2026:
         raise KeyError(f"{alias} is not a 2026-model alias")
-    return rows[row]
+    if alias not in STABILITY_ALIASES:
+        return NESTED_CV_ROWS[row]
+    return {**STABILITY_ROWS, **STABILITY_OPTIONAL_ROWS}[row]
 
 
 # Spec 2c §7: no cross-tab cell below 5, so confusion cells computed from data count too

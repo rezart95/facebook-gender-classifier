@@ -115,3 +115,4 @@ def test_committed_synthetic_cards_are_current(rendered: dict[str, str]) -> None
         text = committed.read_text(encoding="utf-8")
         if text.startswith(SYNTHETIC_BANNER):
             assert text == rendered[name], f"docs/{name} is stale"
+        assert "pending 2b" not in text, f"docs/{name} still has a row waiting for 2b"

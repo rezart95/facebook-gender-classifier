@@ -104,8 +104,9 @@ The table measures the first three flaws below; the last is a labelling fact and
 
 ## The 2026 model
 
-Spreads are percentile ranges across the cross-validation repetitions (2b), not confidence
-intervals. All values are out-of-fold.
+Point values are means across the cross-validation repetitions (2b). A range runs from the
+`p025` to the `p975` percentile point of the repetitions (two and a half percent in each tail): a
+spread across repetitions, not a confidence interval. All values are out-of-fold.
 2b runs the permutation test only for the elastic-net logit and LightGBM on all features.
 
 | Model | ROC-AUC (spread) | PR-AUC (baseline) | Balanced accuracy | Brier skill | Calibration slope | Permutation p |
@@ -127,10 +128,10 @@ its "All" and "Facebook" cells are one result, not an ablation.
 
 How stable the 2019 selection was (`step()` on bootstrap resamples):
 
-| Data | Resamples | Median model size | Resamples reproducing the full-data selection |
-|---|---:|---:|---:|
-| 2026 features | 20[^79] | 41[^80] | 0[^81] |
-| 2019 table | n/a in the synthetic render[^82] | n/a in the synthetic render[^82] | n/a in the synthetic render[^82] |
+| Data | Resamples | Median model size | Resamples reproducing the full-data selection | Resamples whose fit failed |
+|---|---:|---:|---:|---:|
+| 2026 features | 20[^79] | 41[^80] | 0[^81] | 0[^82] |
+| 2019 table | n/a in the synthetic render[^83] | n/a in the synthetic render[^83] | n/a in the synthetic render[^83] | n/a in the synthetic render[^83] |
 
 ## Limitations and ethics
 
@@ -222,7 +223,8 @@ number from this card.
 [^79]: run `2026-stability-synthetic-f0da38ec`, metric `bootstrap.count`
 [^80]: run `2026-stability-synthetic-f0da38ec`, metric `size.median`
 [^81]: run `2026-stability-synthetic-f0da38ec`, metric `reproduces_full_selection`
-[^82]: runs.yaml: no stability_2019 run among the synthetic results
+[^82]: run `2026-stability-synthetic-f0da38ec` has no `glm_errors` row (counted as 0, synthetic only)
+[^83]: runs.yaml: no stability_2019 run among the synthetic results
 
 Runs used:
 

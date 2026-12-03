@@ -20,6 +20,8 @@ from fbgc_ml.cards.agree import parse, reproduced
 from fbgc_ml.cards.constants import code_value, thesis_value
 from fbgc_ml.cards.derived import calculate
 from fbgc_ml.cards.features import feature_count
+from fbgc_ml.cards.guards_2026 import GLM_ERRORS, absent_glm_errors, check_all_finite
+from fbgc_ml.cards.people import count_people
 from fbgc_ml.cards.placeholders import CardError, Placeholder, format_value
 from fbgc_ml.cards.render import Resolved
 from fbgc_ml.cards.runs import Run
@@ -99,6 +101,8 @@ class CardSources:
                 raise CardError(f"runs.yaml names no {alias} run for the private render")
             return Resolved(SYNTHETIC_NA, f"runs.yaml: no {alias} run among the synthetic results")
         run = self.runs[alias]
+        if run is not None and name == GLM_ERRORS and name not in run.metrics:
+            return absent_glm_errors(self.source, run.record["run_id"])
         pending = self.source == "synthetic" and alias in ALIASES_2026
         if (run is None or name not in run.metrics) and pending:
             return Resolved(PENDING_2B, f"no `{name}` in a {alias} run yet (2b)")
@@ -106,6 +110,7 @@ class CardSources:
             raise CardError(f"no results folder for {alias}")
         if name not in run.metrics:
             raise CardError(f"run {run.record['run_id']} has no metric {name!r}")
+        check_all_finite(run.record["run_id"], name, run.metrics)
         value = run.metrics[name]
         count = complement = None
         if is_participant_count(name) and float(value).is_integer():
@@ -125,24 +130,5 @@ class CardSources:
         return Resolved(format_value(verdict, fmt), f"{found.note}; {note}")
 
     def people_count(self, argument: str, fmt: str | None) -> Resolved:
-        people = self.people
-        what, _, value = argument.partition(".")
-        complement = None
-        if what == "total":
-            count = len(people)
-        elif what in ("gender", "wave"):
-            count = int((people[what].astype(str) == value).sum())
-        elif what in ("has_messages", "has_survey"):
-            count = int(people[what].astype(bool).sum())
-        else:
-            raise CardError(f"unknown people count {argument!r}")
-        if what != "total":
-            complement = len(people) - count
-        table = (
-            "data/synthetic/participants.csv"
-            if self.source == "synthetic"
-            else ("the anonymized participants table (private zone)")
-        )
-        note = f"{table}: {argument.replace('.', ' = ')}"
-        text = format_value(check_cell(count, argument), fmt)
-        return Resolved(text, note, count, complement)
+        count, complement, note = count_people(self.people, self.source, argument)
+        return Resolved(format_value(count, fmt), note, count, complement)

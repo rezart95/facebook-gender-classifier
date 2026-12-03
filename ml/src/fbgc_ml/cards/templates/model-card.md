@@ -102,8 +102,9 @@ The table measures the first three flaws below; the last is a labelling fact and
 
 ## The 2026 model
 
-Spreads are percentile ranges across the cross-validation repetitions (2b), not confidence
-intervals. All values are out-of-fold.
+Point values are means across the cross-validation repetitions (2b). A range runs from the
+`p025` to the `p975` percentile point of the repetitions (two and a half percent in each tail): a
+spread across repetitions, not a confidence interval. All values are out-of-fold.
 2b runs the permutation test only for the elastic-net logit and LightGBM on all features.
 
 | Model | ROC-AUC (spread) | PR-AUC (baseline) | Balanced accuracy | Brier skill | Calibration slope | Permutation p |
@@ -120,15 +121,17 @@ Which families carry the signal (ROC-AUC by feature set):
 | LightGBM | {{m2026:cv_lightgbm_facebook:roc_auc|f3}} | {{m2026:cv_lightgbm_survey:roc_auc|f3}} | {{m2026:cv_lightgbm_all:roc_auc|f3}} |
 | Stepwise AIC | {{m2026:cv_stepwise_aic_facebook:roc_auc|f3}} | {{m2026:cv_stepwise_aic_survey:roc_auc|f3}} | {{m2026:cv_stepwise_aic_all:roc_auc|f3}} |
 
+<!-- synthetic-only -->
 In the light profile (the synthetic placeholder) stepwise AIC searches a capped candidate pool, so
 its "All" and "Facebook" cells are one result, not an ablation.
+<!-- /synthetic-only -->
 
 How stable the 2019 selection was (`step()` on bootstrap resamples):
 
-| Data | Resamples | Median model size | Resamples reproducing the full-data selection |
-|---|---:|---:|---:|
-| 2026 features | {{m2026:stability_2026:resamples}} | {{m2026:stability_2026:model_size_median}} | {{m2026:stability_2026:reproduced}} |
-| 2019 table | {{m2026:stability_2019:resamples}} | {{m2026:stability_2019:model_size_median}} | {{m2026:stability_2019:reproduced}} |
+| Data | Resamples | Median model size | Resamples reproducing the full-data selection | Resamples whose fit failed |
+|---|---:|---:|---:|---:|
+| 2026 features | {{m2026:stability_2026:resamples}} | {{m2026:stability_2026:model_size_median}} | {{m2026:stability_2026:reproduced}} | {{m2026:stability_2026:glm_errors}} |
+| 2019 table | {{m2026:stability_2019:resamples}} | {{m2026:stability_2019:model_size_median}} | {{m2026:stability_2019:reproduced}} | {{m2026:stability_2019:glm_errors}} |
 
 ## Limitations and ethics
 
