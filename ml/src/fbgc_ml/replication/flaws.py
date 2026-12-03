@@ -15,10 +15,11 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
+from fbgc_ml.evaluation.threshold import choose_threshold as best_threshold
 from fbgc_ml.glm.fit import GlmFit
 from fbgc_ml.glm.frame import INTERCEPT, fit_terms
 from fbgc_ml.glm.summary import coefficient_table
-from fbgc_ml.replication.scoring import THRESHOLDS, accuracy, confusion, predict_probability
+from fbgc_ml.replication.scoring import predict_probability
 
 CV_SEED = 2026
 CV_FOLDS = 10
@@ -57,15 +58,11 @@ def fold_of(n: int, folds: int = CV_FOLDS, seed: int = CV_SEED) -> np.ndarray:
 
 
 def choose_threshold(y: pd.Series, probability: pd.Series) -> tuple[float, float]:
-    """The accuracy-maximising threshold on 0.01..0.99; ties go to the one nearest 0.5, and
-    equidistant ties (0.42 and 0.58) to the smaller. The distance is rounded: on the 0.01 grid
-    the two distances differ only by float noise."""
-    scores = [
-        (accuracy(confusion(y, probability, float(t))), -round(abs(t - 0.5), 6), -t)
-        for t in THRESHOLDS
-    ]
-    best = max(range(len(THRESHOLDS)), key=lambda i: scores[i])
-    return float(THRESHOLDS[best]), scores[best][0]
+    """The accuracy-maximising threshold on 0.01..0.99 (the 2019 criterion), with the tie rule
+    of `evaluation.threshold`: nearest 0.5, then the smaller."""
+    return best_threshold(
+        y.to_numpy(dtype=np.float64), probability.to_numpy(dtype=np.float64), "accuracy"
+    )
 
 
 def cv_threshold(

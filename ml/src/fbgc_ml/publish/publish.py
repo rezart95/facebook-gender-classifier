@@ -19,6 +19,7 @@ from sqlalchemy import URL, Connection, create_engine, delete, insert, make_url,
 from sqlalchemy.exc import ArgumentError
 
 from fbgc_core.db.models import ModelRun, Participant
+from fbgc_ml.publish.checks import table_problems
 from fbgc_ml.publish.rows import TABLE_MODELS, run_row, split_rows, table_rows
 from fbgc_ml.results.folder import RunResults
 from fbgc_pipeline.load.database_load import is_local_database
@@ -41,6 +42,9 @@ def run_pids(results: RunResults) -> set[str]:
 
 
 def check_publishable(results: RunResults, url: str | URL) -> None:
+    problems = table_problems(results)
+    if problems:
+        raise PublishError("; ".join(problems))
     private = results.run["source"] == "private"
     pattern, kind = (PRIVATE_ID, "private P-IDs") if private else (SYNTHETIC_ID, "S-IDs")
     wrong = int((~pd.Series(sorted(run_pids(results)), dtype=str).str.fullmatch(pattern)).sum())

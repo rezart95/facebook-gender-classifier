@@ -55,11 +55,11 @@ def logged_metrics(results: RunResults) -> dict[str, float]:
     frame = results.tables.get("metrics")
     if frame is None:
         return {}
-    rows = zip(frame["metric"], frame["fold"], frame["value"], strict=True)
+    rows = zip(frame["metric"], frame["repeat"], frame["fold"], frame["value"], strict=True)
     return {
         str(name): float(value)
-        for name, fold, value in rows
-        if pd.isna(fold) and math.isfinite(value)  # per-fold metrics stay in the folder
+        for name, repeat, fold, value in rows
+        if pd.isna(repeat) and pd.isna(fold) and math.isfinite(value)  # overall rows only
     }
 
 
@@ -76,13 +76,16 @@ def log_run(results: RunResults, folder: Path, store: Path) -> str:
             EXPERIMENT, artifact_location=(store.parent / "mlflow-artifacts").resolve().as_uri()
         )
     )
+    params = cast(dict[str, object], results.run["params"])
     tags = {
         "era": str(results.run["era"]),
         "kind": str(results.run["kind"]),
         "source": str(results.run["source"]),
+        "model_type": str(results.run["model_type"]),
+        "feature_set": str(params.get("feature_set", "")),
     }
     with mlflow.start_run(experiment_id=experiment_id, run_name=results.run_id, tags=tags) as run:
-        mlflow.log_params(flat_params(cast(dict[str, object], results.run["params"])))
+        mlflow.log_params(flat_params(params))
         metrics = logged_metrics(results)
         if metrics:
             mlflow.log_metrics(metrics)
