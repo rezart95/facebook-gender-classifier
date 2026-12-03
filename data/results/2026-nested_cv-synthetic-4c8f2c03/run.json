@@ -1,0 +1,42 @@
+{
+  "created_at": "2026-12-03T15:03:03+00:00",
+  "cv_scheme": "repeated stratified nested CV 3x5, inner 5; threshold max balanced accuracy on inner OOF",
+  "era": "2026",
+  "fingerprint": "aec2ddf8cd206af1d5d321c6fd8fb15cc6c896f98b09023997f30d949f98ae02",
+  "git_commit": "93c08bd3fe0c476c5d063adf8d0fa9241bd529b2",
+  "kind": "nested_cv",
+  "mlflow_run_id": null,
+  "model_type": "stepwise_aic",
+  "params": {
+    "class_weight": "none",
+    "families": [
+      "survey_gpius",
+      "survey_motives",
+      "survey_big_five",
+      "survey_social_emotional",
+      "survey_self_esteem",
+      "survey_metacognitions"
+    ],
+    "feature_set": "survey",
+    "grid": [
+      {
+        "max_columns": 100
+      }
+    ],
+    "inner_folds": 5,
+    "lightgbm": "4.7.0",
+    "model": "stepwise_aic",
+    "n_features": 38,
+    "outer_folds": 5,
+    "permutations": 0,
+    "population": "gender M or F and has_survey",
+    "profile": "light",
+    "repetitions": 3,
+    "scikit_learn": "1.9.1",
+    "seed_base": 2026,
+    "threshold_objective": "balanced_accuracy"
+  },
+  "run_id": "2026-nested_cv-synthetic-4c8f2c03",
+  "seed": 2026,
+  "source": "synthetic"
+}

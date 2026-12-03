@@ -1,0 +1,97 @@
+{
+  "created_at": "2026-12-03T14:57:33+00:00",
+  "cv_scheme": "repeated stratified nested CV 3x5, inner 5; threshold max balanced accuracy on inner OOF",
+  "era": "2026",
+  "fingerprint": "368bac31f7bcdd46338d202827e4489fbef0a453200af7f9ddfa9842fb431c13",
+  "git_commit": "93c08bd3fe0c476c5d063adf8d0fa9241bd529b2",
+  "kind": "nested_cv",
+  "mlflow_run_id": null,
+  "model_type": "logit_enet",
+  "params": {
+    "class_weight": "balanced",
+    "families": [
+      "messages",
+      "message_hours",
+      "message_weekdays",
+      "wall_hours",
+      "wall_weekdays",
+      "wall",
+      "friends_events",
+      "dictionary"
+    ],
+    "feature_set": "facebook",
+    "grid": [
+      {
+        "C": 0.01,
+        "l1_ratio": 1.0
+      },
+      {
+        "C": 0.01,
+        "l1_ratio": 0.5
+      },
+      {
+        "C": 0.0316,
+        "l1_ratio": 1.0
+      },
+      {
+        "C": 0.0316,
+        "l1_ratio": 0.5
+      },
+      {
+        "C": 0.1,
+        "l1_ratio": 1.0
+      },
+      {
+        "C": 0.1,
+        "l1_ratio": 0.5
+      },
+      {
+        "C": 0.316,
+        "l1_ratio": 1.0
+      },
+      {
+        "C": 0.316,
+        "l1_ratio": 0.5
+      },
+      {
+        "C": 1.0,
+        "l1_ratio": 1.0
+      },
+      {
+        "C": 1.0,
+        "l1_ratio": 0.5
+      },
+      {
+        "C": 3.16,
+        "l1_ratio": 1.0
+      },
+      {
+        "C": 3.16,
+        "l1_ratio": 0.5
+      },
+      {
+        "C": 10.0,
+        "l1_ratio": 1.0
+      },
+      {
+        "C": 10.0,
+        "l1_ratio": 0.5
+      }
+    ],
+    "inner_folds": 5,
+    "lightgbm": "4.7.0",
+    "model": "logit_enet",
+    "n_features": 539,
+    "outer_folds": 5,
+    "permutations": 0,
+    "population": "gender M or F and has_survey",
+    "profile": "light",
+    "repetitions": 3,
+    "scikit_learn": "1.9.1",
+    "seed_base": 2026,
+    "threshold_objective": "balanced_accuracy"
+  },
+  "run_id": "2026-nested_cv-synthetic-cbcadb83",
+  "seed": 2026,
+  "source": "synthetic"
+}

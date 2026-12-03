@@ -64,10 +64,17 @@ from fbgc_core.db.result_models import (  # noqa: E402  (re-exported; they share
     ScaleCorrelation,
     StepwiseStep,
 )
+from fbgc_core.db.result_models_2026 import (  # noqa: E402  (re-exported; they share Base)
+    CalibrationBin,
+    FeatureImportance,
+    PermutationScore,
+)
 
 __all__ = [
     "Base",
+    "CalibrationBin",
     "CatalogueEntry",
+    "FeatureImportance",
     "FeatureValue",
     "GroupTest",
     "ModelCoefficient",
@@ -75,6 +82,7 @@ __all__ = [
     "ModelRun",
     "ModelThreshold",
     "Participant",
+    "PermutationScore",
     "PipelineTrace",
     "Prediction",
     "ScaleCorrelation",
