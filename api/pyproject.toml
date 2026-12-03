@@ -1,0 +1,35 @@
+[project]
+name = "fbgc-api"
+version = "0.1.0"
+description = "Read-only public HTTP API over the pseudonymous facebook-gender-classifier database"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi==0.165.0",
+  "fbgc-core",
+  "fbgc-ml",
+  "fbgc-pipeline",
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "scipy>=1.14",
+  "slowapi==0.1.10",
+  "sqlalchemy>=2.0",
+  "typer>=0.15",
+  "uvicorn[standard]==0.54.0",
+]
+
+[project.entry-points."fbgc.commands"]
+api = "fbgc_api.cli:api_app"
+
+[tool.uv.sources]
+fbgc-core = { workspace = true }
+fbgc-ml = { workspace = true }
+fbgc-pipeline = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fbgc_api"]

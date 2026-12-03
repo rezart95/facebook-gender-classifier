@@ -12,6 +12,7 @@ from fbgc_ml.cli.common import (
     commit,
     echo_json,
     ensure_private_out,
+    ensure_tracking,
     finish,
     mlflow_store,
     results_root,
@@ -62,6 +63,7 @@ def model(
     out: Path | None = typer.Option(None, help="Results root (default by source)."),
 ) -> None:
     """Nested cross-validation of the 2026 models (grid and threshold chosen inside the folds)."""
+    ensure_tracking(not no_mlflow)
     ensure_private_out(source, out)
     data = load_data(source)
     population = study_population(data)

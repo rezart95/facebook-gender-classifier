@@ -15,6 +15,7 @@ from fbgc_ml.cli.common import (
     commit,
     echo_json,
     ensure_private_out,
+    ensure_tracking,
     finish,
     mlflow_store,
     results_root,
@@ -49,6 +50,7 @@ def stability(
     out: Path | None = typer.Option(None, help="Results root (default by source)."),
 ) -> None:
     """How often each feature enters step() across bootstrap resamples."""
+    ensure_tracking(not no_mlflow)
     ensure_private_out(source, out)
     run_profile = chosen_profile(source, profile)
     if era is Era.THEN and source is not Source.PRIVATE:

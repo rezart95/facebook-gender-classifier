@@ -12,27 +12,46 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 
 from fbgc_ml.stats.adjust import benjamini_hochberg, holm
 from fbgc_ml.stats.effects import RESAMPLES, bootstrap_intervals
-from fbgc_ml.stats.rtests import shapiro_test, t_test, var_test, wilcox_test
+from fbgc_ml.stats.rtests import TestResult, shapiro_test, t_test, var_test, wilcox_test
 
 ALPHA = 0.05
 SKIPPED = "skipped"
 STAT_COLUMNS = ("then_stat", "then_p", "g", "g_lo", "g_hi", "rb", "rb_lo", "rb_hi", "p_mw")
 
 
-def then_test(m: np.ndarray, f: np.ndarray) -> tuple[str, float, float]:
+@dataclass(frozen=True)
+class Decision:
+    """The assumption path behind `then_test`; `variance` is only set when both groups accept."""
+
+    normal_m: TestResult | None
+    normal_f: TestResult | None
+    variance: TestResult | None
+    chosen: str
+
+
+def decide(m: np.ndarray, f: np.ndarray) -> Decision:
     normal_m, normal_f = shapiro_test(m), shapiro_test(f)
     if normal_m and normal_f and min(normal_m.p_value, normal_f.p_value) >= ALPHA:
-        equal = var_test(m, f).p_value >= ALPHA
-        result = t_test(m, f, equal_var=equal)
-        return ("student" if equal else "welch"), result.statistic, result.p_value
-    result = wilcox_test(m, f)
-    return "mann_whitney", result.statistic, result.p_value
+        variance = var_test(m, f)
+        chosen = "student" if variance.p_value >= ALPHA else "welch"
+        return Decision(normal_m, normal_f, variance, chosen)
+    return Decision(normal_m, normal_f, None, "mann_whitney")
+
+
+def then_test(m: np.ndarray, f: np.ndarray) -> tuple[str, float, float]:
+    chosen = decide(m, f).chosen
+    if chosen == "mann_whitney":
+        result = wilcox_test(m, f)
+    else:
+        result = t_test(m, f, equal_var=chosen == "student")
+    return chosen, result.statistic, result.p_value
 
 
 def feature_row(key: str, m: np.ndarray, f: np.ndarray, resamples: int) -> dict[str, object]:

@@ -3,21 +3,23 @@ name = "fbgc-workspace"
 version = "0.1.0"
 description = "Workspace root for facebook-gender-classifier"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fbgc-core", "fbgc-pipeline", "fbgc-ml"]
+dependencies = ["fbgc-core", "fbgc-pipeline", "fbgc-ml[tracking]", "fbgc-api"]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["core", "pipeline", "ml"]
+members = ["core", "pipeline", "ml", "api"]
 
 [tool.uv.sources]
 fbgc-core = { workspace = true }
 fbgc-pipeline = { workspace = true }
 fbgc-ml = { workspace = true }
+fbgc-api = { workspace = true }
 
 [dependency-groups]
 dev = [
+  "httpx2==2.16.2",
   "pytest>=8.3",
   "hypothesis>=6.120",
   "ruff>=0.8",
@@ -38,14 +40,17 @@ force-exclude = true
 select = ["E", "F", "I", "B", "UP", "SIM", "N"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["fbgc_core", "fbgc_pipeline", "fbgc_ml"]
+known-first-party = ["fbgc_core", "fbgc_pipeline", "fbgc_ml", "fbgc_api"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["pathlib.Path", "typer.Option", "typer.Argument"]
 
 [tool.pytest.ini_options]
-testpaths = ["core/tests", "pipeline/tests", "ml/tests", "tools/tests"]
-markers = ["private: needs the private data zone; never runs in CI"]
+testpaths = ["core/tests", "pipeline/tests", "ml/tests", "api/tests", "tools/tests"]
+markers = [
+  "private: needs the private data zone; never runs in CI",
+  "postgres: needs FBGC_API_TEST_DATABASE_URL (the CI database job sets it)",
+]
 addopts = "-m 'not private' --import-mode=importlib"
 pythonpath = ["tools"]
 filterwarnings = [
@@ -54,6 +59,6 @@ filterwarnings = [
 
 [tool.pyright]
 pythonVersion = "3.12"
-include = ["core/src", "pipeline/src", "ml/src", "tools"]
+include = ["core/src", "pipeline/src", "ml/src", "api/src", "tools"]
 typeCheckingMode = "standard"
 reportMissingTypeStubs = false

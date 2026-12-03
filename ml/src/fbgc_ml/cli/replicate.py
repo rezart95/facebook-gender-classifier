@@ -18,6 +18,7 @@ from fbgc_ml.cli.common import (
     commit,
     echo_json,
     ensure_private_out,
+    ensure_tracking,
     finish,
     mlflow_store,
     results_root,
@@ -116,6 +117,7 @@ def replicate(
     out: Path | None = typer.Option(None, help="Results root (default by source)."),
 ) -> None:
     """Rerun the 2019 stepwise model and compare it with the thesis."""
+    ensure_tracking(not no_mlflow)
     if source is Source.SYNTHETIC:
         run_synthetic(not no_mlflow, out)
         return

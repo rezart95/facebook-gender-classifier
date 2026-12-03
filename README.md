@@ -77,6 +77,28 @@ feature. Results go to a folder per run (`data/results/` for synthetic runs); re
 to `FBGC_PRIVATE_DIR/results` and publish only to a local database. MLflow tracking is local
 (SQLite), with usage telemetry switched off; `--no-mlflow` skips it.
 
+## API (local)
+
+```bash
+# after `fbgc load --synthetic` and `fbgc ml publish --from data/results`
+export DATABASE_URL=postgresql+psycopg://fbgc:fbgc-local-only@127.0.0.1:5433/fbgc
+export FBGC_API_REQUIRE_READONLY=false FBGC_API_ALLOWED_ORIGINS=http://localhost:4321
+uv run uvicorn fbgc_api.app:create_app --factory --workers 1 --no-access-log \
+  --log-config api/logging.json
+uv run fbgc api openapi                                # regenerate api/openapi.json, then commit it
+```
+
+`fbgc_api` reads every table once at startup into memory (restart it after a publish) and serves
+read-only JSON under `/v1`, plus three live computations (`/v1/compute/group-test`, `threshold`,
+`logit`) in a small process pool with timeouts and rate limits. `/docs` shows the schema. It
+refuses to start on mixed or unexpected participant ids, and serves private (P-ID) data only from
+a local database and only to clients on this machine: it refuses to start with
+`FBGC_API_TRUST_CLOUDFLARE` or a non-local allowed origin, and answers 403 to any request from a
+non-loopback address or carrying a proxy header (until the Part 4 launch gate). Outside local use it connects as a SELECT-only role
+(`infra/sql/api_readonly_role.sql`) and checks that the role cannot write. Its log has one line
+per request (method, route template, status, duration); uvicorn's own access line, which holds
+the client address and the query string, is always dropped.
+
 ## Documents and the R reference
 
 - [Model card](docs/model-card.md), [data card](docs/data-card.md) and

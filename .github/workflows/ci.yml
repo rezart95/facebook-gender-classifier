@@ -141,3 +141,25 @@ jobs:
           assert kinds == {"group_tests": 1, "replication": 1, "nested_cv": 9, "stability": 1}
           assert first == counts, ("the second publish changed the row counts", first, counts)
           PY
+      - name: Apply the API read-only role and a throwaway CI login
+        run: |
+          uv run python - <<'PY'
+          import os
+          import pathlib
+
+          import sqlalchemy as sa
+
+          role_sql = pathlib.Path("infra/sql/api_readonly_role.sql").read_text(encoding="utf-8")
+          engine = sa.create_engine(os.environ["DATABASE_URL"])
+          with engine.begin() as connection:
+              connection.exec_driver_sql(role_sql)
+              connection.exec_driver_sql("DROP ROLE IF EXISTS fbgc_api_ci")
+              connection.exec_driver_sql(
+                  "CREATE ROLE fbgc_api_ci LOGIN PASSWORD 'fbgc-ci-only' IN ROLE fbgc_api_read"
+              )
+          PY
+      - name: API tests on PostgreSQL as the read-only role
+        env:
+          FBGC_API_TEST_DATABASE_URL: postgresql+psycopg://fbgc_api_ci:fbgc-ci-only@localhost:5432/fbgc
+          FBGC_API_TEST_WRITER_URL: postgresql+psycopg://fbgc:fbgc-ci-only@localhost:5432/fbgc
+        run: uv run pytest -m postgres api/tests
