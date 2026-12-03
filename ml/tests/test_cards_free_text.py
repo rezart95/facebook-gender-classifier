@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from fbgc_core.catalogue import default_catalogue
-from fbgc_ml.cards.facts import ALLOWED_PHRASES, screen_free_text
+from fbgc_ml.cards.facts import ALLOWED_PHRASES, resolve_fact, screen_free_text
 from fbgc_ml.cards.placeholders import CardError, placeholders
 from fbgc_ml.cards.resolver import CardSources, load_facts
 
@@ -25,6 +25,12 @@ REFUSED = {
     "an initial and a surname": "signed by " + "M." + " Ventura",
     "a title and a surname": "signed by " + "Prof." + " Ventura",
     "an et al. citation": "after " + "Ventura" + " et al.",
+    "a phone number ending in a year": "call " + "049 827 " + "2019",
+    "a protocol number after a year": "Prot. n. " + "2019 " + "123",
+    "a surname, a name": "signed " + "Ventura," + " Mara",
+    "a name in capitals": "signed " + "Mara" + " VENTURA",
+    "a surname and an initial": "signed " + "Ventura" + " M.",
+    "a lowercase title": "signed " + "dott." + " Ventura",
 }
 
 
@@ -43,6 +49,12 @@ def test_plain_text_years_and_reviewed_phrases_pass() -> None:
         *ALLOWED_PHRASES,
     ):
         screen_free_text(text, "facts.yaml `x`")
+
+
+def test_a_long_numeric_fact_is_refused() -> None:
+    facts = {"x": {"value": 3401234567, "source": "a form"}}
+    with pytest.raises(CardError, match="facts.yaml `x`"):
+        resolve_fact(facts, "x", None)
 
 
 def test_every_committed_fact_passes_the_screen() -> None:
