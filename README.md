@@ -96,3 +96,14 @@ a local database. Outside local use it connects as a SELECT-only role
 (`infra/sql/api_readonly_role.sql`) and checks that the role cannot write. Its log has one line
 per request (method, route template, status, duration); uvicorn's own access line, which holds
 the client address and the query string, is always dropped.
+
+## Documents and the R reference
+
+- [Model card](docs/model-card.md), [data card](docs/data-card.md) and
+  [limitations and ethics](docs/limitations-and-ethics.md): rendered by
+  `uv run fbgc ml cards --source synthetic` from templates in `ml/src/fbgc_ml/cards/`, every number
+  with a footnote naming its source. While they carry the "synthetic placeholder" banner, CI checks
+  that they are current; the owner renders them from the private results.
+- `r-reference/tidy/`: the thesis analysis in plain R. `bash tools/r_tidy.sh` runs it on the
+  synthetic data in the pinned R container and compares it with the Python results; the
+  `r-reference` workflow runs it, and checks that the R fixtures have not drifted.

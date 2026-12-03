@@ -87,12 +87,16 @@ def stability_2026(population: Population, profile: Profile, jobs: int, commit: 
     return stability_record("2026", population.source, x, population.y, thesis, run)
 
 
+def population_2019(kind: SampleKind) -> str:
+    """The 2019 run's population text; it names the split, so runs.yaml can pin the split."""
+    return f"the 2019 table's training rows (set.seed(50), {kind})"
+
+
 def stability_2019(
     legacy: Legacy2019, kind: SampleKind, profile: Profile, jobs: int, commit: str
 ) -> RunResults:
     split = r_split(len(legacy.table), kind)
     x = legacy.table.loc[split.train, numeric_columns(legacy.table)].reset_index(drop=True)
     y = legacy.label[split.train].to_numpy().astype(np.int64)
-    rule = f"the 2019 table's training rows (set.seed(50), {kind})"
-    run = StabilityContext(profile, jobs, commit, rule)
+    run = StabilityContext(profile, jobs, commit, population_2019(kind))
     return stability_record("2019", "private", x, y, {t: t for t in THESIS_TERMS}, run)

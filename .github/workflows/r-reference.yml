@@ -1,0 +1,51 @@
+name: r-reference
+on:
+  push:
+    branches: [main]
+    paths:
+      - "r-reference/**"
+      - "ml/tests/r/**"
+      - "ml/tests/data/r/**"
+      - "ml/src/fbgc_ml/**"
+      - "data/synthetic/**"
+      - "data/results/**"
+      - "catalogue/**"
+      - "core/**"
+      - "uv.lock"
+      - "pyproject.toml"
+      - "tools/r_*"
+      - ".github/workflows/r-reference.yml"
+  pull_request:
+    paths:
+      - "r-reference/**"
+      - "ml/tests/r/**"
+      - "ml/tests/data/r/**"
+      - "ml/src/fbgc_ml/**"
+      - "data/synthetic/**"
+      - "data/results/**"
+      - "catalogue/**"
+      - "core/**"
+      - "uv.lock"
+      - "pyproject.toml"
+      - "tools/r_*"
+      - ".github/workflows/r-reference.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-packages
+      - name: The R fixtures have not drifted
+        run: |
+          bash tools/r_fixtures.sh --out "$RUNNER_TEMP/fixtures"
+          uv run python tools/r_fixture_drift.py "$RUNNER_TEMP/fixtures"
+      - name: The tidy R analysis agrees with the Python results
+        run: bash tools/r_tidy.sh

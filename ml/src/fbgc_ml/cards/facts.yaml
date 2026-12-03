@@ -1,0 +1,41 @@
+# Hand-entered numbers and statements the cards cite. Every entry names its source.
+# `value: null` marks an entry the owner has not supplied yet: the cards print it as pending.
+r_version:
+  value: "4.6.2"
+  source: the pinned rocker/r-ver image in tools/r_fixtures.sh
+golden_profiles:
+  value: 323
+  source: docs/extraction-golden-report.md, profiles compared
+golden_exact_rate:
+  value: 0.704
+  source: docs/extraction-golden-report.md, overall exact-match rate
+golden_median_r_low:
+  value: 0.954
+  source: docs/extraction-golden-report.md, lowest family median correlation (messages)
+golden_median_r_high:
+  value: 0.997
+  source: docs/extraction-golden-report.md, highest family median correlation (wall)
+label_agreement:
+  value: 1.0
+  source: docs/extraction-golden-report.md, gender label agreement with 2019
+label_profiles:
+  value: 342
+  source: docs/extraction-golden-report.md, profiles with a 2019 gender label
+window_months_2019:
+  value: 12
+  source: docs/extraction-golden-report.md (options faithful_12m_correct, the best match)
+window_months_theses:
+  value: 6
+  source: the 2019 theses, which describe a six-month observation window
+friend_rounding:
+  value: 10
+  source: fbgc_pipeline/anonymize/tables.py, ROUNDED_TO_TEN
+synthetic_shrinkage:
+  value: 0.25
+  source: data/synthetic/README.md (fbgc synth-data --shrinkage 0.25)
+consent_wording:
+  value: null
+  source: the repository owner, from the DPSS consent form
+launch_gate:
+  value: null
+  source: the repository owner, the launch-gate decision (parent spec rule 10)
