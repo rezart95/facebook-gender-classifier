@@ -1,7 +1,9 @@
 """The part of the snapshot the compute workers receive (pickled once per worker start).
 
-The frame holds exactly the catalogue's feature keys plus the label `y`: no ids, codes, names or
-other columns ever reach a worker.
+The frame holds exactly the catalogue's feature keys plus the label `y` as columns; it, the 2019
+split and every run's predictions are indexed by the pseudonymous pid (to align rows), so pids
+do reach a worker. No folder codes, names or other columns do, and a worker answers with
+results and counts, never rows or pids (a failure crosses as an exception class name only).
 """
 
 from __future__ import annotations

@@ -12,10 +12,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from fbgc_api.compute.cv import FIT_ERRORS, quick_cv
+from fbgc_api.compute.odds import odds_ratio
 from fbgc_api.compute.refusal import ComputeRefusalError
 from fbgc_ml.glm.fit import GlmFit
 from fbgc_ml.glm.frame import complete_rows, fit_terms
@@ -67,7 +67,7 @@ def coefficients(fit: GlmFit) -> list[dict[str, Any]]:
             "std_error": float(error[i]),
             "z": float(z[i]),
             "p_value": float(p_value[i]),
-            "odds_ratio": float(np.exp(estimate[i])),
+            "odds_ratio": odds_ratio(float(estimate[i])),
         }
         for i, term in enumerate(fit.names)
     ]

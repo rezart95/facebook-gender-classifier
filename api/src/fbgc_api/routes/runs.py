@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated
 
-import numpy as np
 from fastapi import APIRouter, Query
 from slowapi import Limiter
 
+from fbgc_api.compute.odds import odds_ratio
 from fbgc_api.errors import ERROR_RESPONSES
 from fbgc_api.routes.deps import SnapshotDep, find_run, records, run_table
 from fbgc_api.schemas.common import Items
@@ -67,7 +67,7 @@ def coefficients(run_id: str, snapshot: SnapshotDep) -> Items[CoefficientItem]:
         CoefficientItem.model_validate(
             {
                 **row,
-                "odds_ratio": None if row["estimate"] is None else float(np.exp(row["estimate"])),
+                "odds_ratio": None if row["estimate"] is None else odds_ratio(row["estimate"]),
                 "catalogue_key": catalogue_key(snapshot, str(row["feature_key"])),
             }
         )
