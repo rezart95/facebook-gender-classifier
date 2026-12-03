@@ -1,7 +1,8 @@
 """Cache headers: reads are public and validated by an ETag of the snapshot fingerprint.
 
 - GET under /v1 answering 200: `Cache-Control: public, max-age=300, s-maxage=86400,
-  stale-while-revalidate=600` and `ETag: "<fingerprint>"`; a matching If-None-Match gets 304.
+  stale-while-revalidate=600` and `ETag: "<fingerprint>"`; a matching If-None-Match on a route
+  that exists gets 304 (decided before the route runs; an unknown URL still gets its 404).
 - Everything else (compute POSTs, errors, /healthz, /readyz): `Cache-Control: no-store`.
 """
 
@@ -11,6 +12,8 @@ from collections.abc import Awaitable, Callable
 
 from starlette.requests import Request
 from starlette.responses import Response
+
+from fbgc_api.guards.routing import matched_route
 
 READ_CACHE = "public, max-age=300, s-maxage=86400, stale-while-revalidate=600"
 NO_STORE = "no-store"
@@ -34,7 +37,8 @@ async def cache_headers(
 ) -> Response:
     is_read = request.method == "GET" and request.url.path.startswith(READ_PREFIX)
     etag = current_etag(request) if is_read else None
-    if etag is not None and matches(request.headers.get("if-none-match"), etag):
+    header = request.headers.get("if-none-match")
+    if etag is not None and matches(header, etag) and matched_route(request.scope) is not None:
         return Response(status_code=304, headers={"ETag": etag, "Cache-Control": READ_CACHE})
     response = await call_next(request)
     if etag is not None and response.status_code == 200:

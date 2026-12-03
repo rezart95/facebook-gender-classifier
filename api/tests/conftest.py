@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 import sqlalchemy as sa
 
+from fbgc_api.settings import ApiSettings
 from fbgc_api.snapshot.build import build_snapshot
 from fbgc_api.snapshot.model import Snapshot
 from fbgc_api.snapshot.tables import read_tables
@@ -132,3 +133,14 @@ def snapshot(seeded_url: str) -> Snapshot:
         frames = read_tables(connection)
     engine.dispose()
     return build_snapshot(frames, "synthetic", datetime.now(UTC))
+
+
+@pytest.fixture(scope="session")
+def api_settings(seeded_url: str) -> ApiSettings:
+    return ApiSettings(
+        database_url=seeded_url,
+        require_readonly=False,
+        compute_workers=1,
+        rate_limits_enabled=False,
+        allowed_origins="https://example.org",
+    )
