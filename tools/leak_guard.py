@@ -29,7 +29,8 @@ DATA_ALLOWED = (
     "pipeline/src/fbgc_pipeline/features/faithful/data/",
 )
 R_DATA_SUFFIXES = frozenset({".rdata", ".rda", ".rds"})
-PID_FREE_PREFIXES = ("data/synthetic/", "data/results/")  # public data: no private P-ID in it
+# public data, documents and the R reference: no private P-ID in them
+PID_FREE_PREFIXES = ("data/synthetic/", "data/results/", "docs/", "r-reference/")
 ALLOWLIST_PATH = Path(__file__).with_name("leak_guard_allowlist.txt")
 WAVE_DIRS = ("wave1", "wave2")
 JUNK_NAMES = frozenset({"__MACOSX", ".DS_Store", ".directory"})
