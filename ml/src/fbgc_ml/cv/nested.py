@@ -4,7 +4,11 @@ Per outer fold: the inner search picks a grid point, the threshold maximises bal
 on the winner's inner out-of-fold probabilities, the winner is refitted on all outer training
 rows and scores the outer test rows, which never touch the search or the threshold. A model
 that selects terms (stepwise_aic) selects them once on the outer training rows; its inner loop
-refits only those terms, to set the threshold.
+refits only those terms, to set the threshold. `diagnostics` are the outer refit's (for a
+selecting model, the selection fit's); `inner_diagnostics` are the winner's counted diagnostics
+summed over its inner fits, reported as `inner.<key>`. A glm failure (`GlmError`, numpy's
+`LinAlgError`) in a fold is not swallowed: it stops the run as a `FoldError` naming the
+repetition and the fold.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ from fbgc_ml.cv.seeds import seed
 from fbgc_ml.cv.splits import inner_folds, outer_folds
 from fbgc_ml.evaluation.threshold import choose_threshold
 from fbgc_ml.explain.fold import FoldExplanation, explain_fold
+from fbgc_ml.glm.fit import GlmError
 from fbgc_ml.models.spec import ModelSpec, Params, fit_model
 
 OBJECTIVE = "balanced_accuracy"
@@ -48,10 +53,23 @@ class FoldResult:
     params: Params
     inner_log_loss: float
     diagnostics: dict[str, float]
+    inner_diagnostics: dict[str, float]
     explanation: FoldExplanation | None
 
 
+class FoldError(RuntimeError):
+    """A fit failed inside one outer fold; the message names the model, repetition and fold."""
+
+
 def outer_fold(task: OuterTask) -> FoldResult:
+    try:
+        return fit_outer_fold(task)
+    except (GlmError, np.linalg.LinAlgError) as error:
+        where = f"{task.spec.name}: repeat {task.repeat}, outer fold {task.fold}"
+        raise FoldError(f"{where}: {type(error).__name__}: {error}") from error
+
+
+def fit_outer_fold(task: OuterTask) -> FoldResult:
     spec = task.spec
     if len(spec.grid) == 0:
         raise ValueError(f"{spec.name}: empty grid")
@@ -78,6 +96,7 @@ def outer_fold(task: OuterTask) -> FoldResult:
         params=search.params,
         inner_log_loss=search.log_loss,
         diagnostics=refit.diagnostics,
+        inner_diagnostics=search.diagnostics,
         explanation=explain_fold(refit, x_test) if task.explain else None,
     )
 

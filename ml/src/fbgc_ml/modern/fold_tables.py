@@ -1,7 +1,8 @@
 """From fold results to per-row tables and per-fold metric rows.
 
 Every out-of-fold row keeps its probability (prevalence scale) and the class it got at its
-own fold's threshold. Metric rows are (metric, repeat, fold, value).
+own fold's threshold. Metric rows are (metric, repeat, fold, value). A fold's rows also carry
+its diagnostics and, as `inner.<key>`, the counted diagnostics of its inner fits.
 """
 
 from __future__ import annotations
@@ -58,6 +59,7 @@ def fold_values(result: FoldResult, rows: pd.DataFrame) -> dict[str, float]:
         if isinstance(value, Real) and not isinstance(value, bool):
             values[f"param.{name}"] = float(value)
     values.update(result.diagnostics)
+    values.update({f"inner.{key}": value for key, value in result.inner_diagnostics.items()})
     return values
 
 

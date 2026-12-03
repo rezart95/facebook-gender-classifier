@@ -5,7 +5,9 @@ weights (then predictions are prior-shifted back to the fitting rows' prevalence
 an estimator from a grid point and a seed, and which diagnostics it reports. A spec that
 `selects` (stepwise_aic) picks its terms once per outer training set; `frozen` turns the fitted
 estimator into the grid point that refits only those terms.
-Convergence warnings are counted, never silenced.
+Convergence warnings are counted, never silenced. `COUNTS` names the diagnostics that count
+events (as opposed to sizes such as `n_features`): summed over a grid point's inner fits, they
+are reported per outer fold as `inner.<key>`.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from sklearn.exceptions import ConvergenceWarning
 from fbgc_ml.models.prior import prior_shift
 
 Params = dict[str, Any]
+COUNTS = ("convergence_warnings", "terms_dropped", "glm_not_converged")
 
 
 @dataclass(frozen=True)

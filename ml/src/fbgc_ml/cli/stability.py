@@ -27,7 +27,13 @@ from fbgc_ml.modern.stability_run import stability_2019, stability_2026
 from fbgc_ml.rsample.sample import SampleKind
 from fbgc_pipeline.cli.common import ensure_outside_repo
 
-STABILITY_SUMMARY = ("bootstrap.count", "full.terms", "size.median", "reproduces_full_selection")
+STABILITY_SUMMARY = (
+    "bootstrap.count",
+    "glm_errors",
+    "full.terms",
+    "size.median",
+    "reproduces_full_selection",
+)
 
 
 def stability(

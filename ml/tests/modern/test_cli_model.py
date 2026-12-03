@@ -42,7 +42,7 @@ def test_model_and_stability_publish_twice(tmp_path: Path) -> None:
     assert len(runs) == 3 and all(r["run_id"].startswith("2026-nested_cv-synthetic-") for r in runs)
     stability = payload(invoke("stability", *common).output)
     assert stability["run_id"].startswith("2026-stability-synthetic-")
-    assert stability["bootstrap.count"] == 2.0
+    assert stability["bootstrap.count"] == 2.0 and stability["glm_errors"] == 0.0
     url = f"sqlite:///{(tmp_path / 'fbgc.sqlite').as_posix()}"
     upgrade_to_head(url)
     loaded = CliRunner().invoke(app, ["load", "--synthetic", "--database-url", url])

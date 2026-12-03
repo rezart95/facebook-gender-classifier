@@ -1,7 +1,9 @@
 """Discrimination, classification and probability metrics for M = 1, and their baselines.
 
 `spread` summarises one metric across repetitions: mean, SD and the 2.5% and 97.5%
-percentiles. It is a spread over resampled splits, not a confidence interval.
+percentiles. It is a spread over resampled splits, not a confidence interval. A repetition
+where the metric is undefined (NaN, say a calibration fit under separation) is skipped, and
+then `n_finite` says how many repetitions the spread rests on; with none, every value is NaN.
 """
 
 from __future__ import annotations
@@ -75,10 +77,16 @@ def baselines(y: np.ndarray) -> dict[str, float]:
 
 
 def spread(values: Sequence[float]) -> dict[str, float]:
+    """mean, sd, p025, p975 over the finite values; `n_finite` only when some are not."""
     array = np.asarray(values, dtype=np.float64)
-    return {
-        "mean": float(array.mean()),
-        "sd": float(array.std(ddof=1)) if len(array) > 1 else float("nan"),
-        "p025": float(np.percentile(array, 2.5)),
-        "p975": float(np.percentile(array, 97.5)),
+    finite = array[np.isfinite(array)]
+    n = len(finite)
+    out = {
+        "mean": float(finite.mean()) if n else NAN,
+        "sd": float(finite.std(ddof=1)) if n > 1 else NAN,
+        "p025": float(np.percentile(finite, 2.5)) if n else NAN,
+        "p975": float(np.percentile(finite, 97.5)) if n else NAN,
     }
+    if n < len(array):
+        out["n_finite"] = float(n)
+    return out
