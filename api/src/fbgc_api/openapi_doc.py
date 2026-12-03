@@ -1,0 +1,18 @@
+"""The OpenAPI document, as committed in api/openapi.json for the site's typed client."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from fbgc_api.app import create_app
+from fbgc_api.settings import ApiSettings
+
+
+def openapi_document() -> dict[str, Any]:
+    """Built without a database: the schema depends on the routes, not on the data."""
+    return create_app(ApiSettings(rate_limits_enabled=False)).openapi()
+
+
+def openapi_text() -> str:
+    return json.dumps(openapi_document(), indent=2, ensure_ascii=False) + "\n"

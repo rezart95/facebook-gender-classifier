@@ -21,7 +21,8 @@ needs_postgres = pytest.mark.skipif(
 
 def connect(url: str | None) -> sa.Connection:
     assert url is not None
-    return sa.create_engine(url, hide_parameters=True).connect()
+    # NullPool: closing the connection closes it (no pooled connection left open at exit).
+    return sa.create_engine(url, hide_parameters=True, poolclass=sa.NullPool).connect()
 
 
 @pytest.mark.postgres

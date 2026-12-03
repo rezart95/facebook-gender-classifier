@@ -6,7 +6,8 @@
 - a private snapshot only from a local database, with no libpq redirect variable (the 1b/2a
   rule; Part 4 replaces it with the launch-gate flag, on the owner's word only);
 - every trace has exactly the six stages `record_trace` writes, which records fake profiles only
-  (`fbgc load` refuses a trace not marked fake; the flag itself is not stored).
+  (`fbgc load` refuses a trace not marked fake; the flag itself is not stored), and every trace's
+  `profile_label` starts with `fake-`, so a real trace row is never served.
 Messages carry counts, never ids or the URL.
 """
 
@@ -25,6 +26,7 @@ from fbgc_pipeline.load.local_db import LIBPQ_REDIRECTS
 from fbgc_pipeline.load.sources import PRIVATE_ID, SYNTHETIC_ID
 
 PATTERNS = {"synthetic": SYNTHETIC_ID, "private": PRIVATE_ID}
+FAKE_LABEL = "fake-"
 TRACE_STAGES = (
     "raw_html",
     "parsed_messages",
@@ -78,3 +80,9 @@ def check_traces(traces: pd.DataFrame) -> None:
         wrong += names != list(TRACE_STAGES)
     if wrong:
         raise SnapshotError(f"{wrong} traces do not have the fake-profile trace stages")
+    unlabelled = sum(
+        not (isinstance(label, str) and label.startswith(FAKE_LABEL))
+        for label in traces["profile_label"]
+    )
+    if unlabelled:
+        raise SnapshotError(f"{unlabelled} traces are not labelled as fake profiles")

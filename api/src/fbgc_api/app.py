@@ -1,6 +1,7 @@
 """`create_app(settings)`: the FastAPI app with its lifespan, guards, error envelope and routes.
 
-Run with `uvicorn fbgc_api.app:create_app --factory --workers 1 --no-access-log`. Middleware,
+Run with `uvicorn fbgc_api.app:create_app --factory --workers 1 --no-access-log --log-config
+api/logging.json` (one log line per request; uvicorn's access line is dropped). Middleware,
 outermost first: request log, CORS, cache headers, rate limits, body limit, then the catch for
 unhandled exceptions, right outside the routes. So a 413, a 429 or a 500 still carries
 `Cache-Control: no-store` and the CORS headers, and every answer gets one log line.

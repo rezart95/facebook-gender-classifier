@@ -51,8 +51,21 @@ def test_private_data_only_from_a_local_database() -> None:
     assert "::not" not in str(caught.value)
 
 
+GOOD = [{"stage": name} for name in TRACE_STAGES]
+
+
+def traces(labels: list[object], stages: list[object]) -> pd.DataFrame:
+    return pd.DataFrame({"profile_label": labels, "stages": stages})
+
+
 def test_traces_need_the_recorder_stages() -> None:
-    good = [{"stage": name} for name in TRACE_STAGES]
-    check_traces(pd.DataFrame({"stages": [good]}))
+    check_traces(traces(["fake-01"], [GOOD]))
     with pytest.raises(SnapshotError, match="2 traces"):
-        check_traces(pd.DataFrame({"stages": [good[:3], "not a list", good]}))
+        check_traces(traces(["fake-01"] * 3, [GOOD[:3], "not a list", GOOD]))
+
+
+def test_traces_must_be_labelled_as_fake_profiles() -> None:
+    labels: list[object] = ["fake-02", "real-person", "", None, "Fake-03", "fakeprofile"]
+    with pytest.raises(SnapshotError) as caught:
+        check_traces(traces(labels, [GOOD] * len(labels)))
+    assert str(caught.value) == "5 traces are not labelled as fake profiles"

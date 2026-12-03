@@ -4,7 +4,8 @@ No client IP, no query string, no body and no pid: the route template (`/v1/part
 is logged, never the concrete path; a guard that answers before routing (a 304, a 429) still
 logs the template of the route the request would have reached. Never `exc_info` or an exception
 message either: the line is written from `finally`, so an exception still propagates to the 500
-handler untouched. Uvicorn's own access log is switched off (--no-access-log).
+handler untouched. Uvicorn's own access log is switched off (--no-access-log) and its logger
+drops every record anyway (`guards.unhandled.DropAll`).
 """
 
 from __future__ import annotations

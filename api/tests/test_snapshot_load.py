@@ -66,6 +66,12 @@ def test_a_trace_without_the_fake_stages_is_refused(seeded_url: str, tmp_path: P
         load_snapshot(settings(url))
 
 
+def test_a_trace_not_labelled_fake_is_refused(seeded_url: str, tmp_path: Path) -> None:
+    url = changed_copy(seeded_url, tmp_path, "UPDATE pipeline_traces SET profile_label = 'x'")
+    with pytest.raises(SnapshotError, match="not labelled as fake profiles"):
+        load_snapshot(settings(url))
+
+
 def test_mixed_ids_are_refused(seeded_url: str, tmp_path: Path) -> None:
     statement = "UPDATE participants SET pid = 'P' || substr(pid, 2) WHERE pid = 'S001'"
     url = changed_copy(seeded_url, tmp_path, statement)

@@ -7,6 +7,9 @@
   and a message that is itself a traceback (Starlette passes a failed lifespan's traceback as
   text) is replaced by a fixed line. It covers what still reaches the server, e.g. a failure in
   an outer middleware or at startup.
+- `DropAll`, a filter on `uvicorn.access`: uvicorn's access line holds the client IP, the
+  concrete path and the query string, so it is dropped even when `--no-access-log` is forgotten
+  (`fbgc_api.access` writes the request line instead).
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from fbgc_api.errors import internal_error_handler
 
 SERVER_LOGGER = "uvicorn.error"
+ACCESS_LOGGER = "uvicorn.access"
 TRACEBACK = "Traceback (most recent call last)"
 SUPPRESSED = "an exception occurred (traceback suppressed; see the fbgc_api log lines)"
 
@@ -54,8 +58,14 @@ class NoTraceback(logging.Filter):
         return True
 
 
+class DropAll(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return False
+
+
 def install_no_traceback() -> None:
-    """Idempotent: one filter on the server's error logger, however many apps are built."""
-    server = logging.getLogger(SERVER_LOGGER)
-    if not any(isinstance(item, NoTraceback) for item in server.filters):
-        server.addFilter(NoTraceback())
+    """Idempotent: one filter on each server logger, however many apps are built."""
+    for name, kind in ((SERVER_LOGGER, NoTraceback), (ACCESS_LOGGER, DropAll)):
+        logger = logging.getLogger(name)
+        if not any(isinstance(item, kind) for item in logger.filters):
+            logger.addFilter(kind())
