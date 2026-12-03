@@ -25,7 +25,9 @@ def a_run() -> dict:
 
 def tables() -> dict[str, pd.DataFrame]:
     return {
-        "metrics": pd.DataFrame({"metric": ["auc"], "fold": [None], "value": [0.7]}),
+        "metrics": pd.DataFrame(
+            {"metric": ["auc"], "repeat": [None], "fold": [None], "value": [0.7]}
+        ),
         "thresholds": pd.DataFrame(
             {"threshold": [0.5], "tp": [3], "fp": [5], "tn": [44], "fn": [10]}
         ),

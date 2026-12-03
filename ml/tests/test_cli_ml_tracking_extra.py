@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 from fbgc_pipeline.cli import app
 
 
-@pytest.mark.parametrize("command", [["group-tests"], ["replicate"]])
+@pytest.mark.parametrize("command", [["group-tests"], ["replicate"], ["model"], ["stability"]])
 def test_a_missing_extra_stops_before_any_work(
     command: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

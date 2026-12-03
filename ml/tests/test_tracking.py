@@ -25,6 +25,7 @@ def a_run() -> RunResults:
     metrics = pd.DataFrame(
         {
             "metric": ["s1_1.student.t", "fold.metric", "nan.metric"],
+            "repeat": [None, 0, None],
             "fold": [None, 3, None],
             "value": [-5.3, 0.7, float("nan")],
         }

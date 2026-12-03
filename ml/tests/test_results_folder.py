@@ -28,7 +28,12 @@ def a_run(params: dict | None = None) -> dict:
 def tables() -> dict[str, pd.DataFrame]:
     return {
         "metrics": pd.DataFrame(
-            {"metric": ["accuracy", "auc"], "fold": [None, 1], "value": [0.8, 0.7]}
+            {
+                "metric": ["accuracy", "auc"],
+                "repeat": [None, 0],
+                "fold": [None, 1],
+                "value": [0.8, 0.7],
+            }
         ),
         "coefficients": pd.DataFrame(
             {
@@ -50,7 +55,9 @@ def tables() -> dict[str, pd.DataFrame]:
         "thresholds": pd.DataFrame(
             {"threshold": [0.5], "tp": [3], "fp": [5], "tn": [44], "fn": [10]}
         ),
-        "predictions": pd.DataFrame({"pid": ["S001"], "fold": [None], "probability": [0.2]}),
+        "predictions": pd.DataFrame(
+            {"pid": ["S001"], "repeat": [0], "fold": [None], "probability": [0.2]}
+        ),
     }
 
 

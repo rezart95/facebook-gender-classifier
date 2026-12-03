@@ -138,6 +138,7 @@ def replicate(
 
 def metric_frame(metrics: dict[str, float]) -> pd.DataFrame:
     rows = [
-        {"metric": name, "fold": None, "value": float(value)} for name, value in metrics.items()
+        {"metric": name, "repeat": None, "fold": None, "value": float(value)}
+        for name, value in metrics.items()
     ]
-    return pd.DataFrame(rows, columns=["metric", "fold", "value"])
+    return pd.DataFrame(rows, columns=["metric", "repeat", "fold", "value"])

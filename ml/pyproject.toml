@@ -6,9 +6,11 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "fbgc-core",
   "fbgc-pipeline",
+  "lightgbm==4.7.0",
   "numpy>=2.0",
   "pandas>=2.2",
   "pyarrow>=18",
+  "scikit-learn==1.9.1",
   "scipy>=1.14",
   "sqlalchemy>=2.0",
   "typer>=0.15",

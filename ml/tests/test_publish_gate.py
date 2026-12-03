@@ -31,7 +31,9 @@ def results(source: str, pids: list[str], seed: int = 50, split: bool = True) ->
         commit="abc",
     )
     tables = {
-        "predictions": pd.DataFrame({"pid": pids, "fold": [None] * len(pids), "probability": 0.3})
+        "predictions": pd.DataFrame(
+            {"pid": pids, "repeat": 0, "fold": [None] * len(pids), "probability": 0.3}
+        )
     }
     if split:
         tables["split_2019"] = pd.DataFrame({"pid": pids, "split": ["test"] * len(pids)})
@@ -109,7 +111,9 @@ def test_two_runs_carrying_split_2019_are_refused_before_any_write(tmp_path: Pat
 
 def test_the_committed_synthetic_results_carry_one_split_and_publish(tmp_path: Path) -> None:
     runs = [read_results(folder) for folder in run_folders(REPO / "data" / "results")]
-    assert len(runs) == 2 and sum("split_2019" in run.tables for run in runs) == 1
+    assert len(runs) == 12 and sum("split_2019" in run.tables for run in runs) == 1
+    kinds = sorted(str(run.run["kind"]) for run in runs)
+    assert kinds == sorted(["group_tests", "replication", "stability", *["nested_cv"] * 9])
     url = database(tmp_path)
     first = publish_runs(url, runs)
-    assert publish_runs(url, runs) == first and run_count(url) == 2
+    assert publish_runs(url, runs) == first and run_count(url) == 12

@@ -11,10 +11,13 @@ import pandas as pd
 
 from fbgc_core.db.models import (
     Base,
+    CalibrationBin,
+    FeatureImportance,
     GroupTest,
     ModelCoefficient,
     ModelMetric,
     ModelThreshold,
+    PermutationScore,
     Prediction,
     ScaleCorrelation,
     StepwiseStep,
@@ -29,6 +32,9 @@ TABLE_MODELS: dict[str, type[Base]] = {
     "predictions": Prediction,
     "group_tests": GroupTest,
     "correlations": ScaleCorrelation,
+    "calibration": CalibrationBin,
+    "importance": FeatureImportance,
+    "permutation": PermutationScore,
 }
 
 REQUIRED = {"metrics": "value", "predictions": "probability"}  # a NaN there is not stored
@@ -57,6 +63,7 @@ def run_row(results: RunResults) -> dict[str, Any]:
     return {
         "run_id": results.run_id,
         "era": run["era"],
+        "kind": run["kind"],
         "model_type": run["model_type"],
         "params": run["params"],
         "cv_scheme": run["cv_scheme"],
