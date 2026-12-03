@@ -1,6 +1,9 @@
 """The loop a compute worker process runs: receive (job, payload), answer (status, value).
 
-The worker gets the snapshot's arrays once, as its start argument. Answers:
+The worker gets the snapshot's arrays once, as its start argument, and imports the jobs (scipy,
+the glm stack) before it sends READY with the job names: the pool waits for READY outside every
+job's timeout, so a new or respawned worker's cold import never counts against its first job
+(the 2 s threshold timeout could otherwise kill cold workers in a loop). Answers:
 - ("ok", result dict);
 - ("refused", (code, message, details)) for a `ComputeRefusalError`;
 - ("failed", exception class name) for anything else (no message: it could hold data).
@@ -10,10 +13,15 @@ The worker gets the snapshot's arrays once, as its start argument. Answers:
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable, Mapping
 from multiprocessing.connection import Connection
 from typing import Any
 
+from fbgc_api.compute.refusal import ComputeRefusalError
+
 READY = "ready"
+Job = Callable[[Any, dict[str, Any]], dict[str, Any]]
+Answer = tuple[str, Any]
 
 
 def child_end(connection: Connection) -> Any:
@@ -45,12 +53,9 @@ if sys.platform == "win32":
             return PipeConnection, (popen.duplicate_for_child(self.handle),)
 
 
-def answer(name: str, data: Any, payload: dict[str, Any]) -> tuple[str, Any]:
-    from fbgc_api.compute.jobs import JOBS
-    from fbgc_api.compute.refusal import ComputeRefusalError
-
+def answer(jobs: Mapping[str, Job], name: str, data: Any, payload: dict[str, Any]) -> Answer:
     try:
-        return "ok", JOBS[name](data, payload)
+        return "ok", jobs[name](data, payload)
     except ComputeRefusalError as refusal:
         return "refused", (refusal.code, refusal.message, refusal.details)
     except Exception as error:  # reported by class name only
@@ -58,7 +63,9 @@ def answer(name: str, data: Any, payload: dict[str, Any]) -> tuple[str, Any]:
 
 
 def worker_main(connection: Connection, data: Any) -> None:
-    connection.send((READY, None))
+    from fbgc_api.compute.jobs import JOBS  # heavy: before READY, so outside any job's timeout
+
+    connection.send((READY, sorted(JOBS)))
     while True:
         try:
             message = connection.recv()
@@ -67,4 +74,4 @@ def worker_main(connection: Connection, data: Any) -> None:
         if message is None:
             return
         name, payload = message
-        connection.send(answer(name, data, payload))
+        connection.send(answer(JOBS, name, data, payload))
