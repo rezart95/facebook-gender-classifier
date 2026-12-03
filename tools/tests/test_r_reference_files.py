@@ -52,3 +52,10 @@ def test_the_workflow_runs_both_checks_with_read_only_rights() -> None:
     assert 'uv run python tools/r_fixture_drift.py "$RUNNER_TEMP/fixtures"' in text
     assert "run: bash tools/r_tidy.sh" in text
     assert text.count('- "r-reference/**"') == 2  # push and pull_request paths
+
+
+def test_the_workflow_has_a_timeout_and_watches_the_locked_environment() -> None:
+    text = (REPO / ".github" / "workflows" / "r-reference.yml").read_text(encoding="utf-8")
+    assert "    timeout-minutes: " in text
+    for path in ("uv.lock", "pyproject.toml", "core/**"):
+        assert text.count(f'- "{path}"') == 2, path  # push and pull_request paths
