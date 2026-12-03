@@ -15,7 +15,15 @@ from fbgc_api.snapshot.errors import SnapshotError
 from fbgc_api.snapshot.load import load_snapshot
 
 LOOPBACK = ("127.0.0.1", 50000)
-PROXY_HEADERS = ("cf-connecting-ip", "x-forwarded-for", "forwarded", "x-real-ip")
+PROXY_HEADERS = (
+    "cf-connecting-ip",
+    "x-forwarded-for",
+    "forwarded",
+    "x-real-ip",
+    "x-forwarded-host",
+    "via",
+    "true-client-ip",
+)
 TO_PRIVATE = (
     "UPDATE participants SET pid = 'P' || substr(pid, 2)",
     "UPDATE feature_values SET pid = 'P' || substr(pid, 2)",

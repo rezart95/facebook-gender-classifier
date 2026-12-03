@@ -2,7 +2,7 @@
 
 When FBGC_API_DATA_SOURCE is `private` (or a private snapshot is loaded), every request is
 refused with 403 `local_only` unless its client is a loopback address (127.0.0.0/8 or ::1) and
-it carries no proxy header (`cf-connecting-ip`, `x-forwarded-for`, `forwarded`, `x-real-ip`): a
+it carries no proxy header (PROXY_HEADERS: `cf-connecting-ip`, `x-forwarded-for`, `via`, ...): a
 reverse proxy or a tunnel on this machine connects from loopback but names the real client in
 such a header. Synthetic snapshots are unaffected. The startup side (no `trust_cloudflare`, local
 CORS origins only) is `check_private_clients` in `snapshot/guards.py`. Part 4 replaces both with
@@ -17,7 +17,19 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from fbgc_api.errors import error_response
 
-PROXY_HEADERS = frozenset({b"cf-connecting-ip", b"x-forwarded-for", b"forwarded", b"x-real-ip"})
+PROXY_HEADERS = frozenset(
+    {
+        b"cf-connecting-ip",
+        b"x-forwarded-for",
+        b"forwarded",
+        b"x-real-ip",
+        b"x-forwarded-host",
+        b"x-forwarded-proto",
+        b"via",
+        b"true-client-ip",
+        b"x-client-ip",
+    }
+)
 MESSAGE = "private data is served to local clients only before launch"
 
 
@@ -44,8 +56,14 @@ class LocalClientsOnly:
         return self.data_source == "private" or getattr(snapshot, "source", None) == "private"
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http" and self.serves_private(scope) and not is_local_request(scope):
+        kind = scope["type"]
+        guarded = kind in ("http", "websocket") and self.serves_private(scope)
+        if guarded and not is_local_request(scope):
+            if kind == "websocket":  # policy violation, before the app sees the socket
+                await send({"type": "websocket.close", "code": 1008})
+                return
             headers = {"Cache-Control": "no-store"}
-            await error_response(403, "local_only", MESSAGE, headers=headers)(scope, receive, send)
+            refusal = error_response(403, "local_only", MESSAGE, headers=headers)
+            await refusal(scope, receive, send)
             return
         await self.app(scope, receive, send)
