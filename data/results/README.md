@@ -25,6 +25,17 @@ One folder per run, named by its run id (`<era>-<kind>-<source>-<hash>`, determi
   (the final refit, for interpretation) and, on the `all` set, `permutation`.
 - `2026-stability-synthetic-*`: bootstrap-stepwise selection frequencies (20 resamples).
 
+The light profile's 100-candidate cap (catalogue order) means `stepwise_aic` on `all` only ever
+reaches the first 100 columns, all of them Facebook features: its result equals the `facebook`
+run and must not be read as an ablation (adding the survey scales). The light stability run
+likewise never offers the survey scales to `step()`. The full profile (private runs) has no cap.
+
+Diagnostics: per-fold rows carry the inner loop's counts as `inner.<diagnostic>` (summed over
+the winning grid point's inner fits, e.g. `inner.convergence_warnings`). An overall
+`<metric>.n_finite` row appears only when some repetition was not finite (its absence means all
+were); the summary statistics then use the finite repetitions. Stability runs report
+`glm_errors`, the resamples whose fit failed (frequencies use the resamples that finished).
+
 The `nlp` feature set has no features until part 1c lands, so it has no runs.
 
 Regenerate (no MLflow, so `mlflow_run_id` stays empty; the light profile takes about 47 minutes

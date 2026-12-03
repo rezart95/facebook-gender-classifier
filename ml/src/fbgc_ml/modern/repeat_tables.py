@@ -1,6 +1,7 @@
 """Per-repetition metrics (pooled out-of-fold), the overall spread, calibration, thresholds.
 
-Overall rows have neither repeat nor fold and are named `<metric>.mean|sd|p025|p975`.
+Overall rows have neither repeat nor fold and are named `<metric>.mean|sd|p025|p975`, plus
+`<metric>.n_finite` when some repetition left the metric undefined (see `spread`).
 The threshold table counts every person once per repetition (counts summed over repeats).
 """
 

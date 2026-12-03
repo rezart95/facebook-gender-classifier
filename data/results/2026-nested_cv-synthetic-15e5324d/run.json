@@ -1,9 +1,9 @@
 {
-  "created_at": "2026-12-02T21:52:26+00:00",
+  "created_at": "2026-12-03T15:02:53+00:00",
   "cv_scheme": "repeated stratified nested CV 3x5, inner 5; threshold max balanced accuracy on inner OOF",
   "era": "2026",
   "fingerprint": "368bac31f7bcdd46338d202827e4489fbef0a453200af7f9ddfa9842fb431c13",
-  "git_commit": "0a2748eb4503dca5ef27080d9e63c5924031b2bd",
+  "git_commit": "93c08bd3fe0c476c5d063adf8d0fa9241bd529b2",
   "kind": "nested_cv",
   "mlflow_run_id": null,
   "model_type": "stepwise_aic",
