@@ -3,8 +3,8 @@
 A placeholder is `{{source:argument}}` or `{{source:argument|format}}`, for example
 `{{thesis:CONFUSION.0.42.tp}}` or `{{metric:replication_2026:test.accuracy_at_0.42|pct1}}`.
 It sits on one line. Formats: `int`, `f0`..`f6` (decimals), `pct0`..`pct6` (times 100, with a
-% sign); without one, a whole number prints as an integer and anything else with 4 significant
-digits.
+% sign), `yesno` (no for zero, yes above zero; never negative); without one, a whole number
+prints as an integer and anything else with 4 significant digits.
 
 No number may sit in a template outside a placeholder. Allowed, and only these: the years in
 YEARS (not followed by a % sign), the section signs in SECTIONS, the milestone names in
@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 PLACEHOLDER = re.compile(r"\{\{([a-z0-9_]+):([^{}|\n]+?)(?:\|([a-z0-9]+))?\}\}")
-FORMAT = re.compile(r"(int|f[0-6]|pct[0-6])")
+FORMAT = re.compile(r"(int|f[0-6]|pct[0-6]|yesno)")
 YEARS = (2015, 2017, 2019, 2026)  # every year the templates name
 SECTIONS = ("3.4",)  # every section sign the templates use
 MILESTONES = ("2b",)  # every milestone name the templates use
@@ -92,6 +92,10 @@ def format_value(value: float | int | str, fmt: str | None) -> str:
         raise CardError(f"{number!r} is not a finite number")
     if fmt is None:
         return f"{int(number)}" if number.is_integer() else f"{number:.4g}"
+    if fmt == "yesno":
+        if number < 0:
+            raise CardError(f"{number!r} is negative: not a yes or no")
+        return "yes" if number > 0 else "no"
     if fmt == "int":
         if not number.is_integer():
             raise CardError(f"{number!r} is not a whole number")

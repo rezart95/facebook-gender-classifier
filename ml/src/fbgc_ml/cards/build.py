@@ -15,7 +15,7 @@ from fbgc_ml.cards.resolver import CardSources
 
 CARDS = ("model-card.md", "data-card.md", "limitations-and-ethics.md")
 TEMPLATES = Path(__file__).with_name("templates")
-RUN_SOURCES = ("metric", "m2026", "agree")  # placeholder sources that read a run
+RUN_SOURCES = ("metric", "m2026", "agree", "param")  # placeholder sources that read a run
 
 
 def template(name: str) -> str:

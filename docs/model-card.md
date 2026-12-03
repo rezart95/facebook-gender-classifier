@@ -77,12 +77,14 @@ its model by hand, through the hand-built start marked `#NO` in `stepwise.R`.
 ## What was wrong with the 2019 model
 
 The table measures the first three flaws below; the last is a labelling fact and is not in it.
+Whether any training row was fitted that close to zero or one is shown as yes or no, not as a
+share: a share of the training rows would give away how many people that is.
 
 | Measure | Thesis | 2019 table | 2026 features |
 |---|---:|---:|---:|
 | Largest \|estimate\| | 1633.6[^34] | n/a in the synthetic render[^26] | 140.5[^35] |
 | Largest standard error | 481.7[^36] | n/a in the synthetic render[^26] | 948.5[^37] |
-| Share of training rows fitted near zero or one | - | n/a in the synthetic render[^26] | 1.9%[^38] |
+| Any training row fitted within one in a million of zero or one | - | n/a in the synthetic render[^26] | yes[^38] |
 | Threshold chosen by cross-validation on training rows | - | n/a in the synthetic render[^26] | 0.71[^39] |
 | Test accuracy at that threshold | - | n/a in the synthetic render[^26] | 72.3%[^40] |
 | M in the scored test set | 13[^41] | n/a in the synthetic render[^26] | 18[^9] |
@@ -107,21 +109,24 @@ The table measures the first three flaws below; the last is a labelling fact and
 Point values are means across the cross-validation repetitions (2b). A range runs from the
 `p025` to the `p975` percentile point of the repetitions (two and a half percent in each tail): a
 spread across repetitions, not a confidence interval. All values are out-of-fold.
-2b runs the permutation test only for the elastic-net logit and LightGBM on all features.
+2b runs the permutation test only for the elastic-net logit and LightGBM on all features. The
+table gives each run's number of repetitions and, beside each permutation p, the number of
+label permutations B. With B permutations the smallest p the test can give is one divided by
+(B plus one), so a p at that floor says only that no permutation reached the observed ROC-AUC.
 
-| Model | ROC-AUC (spread) | PR-AUC (baseline) | Balanced accuracy | Brier skill | Calibration slope | Permutation p |
-|---|---:|---:|---:|---:|---:|---:|
-| Elastic-net logit | 0.601[^47] (0.599[^48]-0.602[^49]) | 0.293[^50] (0.212[^51]) | 0.556[^52] | -0.007[^53] | 0.44[^54] | 0.048[^55] |
-| LightGBM | 0.629[^56] (0.620[^57]-0.640[^58]) | 0.365[^59] (0.212[^60]) | 0.606[^61] | 0.017[^62] | 0.58[^63] | 0.048[^64] |
-| Stepwise AIC | 0.620[^65] (0.577[^66]-0.673[^67]) | 0.299[^68] (0.212[^69]) | 0.584[^70] | -0.346[^71] | 0.11[^72] | not run |
+| Model | Repetitions | ROC-AUC (spread) | PR-AUC (baseline) | Balanced accuracy | Brier skill | Calibration slope | Permutation p (permutations) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Elastic-net logit | 3[^47] | 0.601[^48] (0.599[^49]-0.602[^50]) | 0.293[^51] (0.212[^52]) | 0.556[^53] | -0.007[^54] | 0.44[^55] | 0.048[^56] (20[^57]) |
+| LightGBM | 3[^58] | 0.629[^59] (0.620[^60]-0.640[^61]) | 0.365[^62] (0.212[^63]) | 0.606[^64] | 0.017[^65] | 0.58[^66] | 0.048[^67] (20[^68]) |
+| Stepwise AIC | 3[^69] | 0.620[^70] (0.577[^71]-0.673[^72]) | 0.299[^73] (0.212[^74]) | 0.584[^75] | -0.346[^76] | 0.11[^77] | not run |
 
 Which families carry the signal (ROC-AUC by feature set):
 
 | Model | Facebook | Survey | All |
 |---|---:|---:|---:|
-| Elastic-net logit | 0.622[^73] | 0.488[^74] | 0.601[^47] |
-| LightGBM | 0.629[^75] | 0.536[^76] | 0.629[^56] |
-| Stepwise AIC | 0.620[^77] | 0.557[^78] | 0.620[^65] |
+| Elastic-net logit | 0.622[^78] | 0.488[^79] | 0.601[^48] |
+| LightGBM | 0.629[^80] | 0.536[^81] | 0.629[^59] |
+| Stepwise AIC | 0.620[^82] | 0.557[^83] | 0.620[^70] |
 
 In the light profile (the synthetic placeholder) stepwise AIC searches a capped candidate pool, so
 its "All" and "Facebook" cells are one result, not an ablation.
@@ -130,8 +135,8 @@ How stable the 2019 selection was (`step()` on bootstrap resamples):
 
 | Data | Resamples | Median model size | Resamples reproducing the full-data selection | Resamples whose fit failed |
 |---|---:|---:|---:|---:|
-| 2026 features | 20[^79] | 41[^80] | 0[^81] | 0[^82] |
-| 2019 table | n/a in the synthetic render[^83] | n/a in the synthetic render[^83] | n/a in the synthetic render[^83] | n/a in the synthetic render[^83] |
+| 2026 features | 20[^84] | 41[^85] | 0[^86] | 0[^87] |
+| 2019 table | n/a in the synthetic render[^88] | n/a in the synthetic render[^88] | n/a in the synthetic render[^88] | n/a in the synthetic render[^88] |
 
 ## Limitations and ethics
 
@@ -179,7 +184,7 @@ number from this card.
 [^35]: run `2026-replication-synthetic-af70be22`, metric `separation.max_abs_estimate`
 [^36]: derived: the largest standard error among the coefficients of thesis COEFFICIENTS
 [^37]: run `2026-replication-synthetic-af70be22`, metric `separation.max_std_error`
-[^38]: run `2026-replication-synthetic-af70be22`, metric `separation.share_fitted_extreme`
+[^38]: run `2026-replication-synthetic-af70be22`, metric `separation.share_fitted_extreme` (shown only as whether it is above zero)
 [^39]: run `2026-replication-synthetic-af70be22`, metric `cv.threshold`
 [^40]: run `2026-replication-synthetic-af70be22`, metric `cv.test_accuracy`
 [^41]: derived: fn + tp (thesis CONFUSION)
@@ -188,43 +193,48 @@ number from this card.
 [^44]: thesis constant `COEFFICIENTS.msg_freq_ore.04.2` (fbgc_ml/replication/thesis.py)
 [^45]: derived: 1 / (fn + tp), the sensitivity one man moves (thesis CONFUSION)
 [^46]: derived: (tn + tp) - (tn + fp) at 0.42, the model's lead over always-F (thesis CONFUSION)
-[^47]: run `2026-nested_cv-synthetic-774c7789`, metric `roc_auc.mean`
-[^48]: run `2026-nested_cv-synthetic-774c7789`, metric `roc_auc.p025`
-[^49]: run `2026-nested_cv-synthetic-774c7789`, metric `roc_auc.p975`
-[^50]: run `2026-nested_cv-synthetic-774c7789`, metric `pr_auc.mean`
-[^51]: run `2026-nested_cv-synthetic-774c7789`, metric `baseline.pr_auc`
-[^52]: run `2026-nested_cv-synthetic-774c7789`, metric `balanced_accuracy.mean`
-[^53]: run `2026-nested_cv-synthetic-774c7789`, metric `brier_skill.mean`
-[^54]: run `2026-nested_cv-synthetic-774c7789`, metric `calibration.slope.mean`
-[^55]: run `2026-nested_cv-synthetic-774c7789`, metric `permutation.roc_auc.p`
-[^56]: run `2026-nested_cv-synthetic-a886f369`, metric `roc_auc.mean`
-[^57]: run `2026-nested_cv-synthetic-a886f369`, metric `roc_auc.p025`
-[^58]: run `2026-nested_cv-synthetic-a886f369`, metric `roc_auc.p975`
-[^59]: run `2026-nested_cv-synthetic-a886f369`, metric `pr_auc.mean`
-[^60]: run `2026-nested_cv-synthetic-a886f369`, metric `baseline.pr_auc`
-[^61]: run `2026-nested_cv-synthetic-a886f369`, metric `balanced_accuracy.mean`
-[^62]: run `2026-nested_cv-synthetic-a886f369`, metric `brier_skill.mean`
-[^63]: run `2026-nested_cv-synthetic-a886f369`, metric `calibration.slope.mean`
-[^64]: run `2026-nested_cv-synthetic-a886f369`, metric `permutation.roc_auc.p`
-[^65]: run `2026-nested_cv-synthetic-197c8e51`, metric `roc_auc.mean`
-[^66]: run `2026-nested_cv-synthetic-197c8e51`, metric `roc_auc.p025`
-[^67]: run `2026-nested_cv-synthetic-197c8e51`, metric `roc_auc.p975`
-[^68]: run `2026-nested_cv-synthetic-197c8e51`, metric `pr_auc.mean`
-[^69]: run `2026-nested_cv-synthetic-197c8e51`, metric `baseline.pr_auc`
-[^70]: run `2026-nested_cv-synthetic-197c8e51`, metric `balanced_accuracy.mean`
-[^71]: run `2026-nested_cv-synthetic-197c8e51`, metric `brier_skill.mean`
-[^72]: run `2026-nested_cv-synthetic-197c8e51`, metric `calibration.slope.mean`
-[^73]: run `2026-nested_cv-synthetic-cbcadb83`, metric `roc_auc.mean`
-[^74]: run `2026-nested_cv-synthetic-2247fa14`, metric `roc_auc.mean`
-[^75]: run `2026-nested_cv-synthetic-fc2af302`, metric `roc_auc.mean`
-[^76]: run `2026-nested_cv-synthetic-4cc56477`, metric `roc_auc.mean`
-[^77]: run `2026-nested_cv-synthetic-15e5324d`, metric `roc_auc.mean`
-[^78]: run `2026-nested_cv-synthetic-4c8f2c03`, metric `roc_auc.mean`
-[^79]: run `2026-stability-synthetic-f0da38ec`, metric `bootstrap.count`
-[^80]: run `2026-stability-synthetic-f0da38ec`, metric `size.median`
-[^81]: run `2026-stability-synthetic-f0da38ec`, metric `reproduces_full_selection`
-[^82]: run `2026-stability-synthetic-f0da38ec`, metric `glm_errors`
-[^83]: runs.yaml: no stability_2019 run among the synthetic results
+[^47]: run `2026-nested_cv-synthetic-774c7789`, run.json `params.repetitions`
+[^48]: run `2026-nested_cv-synthetic-774c7789`, metric `roc_auc.mean`
+[^49]: run `2026-nested_cv-synthetic-774c7789`, metric `roc_auc.p025`
+[^50]: run `2026-nested_cv-synthetic-774c7789`, metric `roc_auc.p975`
+[^51]: run `2026-nested_cv-synthetic-774c7789`, metric `pr_auc.mean`
+[^52]: run `2026-nested_cv-synthetic-774c7789`, metric `baseline.pr_auc`
+[^53]: run `2026-nested_cv-synthetic-774c7789`, metric `balanced_accuracy.mean`
+[^54]: run `2026-nested_cv-synthetic-774c7789`, metric `brier_skill.mean`
+[^55]: run `2026-nested_cv-synthetic-774c7789`, metric `calibration.slope.mean`
+[^56]: run `2026-nested_cv-synthetic-774c7789`, metric `permutation.roc_auc.p`
+[^57]: run `2026-nested_cv-synthetic-774c7789`, metric `permutation.count`
+[^58]: run `2026-nested_cv-synthetic-a886f369`, run.json `params.repetitions`
+[^59]: run `2026-nested_cv-synthetic-a886f369`, metric `roc_auc.mean`
+[^60]: run `2026-nested_cv-synthetic-a886f369`, metric `roc_auc.p025`
+[^61]: run `2026-nested_cv-synthetic-a886f369`, metric `roc_auc.p975`
+[^62]: run `2026-nested_cv-synthetic-a886f369`, metric `pr_auc.mean`
+[^63]: run `2026-nested_cv-synthetic-a886f369`, metric `baseline.pr_auc`
+[^64]: run `2026-nested_cv-synthetic-a886f369`, metric `balanced_accuracy.mean`
+[^65]: run `2026-nested_cv-synthetic-a886f369`, metric `brier_skill.mean`
+[^66]: run `2026-nested_cv-synthetic-a886f369`, metric `calibration.slope.mean`
+[^67]: run `2026-nested_cv-synthetic-a886f369`, metric `permutation.roc_auc.p`
+[^68]: run `2026-nested_cv-synthetic-a886f369`, metric `permutation.count`
+[^69]: run `2026-nested_cv-synthetic-197c8e51`, run.json `params.repetitions`
+[^70]: run `2026-nested_cv-synthetic-197c8e51`, metric `roc_auc.mean`
+[^71]: run `2026-nested_cv-synthetic-197c8e51`, metric `roc_auc.p025`
+[^72]: run `2026-nested_cv-synthetic-197c8e51`, metric `roc_auc.p975`
+[^73]: run `2026-nested_cv-synthetic-197c8e51`, metric `pr_auc.mean`
+[^74]: run `2026-nested_cv-synthetic-197c8e51`, metric `baseline.pr_auc`
+[^75]: run `2026-nested_cv-synthetic-197c8e51`, metric `balanced_accuracy.mean`
+[^76]: run `2026-nested_cv-synthetic-197c8e51`, metric `brier_skill.mean`
+[^77]: run `2026-nested_cv-synthetic-197c8e51`, metric `calibration.slope.mean`
+[^78]: run `2026-nested_cv-synthetic-cbcadb83`, metric `roc_auc.mean`
+[^79]: run `2026-nested_cv-synthetic-2247fa14`, metric `roc_auc.mean`
+[^80]: run `2026-nested_cv-synthetic-fc2af302`, metric `roc_auc.mean`
+[^81]: run `2026-nested_cv-synthetic-4cc56477`, metric `roc_auc.mean`
+[^82]: run `2026-nested_cv-synthetic-15e5324d`, metric `roc_auc.mean`
+[^83]: run `2026-nested_cv-synthetic-4c8f2c03`, metric `roc_auc.mean`
+[^84]: run `2026-stability-synthetic-f0da38ec`, metric `bootstrap.count`
+[^85]: run `2026-stability-synthetic-f0da38ec`, metric `size.median`
+[^86]: run `2026-stability-synthetic-f0da38ec`, metric `reproduces_full_selection`
+[^87]: run `2026-stability-synthetic-f0da38ec`, metric `glm_errors`
+[^88]: runs.yaml: no stability_2019 run among the synthetic results
 
 Runs used:
 

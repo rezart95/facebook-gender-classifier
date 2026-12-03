@@ -27,6 +27,7 @@ NESTED_CV_ROWS = {
     "calibration_intercept": "calibration.intercept.mean",
     "calibration_slope": "calibration.slope.mean",
     "permutation_p": "permutation.roc_auc.p",
+    "permutations": "permutation.count",
     "population": "population.n",
     "population_m": "population.n_m",
 }

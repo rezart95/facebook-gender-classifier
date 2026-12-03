@@ -1,10 +1,11 @@
 """Resolve one placeholder to its text and source note, from every source the cards cite.
 
-thesis / code (constants), fact (facts.yaml), metric (a run of record), m2026 (a 2b row via
-sources_2026), agree (yes or no: a run value reproduces a thesis one), catalogue (feature counts),
-people (participant counts, never below 5), calc (arithmetic on the thesis constants). Every
-value that counts participants is returned with `count=`, and with `complement=` (the total minus
-the count) where a total is shown, so the renderer refuses either below the smallest cell.
+thesis / code (constants), fact (facts.yaml, screened free text), metric (a run of record),
+param (a resampling size from a run's run.json), m2026 (a 2b row via sources_2026), agree
+(yes or no: a run value reproduces a thesis one), catalogue (feature counts), people
+(participant counts, never below 5), calc (arithmetic on the thesis constants). Every value
+that counts participants is returned with `count=`, and with `complement=` (the total minus the
+count) where a total is shown, so the renderer refuses either below the smallest cell.
 """
 
 from __future__ import annotations
@@ -19,11 +20,18 @@ from fbgc_core.catalogue_model import Catalogue
 from fbgc_ml.cards.agree import parse, reproduced
 from fbgc_ml.cards.constants import code_value, thesis_value
 from fbgc_ml.cards.derived import calculate
+from fbgc_ml.cards.facts import NOT_SUPPLIED, resolve_fact
 from fbgc_ml.cards.features import feature_count
-from fbgc_ml.cards.guards_2026 import GLM_ERRORS, absent_glm_errors, check_all_finite
+from fbgc_ml.cards.guards_2026 import (
+    GLM_ERRORS,
+    absent_glm_errors,
+    check_all_finite,
+    check_share_shown_as_flag,
+)
 from fbgc_ml.cards.people import count_people
 from fbgc_ml.cards.placeholders import CardError, Placeholder, format_value
 from fbgc_ml.cards.render import Resolved
+from fbgc_ml.cards.run_params import run_param
 from fbgc_ml.cards.runs import Run
 from fbgc_ml.cards.safety import check_cell
 from fbgc_ml.cards.sources_2026 import (
@@ -34,7 +42,7 @@ from fbgc_ml.cards.sources_2026 import (
     metric_name,
 )
 
-NOT_SUPPLIED = "to be supplied by the owner"
+__all__ = ["NOT_SUPPLIED", "SYNTHETIC_NA", "CardSources", "load_facts"]
 SYNTHETIC_NA = "n/a in the synthetic render"
 
 
@@ -67,7 +75,9 @@ class CardSources:
         if kind == "calc":
             return self.number(*calculate(argument), fmt)
         if kind == "fact":
-            return self.fact(argument, fmt)
+            return resolve_fact(self.facts, argument, fmt)
+        if kind == "param":
+            return self.param(argument, fmt)
         if kind in ("metric", "m2026"):
             alias, _, name = argument.partition(":")
             return self.metric(alias, metric_name(alias, name) if kind == "m2026" else name, fmt)
@@ -83,17 +93,8 @@ class CardSources:
     def number(value: float | str, note: str, fmt: str | None) -> Resolved:
         return Resolved(format_value(value, fmt), note)
 
-    def fact(self, key: str, fmt: str | None) -> Resolved:
-        if key not in self.facts:
-            raise CardError(f"facts.yaml has no entry {key!r}")
-        entry = self.facts[key]
-        if entry.get("value") is None:
-            return Resolved(
-                NOT_SUPPLIED, f"facts.yaml `{key}`: not supplied yet ({entry['source']})"
-            )
-        return self.number(entry["value"], f"facts.yaml `{key}`: {entry['source']}", fmt)
-
     def metric(self, alias: str, name: str, fmt: str | None) -> Resolved:
+        flag_note = check_share_shown_as_flag(name, fmt)
         if alias not in self.runs:
             raise CardError(f"runs.yaml has no alias {alias!r} for {self.source}")
         if alias in self.unavailable:
@@ -118,8 +119,21 @@ class CardSources:
             total = run.metrics.get(COMPLEMENT_OF.get(name, ""))
             if total is not None:
                 complement = int(total) - count
-        note = f"run `{run.record['run_id']}`, metric `{name}`"
+        note = f"run `{run.record['run_id']}`, metric `{name}`{flag_note}"
         return Resolved(format_value(value, fmt), note, count, complement)
+
+    def param(self, argument: str, fmt: str | None) -> Resolved:
+        alias, _, name = argument.partition(":")
+        if alias not in self.runs:
+            raise CardError(f"runs.yaml has no alias {alias!r} for {self.source}")
+        run = self.runs[alias]
+        if run is None and self.source == "synthetic":
+            if alias in ALIASES_2026 and alias not in self.unavailable:
+                return Resolved(PENDING_2B, f"no {alias} run yet (2b)")
+            return Resolved(SYNTHETIC_NA, f"runs.yaml: no {alias} run among the synthetic results")
+        if run is None:
+            raise CardError(f"no results folder for {alias}")
+        return self.number(*run_param(run.record, name), fmt)
 
     def agree(self, argument: str, fmt: str | None) -> Resolved:
         alias, name, kind, reference, decimals = parse(argument)

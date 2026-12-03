@@ -75,12 +75,14 @@ its model by hand, through the hand-built start marked `#NO` in `stepwise.R`.
 ## What was wrong with the 2019 model
 
 The table measures the first three flaws below; the last is a labelling fact and is not in it.
+Whether any training row was fitted that close to zero or one is shown as yes or no, not as a
+share: a share of the training rows would give away how many people that is.
 
 | Measure | Thesis | 2019 table | 2026 features |
 |---|---:|---:|---:|
 | Largest \|estimate\| | {{calc:thesis_max_abs_estimate|f1}} | {{metric:replication_2019:separation.max_abs_estimate|f1}} | {{metric:replication_2026:separation.max_abs_estimate|f1}} |
 | Largest standard error | {{calc:thesis_max_std_error|f1}} | {{metric:replication_2019:separation.max_std_error|f1}} | {{metric:replication_2026:separation.max_std_error|f1}} |
-| Share of training rows fitted near zero or one | - | {{metric:replication_2019:separation.share_fitted_extreme|pct1}} | {{metric:replication_2026:separation.share_fitted_extreme|pct1}} |
+| Any training row fitted within one in a million of zero or one | - | {{metric:replication_2019:separation.share_fitted_extreme|yesno}} | {{metric:replication_2026:separation.share_fitted_extreme|yesno}} |
 | Threshold chosen by cross-validation on training rows | - | {{metric:replication_2019:cv.threshold|f2}} | {{metric:replication_2026:cv.threshold|f2}} |
 | Test accuracy at that threshold | - | {{metric:replication_2019:cv.test_accuracy|pct1}} | {{metric:replication_2026:cv.test_accuracy|pct1}} |
 | M in the scored test set | {{calc:test_m|int}} | {{metric:replication_2019:test.n_m_scored}} | {{metric:replication_2026:test.n_m_scored}} |
@@ -105,13 +107,16 @@ The table measures the first three flaws below; the last is a labelling fact and
 Point values are means across the cross-validation repetitions (2b). A range runs from the
 `p025` to the `p975` percentile point of the repetitions (two and a half percent in each tail): a
 spread across repetitions, not a confidence interval. All values are out-of-fold.
-2b runs the permutation test only for the elastic-net logit and LightGBM on all features.
+2b runs the permutation test only for the elastic-net logit and LightGBM on all features. The
+table gives each run's number of repetitions and, beside each permutation p, the number of
+label permutations B. With B permutations the smallest p the test can give is one divided by
+(B plus one), so a p at that floor says only that no permutation reached the observed ROC-AUC.
 
-| Model | ROC-AUC (spread) | PR-AUC (baseline) | Balanced accuracy | Brier skill | Calibration slope | Permutation p |
-|---|---:|---:|---:|---:|---:|---:|
-| Elastic-net logit | {{m2026:cv_logit_enet_all:roc_auc|f3}} ({{m2026:cv_logit_enet_all:roc_auc_lo|f3}}-{{m2026:cv_logit_enet_all:roc_auc_hi|f3}}) | {{m2026:cv_logit_enet_all:pr_auc|f3}} ({{m2026:cv_logit_enet_all:pr_auc_baseline|f3}}) | {{m2026:cv_logit_enet_all:balanced_accuracy|f3}} | {{m2026:cv_logit_enet_all:brier_skill|f3}} | {{m2026:cv_logit_enet_all:calibration_slope|f2}} | {{m2026:cv_logit_enet_all:permutation_p|f3}} |
-| LightGBM | {{m2026:cv_lightgbm_all:roc_auc|f3}} ({{m2026:cv_lightgbm_all:roc_auc_lo|f3}}-{{m2026:cv_lightgbm_all:roc_auc_hi|f3}}) | {{m2026:cv_lightgbm_all:pr_auc|f3}} ({{m2026:cv_lightgbm_all:pr_auc_baseline|f3}}) | {{m2026:cv_lightgbm_all:balanced_accuracy|f3}} | {{m2026:cv_lightgbm_all:brier_skill|f3}} | {{m2026:cv_lightgbm_all:calibration_slope|f2}} | {{m2026:cv_lightgbm_all:permutation_p|f3}} |
-| Stepwise AIC | {{m2026:cv_stepwise_aic_all:roc_auc|f3}} ({{m2026:cv_stepwise_aic_all:roc_auc_lo|f3}}-{{m2026:cv_stepwise_aic_all:roc_auc_hi|f3}}) | {{m2026:cv_stepwise_aic_all:pr_auc|f3}} ({{m2026:cv_stepwise_aic_all:pr_auc_baseline|f3}}) | {{m2026:cv_stepwise_aic_all:balanced_accuracy|f3}} | {{m2026:cv_stepwise_aic_all:brier_skill|f3}} | {{m2026:cv_stepwise_aic_all:calibration_slope|f2}} | not run |
+| Model | Repetitions | ROC-AUC (spread) | PR-AUC (baseline) | Balanced accuracy | Brier skill | Calibration slope | Permutation p (permutations) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Elastic-net logit | {{param:cv_logit_enet_all:repetitions}} | {{m2026:cv_logit_enet_all:roc_auc|f3}} ({{m2026:cv_logit_enet_all:roc_auc_lo|f3}}-{{m2026:cv_logit_enet_all:roc_auc_hi|f3}}) | {{m2026:cv_logit_enet_all:pr_auc|f3}} ({{m2026:cv_logit_enet_all:pr_auc_baseline|f3}}) | {{m2026:cv_logit_enet_all:balanced_accuracy|f3}} | {{m2026:cv_logit_enet_all:brier_skill|f3}} | {{m2026:cv_logit_enet_all:calibration_slope|f2}} | {{m2026:cv_logit_enet_all:permutation_p|f3}} ({{m2026:cv_logit_enet_all:permutations}}) |
+| LightGBM | {{param:cv_lightgbm_all:repetitions}} | {{m2026:cv_lightgbm_all:roc_auc|f3}} ({{m2026:cv_lightgbm_all:roc_auc_lo|f3}}-{{m2026:cv_lightgbm_all:roc_auc_hi|f3}}) | {{m2026:cv_lightgbm_all:pr_auc|f3}} ({{m2026:cv_lightgbm_all:pr_auc_baseline|f3}}) | {{m2026:cv_lightgbm_all:balanced_accuracy|f3}} | {{m2026:cv_lightgbm_all:brier_skill|f3}} | {{m2026:cv_lightgbm_all:calibration_slope|f2}} | {{m2026:cv_lightgbm_all:permutation_p|f3}} ({{m2026:cv_lightgbm_all:permutations}}) |
+| Stepwise AIC | {{param:cv_stepwise_aic_all:repetitions}} | {{m2026:cv_stepwise_aic_all:roc_auc|f3}} ({{m2026:cv_stepwise_aic_all:roc_auc_lo|f3}}-{{m2026:cv_stepwise_aic_all:roc_auc_hi|f3}}) | {{m2026:cv_stepwise_aic_all:pr_auc|f3}} ({{m2026:cv_stepwise_aic_all:pr_auc_baseline|f3}}) | {{m2026:cv_stepwise_aic_all:balanced_accuracy|f3}} | {{m2026:cv_stepwise_aic_all:brier_skill|f3}} | {{m2026:cv_stepwise_aic_all:calibration_slope|f2}} | not run |
 
 Which families carry the signal (ROC-AUC by feature set):
 

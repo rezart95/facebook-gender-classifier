@@ -4,7 +4,8 @@ Synthetic: results data/results, people data/synthetic (the committed cards carr
 Private: results and the anonymized participants under FBGC_PRIVATE_DIR (controller only);
 the cards hold aggregates only, and only the file names written are printed.
 A card rule broken by a template, a source or a missing run prints one line and exits 1,
-with nothing written.
+with nothing written. A synthetic render also refuses, writing nothing, when the output folder
+holds a card without the synthetic banner: that is a real card, never overwritten by placeholders.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import typer
 
 from fbgc_ml.cards.build import render_cards
 from fbgc_ml.cards.placeholders import CardError
+from fbgc_ml.cards.render import SYNTHETIC_BANNER
 from fbgc_ml.cards.resolver import CardSources, load_facts
 from fbgc_ml.cards.runs import load_runs, unavailable_aliases
 from fbgc_ml.cli.common import Source, results_root, synthetic_dir
@@ -40,6 +42,16 @@ def card_sources(source: Source, results: Path | None) -> CardSources:
     )
 
 
+def real_cards_in(folder: Path, names: list[str]) -> list[str]:
+    """The cards in `folder` that a synthetic render would overwrite but carry no banner."""
+    return [
+        name
+        for name in names
+        if (folder / name).is_file()
+        and not (folder / name).read_text(encoding="utf-8").startswith(SYNTHETIC_BANNER)
+    ]
+
+
 def cards(
     source: Source = typer.Option(..., help="synthetic (data/results) or private."),
     out: Path | None = typer.Option(None, help="Output folder (default docs/)."),
@@ -52,6 +64,10 @@ def cards(
         typer.echo(f"refusing to render the cards: {error}")
         raise typer.Exit(1) from error
     folder = out if out is not None else repo_root() / "docs"
+    real = real_cards_in(folder, list(rendered)) if source is Source.SYNTHETIC else []
+    if real:
+        typer.echo(f"refusing to overwrite: {', '.join(real)} has no synthetic banner")
+        raise typer.Exit(1)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in rendered.items():
         (folder / name).write_text(text, encoding="utf-8", newline="\n")
