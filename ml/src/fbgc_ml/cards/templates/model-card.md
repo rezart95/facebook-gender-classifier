@@ -100,6 +100,36 @@ The table measures the first three flaws below; the last is a labelling fact and
   as hazard ratios; a logistic model has odds. For a share such as `msg_MFprops.femmine` the
   readable unit is one percentage point, `exp(0.01 β)`.
 
+## The 2026 model
+
+Spreads are percentile ranges across the cross-validation repetitions (2b), not confidence
+intervals. All values are out-of-fold.
+2b runs the permutation test only for the elastic-net logit and LightGBM on all features.
+
+| Model | ROC-AUC (spread) | PR-AUC (baseline) | Balanced accuracy | Brier skill | Calibration slope | Permutation p |
+|---|---:|---:|---:|---:|---:|---:|
+| Elastic-net logit | {{m2026:cv_logit_enet_all:roc_auc|f3}} ({{m2026:cv_logit_enet_all:roc_auc_lo|f3}}-{{m2026:cv_logit_enet_all:roc_auc_hi|f3}}) | {{m2026:cv_logit_enet_all:pr_auc|f3}} ({{m2026:cv_logit_enet_all:pr_auc_baseline|f3}}) | {{m2026:cv_logit_enet_all:balanced_accuracy|f3}} | {{m2026:cv_logit_enet_all:brier_skill|f3}} | {{m2026:cv_logit_enet_all:calibration_slope|f2}} | {{m2026:cv_logit_enet_all:permutation_p|f3}} |
+| LightGBM | {{m2026:cv_lightgbm_all:roc_auc|f3}} ({{m2026:cv_lightgbm_all:roc_auc_lo|f3}}-{{m2026:cv_lightgbm_all:roc_auc_hi|f3}}) | {{m2026:cv_lightgbm_all:pr_auc|f3}} ({{m2026:cv_lightgbm_all:pr_auc_baseline|f3}}) | {{m2026:cv_lightgbm_all:balanced_accuracy|f3}} | {{m2026:cv_lightgbm_all:brier_skill|f3}} | {{m2026:cv_lightgbm_all:calibration_slope|f2}} | {{m2026:cv_lightgbm_all:permutation_p|f3}} |
+| Stepwise AIC | {{m2026:cv_stepwise_aic_all:roc_auc|f3}} ({{m2026:cv_stepwise_aic_all:roc_auc_lo|f3}}-{{m2026:cv_stepwise_aic_all:roc_auc_hi|f3}}) | {{m2026:cv_stepwise_aic_all:pr_auc|f3}} ({{m2026:cv_stepwise_aic_all:pr_auc_baseline|f3}}) | {{m2026:cv_stepwise_aic_all:balanced_accuracy|f3}} | {{m2026:cv_stepwise_aic_all:brier_skill|f3}} | {{m2026:cv_stepwise_aic_all:calibration_slope|f2}} | not run |
+
+Which families carry the signal (ROC-AUC by feature set):
+
+| Model | Facebook | Survey | All |
+|---|---:|---:|---:|
+| Elastic-net logit | {{m2026:cv_logit_enet_facebook:roc_auc|f3}} | {{m2026:cv_logit_enet_survey:roc_auc|f3}} | {{m2026:cv_logit_enet_all:roc_auc|f3}} |
+| LightGBM | {{m2026:cv_lightgbm_facebook:roc_auc|f3}} | {{m2026:cv_lightgbm_survey:roc_auc|f3}} | {{m2026:cv_lightgbm_all:roc_auc|f3}} |
+| Stepwise AIC | {{m2026:cv_stepwise_aic_facebook:roc_auc|f3}} | {{m2026:cv_stepwise_aic_survey:roc_auc|f3}} | {{m2026:cv_stepwise_aic_all:roc_auc|f3}} |
+
+In the light profile (the synthetic placeholder) stepwise AIC searches a capped candidate pool, so
+its "All" and "Facebook" cells are one result, not an ablation.
+
+How stable the 2019 selection was (`step()` on bootstrap resamples):
+
+| Data | Resamples | Median model size | Resamples reproducing the full-data selection |
+|---|---:|---:|---:|
+| 2026 features | {{m2026:stability_2026:resamples}} | {{m2026:stability_2026:model_size_median}} | {{m2026:stability_2026:reproduced}} |
+| 2019 table | {{m2026:stability_2019:resamples}} | {{m2026:stability_2019:model_size_median}} | {{m2026:stability_2019:reproduced}} |
+
 ## Limitations and ethics
 
 The label is a binary profile field from the 2015-2017 exports, the sample is a few hundred Padova students, and

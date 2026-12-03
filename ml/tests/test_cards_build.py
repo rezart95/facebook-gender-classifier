@@ -22,6 +22,7 @@ SECTIONS = {
         "## Intended use",
         "## The 2019 model as reported",
         "## The 2019 model reproduced",
+        "## The 2026 model",
         "## Sources",
     ],
     "data-card.md": [
@@ -104,3 +105,13 @@ def test_an_ambiguous_run_is_refused(tmp_path: Path) -> None:
     assert result.exit_code == 1
     assert "replication_2026: 2 results folders match" in result.output
     assert not (tmp_path / "out").exists()
+
+
+def test_committed_synthetic_cards_are_current(rendered: dict[str, str]) -> None:
+    """If this fails, run: uv run fbgc ml cards --source synthetic"""
+    for name in CARDS:
+        committed = REPO / "docs" / name
+        assert committed.is_file(), f"docs/{name} is missing"
+        text = committed.read_text(encoding="utf-8")
+        if text.startswith(SYNTHETIC_BANNER):
+            assert text == rendered[name], f"docs/{name} is stale"

@@ -18,22 +18,22 @@ ALIASES_2026 = NESTED_CV_ALIASES | STABILITY_ALIASES
 
 NESTED_CV_ROWS = {
     "roc_auc": "roc_auc.mean",
-    "roc_auc_lo": "roc_auc.q025",
-    "roc_auc_hi": "roc_auc.q975",
+    "roc_auc_lo": "roc_auc.p025",
+    "roc_auc_hi": "roc_auc.p975",
     "pr_auc": "pr_auc.mean",
     "pr_auc_baseline": "baseline.pr_auc",
     "balanced_accuracy": "balanced_accuracy.mean",
     "brier_skill": "brier_skill.mean",
-    "calibration_intercept": "calibration.intercept",
-    "calibration_slope": "calibration.slope",
+    "calibration_intercept": "calibration.intercept.mean",
+    "calibration_slope": "calibration.slope.mean",
     "permutation_p": "permutation.roc_auc.p",
     "population": "population.n",
     "population_m": "population.n_m",
 }
 STABILITY_ROWS = {
-    "resamples": "bootstrap.resamples",
-    "model_size_median": "model_size.median",
-    "reproduced": "selection.reproduced",
+    "resamples": "bootstrap.count",
+    "model_size_median": "size.median",
+    "reproduced": "reproduces_full_selection",
 }
 
 
