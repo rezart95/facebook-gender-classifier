@@ -8,22 +8,26 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from fbgc_api import __version__
 from fbgc_api.errors import install_error_handlers
 from fbgc_api.guards.body_limit import BodyLimitMiddleware
-from fbgc_api.guards.cache import READ_CACHE, cache_headers
+from fbgc_api.guards.cache import READ_CACHE, cache_headers, read_etag
 from fbgc_api.guards.cors import install_cors
 from fbgc_api.guards.request_log import log_request
 from fbgc_api.settings import ApiSettings
+
+ETAG = read_etag("abc123", __version__, "unknown")
 
 
 def tiny_app() -> FastAPI:
     app = FastAPI()
     install_error_handlers(app)
-    app.state.snapshot = SimpleNamespace(fingerprint="abc123")
+    settings = ApiSettings(allowed_origins="https://example.org")
+    app.state.snapshot, app.state.settings = SimpleNamespace(fingerprint="abc123"), settings
     # Added first = innermost: the body limit's 413 still gets no-store and CORS headers.
     app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(BaseHTTPMiddleware, dispatch=cache_headers)
-    install_cors(app, ApiSettings(allowed_origins="https://example.org"))
+    install_cors(app, settings)
     app.add_middleware(BaseHTTPMiddleware, dispatch=log_request)
 
     @app.get("/v1/things/{pid}")
@@ -45,8 +49,8 @@ def test_reads_carry_cache_headers_and_answer_304() -> None:
     client = TestClient(tiny_app())
     response = client.get("/v1/things/S001")
     assert response.headers["cache-control"] == READ_CACHE
-    assert response.headers["etag"] == '"abc123"'
-    again = client.get("/v1/things/S001", headers={"If-None-Match": 'W/"abc123", "old"'})
+    assert response.headers["etag"] == ETAG
+    again = client.get("/v1/things/S001", headers={"If-None-Match": f'W/{ETAG}, "old"'})
     assert again.status_code == 304 and again.content == b""
     assert client.get("/v1/things/S001", headers={"If-None-Match": '"old"'}).status_code == 200
 

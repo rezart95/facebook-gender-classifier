@@ -3,7 +3,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from fbgc_api import __version__
 from fbgc_api.app import create_app
+from fbgc_api.guards.cache import read_etag
 from fbgc_api.settings import ApiSettings
 
 KEY = "msg_contacts_female_share"
@@ -43,7 +45,8 @@ def client(api_settings: ApiSettings):
 
 
 def fingerprint_etag(client: TestClient) -> str:
-    return f'"{client.app.state.snapshot.fingerprint}"'  # type: ignore[attr-defined]
+    state = client.app.state  # type: ignore[attr-defined]
+    return read_etag(state.snapshot.fingerprint, __version__, state.settings.git_commit)
 
 
 def test_every_read_route_answers_with_an_etag(client: TestClient) -> None:

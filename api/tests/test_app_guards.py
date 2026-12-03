@@ -9,7 +9,9 @@ from fastapi import APIRouter
 from fastapi.testclient import TestClient
 from slowapi import Limiter
 
+from fbgc_api import __version__
 from fbgc_api.app import create_app
+from fbgc_api.guards.cache import read_etag
 from fbgc_api.routes import meta
 from fbgc_api.settings import ApiSettings
 
@@ -119,8 +121,9 @@ def test_uvicorn_never_logs_a_traceback(
 def test_a_matching_etag_on_an_unknown_url_is_not_a_304(api_settings: ApiSettings) -> None:
     client = app_client(api_settings)
     client.app.state.snapshot = SimpleNamespace(fingerprint="abc123")  # type: ignore[attr-defined]
-    assert client.get("/v1/probe").headers["etag"] == '"abc123"'
-    assert client.get("/v1/probe", headers={"If-None-Match": '"abc123"'}).status_code == 304
-    unknown = client.get("/v1/nowhere", headers={"If-None-Match": '"abc123"'})
+    etag = read_etag("abc123", __version__, api_settings.git_commit)
+    assert client.get("/v1/probe").headers["etag"] == etag
+    assert client.get("/v1/probe", headers={"If-None-Match": etag}).status_code == 304
+    unknown = client.get("/v1/nowhere", headers={"If-None-Match": etag})
     assert unknown.status_code == 404
     assert unknown.headers["cache-control"] == "no-store"
