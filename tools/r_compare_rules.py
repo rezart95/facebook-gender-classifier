@@ -25,7 +25,7 @@ COEFFICIENT_P = Tolerance(rel=1e-6, abs=1e-12)
 DESCRIPTIVE = Tolerance(rel=1e-12)
 SHAPIRO_W = Tolerance(rel=1e-5)
 ODDS_RATIO = Tolerance(rel=1e-6, abs=1e-12, log_scale=True)
-DRIFT = Tolerance(rel=1e-12)
+DRIFT = Tolerance(rel=1e-8, abs=1e-12)  # cross-CPU noise of ill-conditioned fits passes
 
 EXACT_PREFIXES = ("data.", "test.", "glm.", "cv.")
 FIT_METRICS = frozenset(

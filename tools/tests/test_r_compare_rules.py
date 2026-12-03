@@ -64,7 +64,10 @@ def test_close() -> None:
     assert close(1e-14, 2e-14, P_VALUE)  # the absolute floor
     assert close(math.nan, math.nan, FIT) and not close(math.nan, 0.0, FIT)
     assert close(None, None, FIT) and not close(None, 0.0, FIT)
-    assert close(1.0, 1.0 + 5e-13, DRIFT) and not close(1.0, 1.0 + 5e-12, DRIFT)
+    # cross-CPU noise of an ill-conditioned fit (seen on CI: ~1e-9 relative, ~1e-15 absolute)
+    assert close(-64.01229580064266, -64.01229579743506, DRIFT)
+    assert close(3.8705200424601387e-07, 3.870520046901031e-07, DRIFT)
+    assert not close(1.0, 1.0 + 5e-8, DRIFT)  # still far tighter than the tests' 1e-6
 
 
 def test_equal_infinities_are_close_and_opposite_ones_are_not() -> None:

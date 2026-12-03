@@ -1,8 +1,8 @@
 """Compare freshly generated R fixtures with the committed ones (ml/tests/data/r/).
 
-Same file set, same JSON structure and strings, numbers equal to 1e-12 relative (CPU noise in
-the last digit passes; the tests' 1e-6 tolerance is far wider). Exits 1 naming every changed
-file and key, and asks for a regeneration commit.
+Same file set, same JSON structure and strings, numbers equal to 1e-8 relative or 1e-12 absolute
+(another CPU's noise in an ill-conditioned fit passes; the tests' 1e-6 is far wider). Exits 1
+naming every changed file and key, and asks for a regeneration commit.
 
     uv run python tools/r_fixture_drift.py <new fixture dir> [<committed dir>]
 """
