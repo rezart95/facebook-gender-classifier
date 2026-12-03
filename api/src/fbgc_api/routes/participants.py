@@ -32,7 +32,7 @@ def chosen_keys(snapshot: Snapshot, query: ParticipantQuery) -> list[str]:
         if not keys:
             raise ApiError(422, "unknown_feature", "unknown family")
         return keys
-    keys = query.key_list()
+    keys = list(dict.fromkeys(query.key_list()))  # a repeated key is served once
     unknown = len(set(keys) - set(catalogue.keys()))
     if unknown:
         raise ApiError(422, "unknown_feature", f"{unknown} keys are not in the catalogue")

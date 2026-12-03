@@ -1,11 +1,14 @@
 """`/v1/participants`: order, filters, pagination bounds, values by family or keys, the detail."""
 
+import warnings
+
 import pytest
 from fastapi.testclient import TestClient
 
 from fbgc_api.app import create_app
 from fbgc_api.routes import participants
 from fbgc_api.settings import ApiSettings
+from fbgc_core.catalogue import default_catalogue
 
 
 @pytest.fixture(scope="module")
@@ -64,3 +67,12 @@ def test_detail_groups_values_and_lists_predictions(client: TestClient, nested_r
     assert sorted(p["repeat"] for p in nested) == [0, 1]
     assert all(p["fold"] is not None for p in nested)
     assert client.get("/v1/participants/S999999").status_code == 404
+
+
+def test_a_repeated_key_is_served_once_without_a_warning(client: TestClient) -> None:
+    key = default_catalogue().keys()[0]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        body = client.get("/v1/participants", params={"keys": f"{key},{key}", "limit": 1}).json()
+    assert "error" not in body, body
+    assert list(body["items"][0]["values"]) == [key]
