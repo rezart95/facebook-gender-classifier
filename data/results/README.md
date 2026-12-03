@@ -25,6 +25,11 @@ One folder per run, named by its run id (`<era>-<kind>-<source>-<hash>`, determi
   (the final refit, for interpretation) and, on the `all` set, `permutation`.
 - `2026-stability-synthetic-*`: bootstrap-stepwise selection frequencies (20 resamples).
 
+The light profile's 100-candidate cap (catalogue order) means `stepwise_aic` on `all` only ever
+reaches the first 100 columns, all of them Facebook features: its result equals the `facebook`
+run and must not be read as an ablation (adding the survey scales). The light stability run
+likewise never offers the survey scales to `step()`. The full profile (private runs) has no cap.
+
 The `nlp` feature set has no features until part 1c lands, so it has no runs.
 
 Regenerate (no MLflow, so `mlflow_run_id` stays empty; the light profile takes about 47 minutes
