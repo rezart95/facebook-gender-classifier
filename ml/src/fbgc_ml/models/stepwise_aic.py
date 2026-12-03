@@ -6,7 +6,9 @@ the first move with rows_changed), keeps 2a's candidate columns on those rows (a
 `stepwise()` from the null model, direction both, k = 2. Given `terms`, it only refits those
 terms (the inner loop's threshold search); a given term that is entirely missing in the fitting
 rows is dropped and counted in the `terms_dropped` diagnostic (it cannot be fitted on no rows,
-and a crash would lose the whole fold). Unweighted, like the 2019 model: no prior shift.
+and a crash would lose the whole fold). Only such a refit reports `terms_dropped` (in nested CV:
+the inner fits, as `inner.terms_dropped`); the selection fit drops nothing by construction and
+reports `step_*` instead. Unweighted, like the 2019 model: no prior shift.
 """
 
 from __future__ import annotations
@@ -69,9 +71,10 @@ def diagnostics(model: Any) -> dict[str, float]:
     out = {
         "n_features": float(len(model.candidates_)),
         "terms": float(len(model.terms_)),
-        "terms_dropped": float(len(model.dropped_)),
         "glm_not_converged": float(not model.fit_.converged),
     }
+    if model.terms is not None:
+        out["terms_dropped"] = float(len(model.dropped_))
     if model.result_ is not None:
         out["step_rows_changed"] = float(model.result_.stopped == "rows_changed")
         out["step_max_steps"] = float(model.result_.stopped == "max_steps")

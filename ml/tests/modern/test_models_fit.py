@@ -38,7 +38,7 @@ def test_a_stepwise_fit_is_not_prior_shifted(planted) -> None:
     spec = stepwise_spec(None)
     fitted = fit_model(spec, spec.grid[0], 1, x, y)
     assert np.array_equal(fitted.predict(x), fitted.estimator.predict_proba(x)[:, 1])
-    assert fitted.diagnostics["terms"] >= 2.0 and fitted.diagnostics["terms_dropped"] == 0.0
+    assert fitted.diagnostics["terms"] >= 2.0 and "terms_dropped" not in fitted.diagnostics
     assert fitted.diagnostics["convergence_warnings"] == 0.0
 
 

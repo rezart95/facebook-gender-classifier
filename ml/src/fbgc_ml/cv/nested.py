@@ -4,7 +4,9 @@ Per outer fold: the inner search picks a grid point, the threshold maximises bal
 on the winner's inner out-of-fold probabilities, the winner is refitted on all outer training
 rows and scores the outer test rows, which never touch the search or the threshold. A model
 that selects terms (stepwise_aic) selects them once on the outer training rows; its inner loop
-refits only those terms, to set the threshold.
+refits only those terms, to set the threshold. `diagnostics` are the outer refit's (for a
+selecting model, the selection fit's); `inner_diagnostics` are the winner's counted diagnostics
+summed over its inner fits, reported as `inner.<key>`.
 """
 
 from __future__ import annotations
@@ -48,6 +50,7 @@ class FoldResult:
     params: Params
     inner_log_loss: float
     diagnostics: dict[str, float]
+    inner_diagnostics: dict[str, float]
     explanation: FoldExplanation | None
 
 
@@ -78,6 +81,7 @@ def outer_fold(task: OuterTask) -> FoldResult:
         params=search.params,
         inner_log_loss=search.log_loss,
         diagnostics=refit.diagnostics,
+        inner_diagnostics=search.diagnostics,
         explanation=explain_fold(refit, x_test) if task.explain else None,
     )
 
