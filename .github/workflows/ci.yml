@@ -44,6 +44,8 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked --all-packages
       - run: uv run alembic -c core/alembic.ini upgrade head
+      - run: uv run alembic -c core/alembic.ini downgrade 0002 # migration 0003 goes down
+      - run: uv run alembic -c core/alembic.ini upgrade head # and up again
       - run: uv run fbgc load --synthetic
       - name: Count rows after the first load
         run: |
@@ -94,7 +96,8 @@ jobs:
           import sqlalchemy as sa
 
           tables = ("model_runs", "model_metrics", "model_coefficients", "stepwise_trace",
-                    "model_thresholds", "predictions", "group_tests", "scale_correlations")
+                    "model_thresholds", "predictions", "group_tests", "scale_correlations",
+                    "calibration_bins", "feature_importance", "permutation_scores")
           engine = sa.create_engine(os.environ["DATABASE_URL"])
           with engine.connect() as connection:
               counts = {
@@ -127,7 +130,14 @@ jobs:
               counts["split_2019"] = connection.execute(
                   sa.text("select count(*) from participants where split_2019 is not null")
               ).scalar_one()
-          print(counts)
-          assert counts["model_runs"] == 2 and counts["group_tests"] > 0, counts
+              kinds = dict(
+                  connection.execute(
+                      sa.text("select kind, count(*) from model_runs group by kind")
+                  ).all()
+              )
+          print(counts, kinds)
+          assert counts["model_runs"] == 12 and counts["group_tests"] > 0, counts
+          assert counts["feature_importance"] > 0 and counts["permutation_scores"] > 0, counts
+          assert kinds == {"group_tests": 1, "replication": 1, "nested_cv": 9, "stability": 1}
           assert first == counts, ("the second publish changed the row counts", first, counts)
           PY
