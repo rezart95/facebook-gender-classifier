@@ -8,6 +8,7 @@ import pytest
 
 from fbgc_api.compute.group_test import group_test, transformed
 from fbgc_api.compute.refusal import ComputeRefusalError
+from fbgc_api.schemas.compute_results import GroupTestResult
 from fbgc_ml.stats.group_tests import feature_row
 
 
@@ -92,19 +93,36 @@ def test_too_few_values_or_a_constant_feature_is_not_testable() -> None:
         group_test("k", values, label, "none", "auto", 200)
 
 
-@pytest.mark.parametrize(
-    ("m", "f"),
-    [([1.0] * 4, [2.0] * 4), ([1.0] * 4, [1.0, 2.0, 3.0, 4.0]), ([1.0, 2.0, 5.0], [3.0] * 5)],
-)
-def test_a_group_without_variation_is_not_testable_and_warns_nothing(
-    m: list[float], f: list[float]
-) -> None:
-    values, label = frame(m, f)
+def test_both_groups_constant_is_not_testable_and_warns_nothing() -> None:
+    values, label = frame([1.0] * 4, [2.0] * 4)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         with pytest.raises(ComputeRefusalError) as caught:
             group_test("k", values, label, "none", "auto", 200)
     assert caught.value.code == "not_testable"
+    assert "and some variation" in caught.value.message
+
+
+@pytest.mark.parametrize(
+    ("m", "f", "constant", "variance_f"),
+    [
+        ([1.0] * 4, [1.0, 2.0, 3.0, 4.0], "shapiro_m", 0.0),
+        ([1.0, 2.0, 5.0], [3.0] * 5, "shapiro_f", float("inf")),
+    ],
+)
+def test_one_constant_group_is_tested_like_2a_and_warns_nothing(
+    m: list[float], f: list[float], constant: str, variance_f: float
+) -> None:
+    values, label = frame(m, f)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = group_test("k", values, label, "none", "auto", 200)
+        result = GroupTestResult.model_validate(out)
+    assert out["decision"]["chosen"] == out["result"]["test"] == "mann_whitney"
+    assert out["assumptions"][constant] is None
+    assert out["assumptions"]["variance"]["f"] == variance_f
+    assert out["assumptions"]["variance"]["p"] == 0.0
+    assert result.assumptions.variance.f == (None if variance_f == float("inf") else 0.0)
 
 
 def test_the_same_request_gives_the_same_interval() -> None:

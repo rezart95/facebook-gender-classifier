@@ -7,6 +7,12 @@
   Mann-Whitney.
 - Effects: Hedges' g and the rank-biserial r with percentile intervals, seeded per feature by
   `effects.feature_rng`, so a request repeats exactly and matches the stored group tests.
+- One intended difference from 2a: both groups constant (at different values, or the same one) is
+  refused as `not_testable`. 2a would compute it, but Mann-Whitney gives g = +-inf with NaN bounds,
+  and a forced Student or Welch test hits scipy's catastrophic-cancellation warning. A single
+  constant group is tested exactly as 2a does (Shapiro is null, so Mann-Whitney under `auto`).
+- The variance F-test is API-only when 2a skipped it: with a constant F group F = inf (null in the
+  response) and p = 0; with a constant M group F = 0 and p = 0.
 """
 
 from __future__ import annotations
@@ -78,14 +84,15 @@ def group_test(
 ) -> dict[str, Any]:
     """`values` and `label` share the pid index; `label` is 1 for M, 0 for F, NaN otherwise."""
     m, f, dropped = groups(values, label, transform)
-    if min(len(m), len(f)) < MIN_PER_GROUP or min(np.ptp(m), np.ptp(f)) == 0:
+    if min(len(m), len(f)) < MIN_PER_GROUP or max(np.ptp(m), np.ptp(f)) == 0:
         raise ComputeRefusalError(
             "not_testable",
-            f"needs at least {MIN_PER_GROUP} values per group, each with some variation",
+            f"needs at least {MIN_PER_GROUP} values per group and some variation",
             {"n_m": len(m), "n_f": len(f)},
         )
     path = decide(m, f)
-    variance = path.variance or var_test(m, f)
+    with np.errstate(divide="ignore"):  # F constant: F = inf, p = 0 (R's var.test says Inf too)
+        variance = path.variance or var_test(m, f)
     chosen = path.chosen if test == "auto" else test
     return {
         "feature": key,

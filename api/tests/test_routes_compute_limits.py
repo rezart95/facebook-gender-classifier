@@ -1,5 +1,6 @@
 """The compute routes' own rate limits, with the jobs run in-process (no worker is spawned)."""
 
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -25,11 +26,13 @@ class InProcessPool:
 
 
 @pytest.fixture
-def client(api_settings: ApiSettings, snapshot: Snapshot) -> TestClient:
+def client(api_settings: ApiSettings, snapshot: Snapshot) -> Iterator[TestClient]:
     limits = {"rate_limits_enabled": True, "read_limit": "1/minute", "logit_limit": "2/minute"}
     app = create_app(api_settings.model_copy(update=limits), routers=(compute.build,))
     app.state.snapshot, app.state.pool = snapshot, InProcessPool(compute_data(snapshot))
-    return TestClient(app)  # no `with`: the lifespan (snapshot load, pool) does not run
+    started = TestClient(app)  # no `with`: the lifespan (snapshot load, pool) does not run
+    yield started
+    started.close()
 
 
 def test_logit_has_its_own_limit_and_headers(client: TestClient) -> None:

@@ -117,14 +117,14 @@ def test_unknown_keys_and_runs_never_reach_the_pool(
         raise AssertionError(f"{name} reached the pool")
 
     monkeypatch.setattr(client.app.state.pool, "run", reached)
-    for path, body in (
-        ("group-test", {"feature": "no_such_key"}),
-        ("logit", {"features": [KEY, "no_such_key"]}),
-        ("logit", {"features": ["y"]}),
-        ("threshold", {"run_id": "nope", "threshold": 0.5}),
+    for path, body, status in (
+        ("group-test", {"feature": "no_such_key"}, 422),
+        ("logit", {"features": [KEY, "no_such_key"]}, 422),
+        ("logit", {"features": ["y"]}, 422),
+        ("threshold", {"run_id": "nope", "threshold": 0.5}, 404),
     ):
         response = client.post(f"/v1/compute/{path}", json=body)
-        assert response.status_code in (404, 422), (path, body)
+        assert response.status_code == status, (path, body)
 
 
 def test_the_pool_fails_safe_on_an_unknown_key_or_run(client: TestClient) -> None:
@@ -140,6 +140,8 @@ def test_the_pool_fails_safe_on_an_unknown_key_or_run(client: TestClient) -> Non
     )
     for name, payload in payloads:
         with pytest.raises(ComputeFailedError) as caught:
+            # `portal` is Starlette's TestClient bridge into the app's event loop: the pool is
+            # bound to that loop (started by the lifespan), so this is the only way to await it.
             client.portal.call(pool.run, name, payload, 30.0)  # type: ignore[union-attr]
         assert caught.value.args == ("KeyError",)
         assert "no_such_key" not in str(caught.value) and "no-such-run" not in str(caught.value)
