@@ -32,11 +32,17 @@ def _complete(y: np.ndarray, probability: np.ndarray) -> tuple[np.ndarray, np.nd
 
 def calibration_intercept(y: np.ndarray, offset: np.ndarray) -> float:
     """Newton fit of the intercept with the slope fixed at 1; NaN if it does not converge
-    (one class only: the intercept runs off to infinity)."""
+    (one class only: the intercept runs off to infinity) or the predictions are saturated
+    (no curvature left: the step has no finite value)."""
     a = 0.0
     for _ in range(NEWTON_STEPS):
         mu = expit(a + offset)
-        step = float((y - mu).sum() / (mu * (1.0 - mu)).sum())
+        curvature = float((mu * (1.0 - mu)).sum())
+        if curvature <= 0.0:
+            return NAN
+        step = float((y - mu).sum()) / curvature
+        if not np.isfinite(step):
+            return NAN
         a += step
         if abs(step) < 1e-12:
             return a

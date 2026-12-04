@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from fbgc_ml.cv.nested import nested_cv
+from fbgc_ml.cv.nested import FoldError, nested_cv
 from fbgc_ml.cv.runner import run_tasks
 from fbgc_ml.evaluation.metrics import binary_metrics
 from fbgc_ml.evaluation.permutation import permutation_p, permuted_labels
@@ -47,7 +47,10 @@ def pooled_statistics(
 
 def one_permutation(task: PermutationTask) -> dict[str, float]:
     y = permuted_labels(task.y, task.permutation)
-    return pooled_statistics(task.spec, task.x, y, task.outer_k, task.inner_k)
+    try:
+        return pooled_statistics(task.spec, task.x, y, task.outer_k, task.inner_k)
+    except FoldError as error:  # the fold message says "repeat 0": add which permutation it was
+        raise FoldError(f"permutation {task.permutation}: {error}") from error
 
 
 def permutation_test(
