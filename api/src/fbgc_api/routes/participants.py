@@ -67,7 +67,8 @@ def predictions_of(snapshot: Snapshot, pid: str) -> list[ParticipantPrediction]:
     for run_id, run in snapshot.runs.items():
         table = run.tables.get("predictions")
         if table is not None:
-            for row in records(table[table["pid"] == pid]):
+            mine = table[table["pid"] == pid].sort_values(["repeat", "fold"], na_position="last")
+            for row in records(mine):
                 found.append(ParticipantPrediction(run_id=run_id, **row))
     return found
 

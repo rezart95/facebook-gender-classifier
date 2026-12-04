@@ -15,6 +15,7 @@ from fbgc_api.snapshot.errors import SnapshotError
 from fbgc_api.snapshot.load import load_snapshot
 
 LOOPBACK = ("127.0.0.1", 50000)
+PATHS = ("/v1/participants", "/v1/meta", "/healthz", "/v1/nowhere", "/v1/openapi.json", "/docs")
 PROXY_HEADERS = (
     "cf-connecting-ip",
     "x-forwarded-for",
@@ -84,7 +85,7 @@ def test_a_proxied_request_is_refused(started: TestClient, header: str) -> None:
 
 @pytest.mark.parametrize("host", ["203.0.113.5", "192.168.1.20", "10.0.0.1", "testclient"])
 def test_a_non_loopback_client_is_refused(started: TestClient, host: str) -> None:
-    for path in ("/v1/participants", "/v1/meta", "/healthz", "/v1/nowhere"):
+    for path in PATHS:
         response = remote(started, host).get(path)
         assert response.status_code == 403, path
         assert response.json() == {
