@@ -43,3 +43,16 @@ def test_an_unknown_source_drops_the_block_and_leaves_no_marker_text() -> None:
     kept = for_source(GOOD, "other")
     assert kept == "Before.\n\nAfter.\n"
     assert "synthetic-only" not in kept and "<!--" not in kept and "Light profile" not in kept
+
+
+@pytest.mark.parametrize("source", ["synthetic", "private", "other"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A.\n\n<!-- Synthetic-Only -->\nHidden.\n<!-- /Synthetic-Only -->\n\nB.\n",
+        "A.\n\n<!-- a note the reader would not see -->\n\nB.\n",
+    ],
+)
+def test_any_other_html_comment_is_refused(text: str, source: str) -> None:
+    with pytest.raises(CardError, match="comment"):
+        for_source(text, source)

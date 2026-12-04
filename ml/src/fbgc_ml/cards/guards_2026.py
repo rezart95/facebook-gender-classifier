@@ -51,4 +51,6 @@ def for_source(text: str, source: str) -> str:
     kept = BLOCK.sub(lambda match: _block(match, source), text)
     if MARKER in kept:
         raise CardError("a synthetic-only block is not closed in a template")
+    if "<!--" in kept:  # e.g. a marker in other letter case: hidden text must never ship
+        raise CardError("a template holds an HTML comment other than a synthetic-only block")
     return kept
