@@ -69,4 +69,5 @@ export const THESIS_PDF = "/thesis/tesi-finale-2019.pdf";
 export const MODEL_CARD = `${REPO}/blob/main/docs/model-card.md`;
 export const DATA_CARD = `${REPO}/blob/main/docs/data-card.md`;
 export const LIMITATIONS = `${REPO}/blob/main/docs/limitations-and-ethics.md`;
-export const R_REFERENCE = `${REPO}/tree/main/r-reference`;
+// The tidy R analysis; its README records the R-vs-Python agreement count the model page quotes.
+export const R_REFERENCE = `${REPO}/tree/main/r-reference/tidy`;

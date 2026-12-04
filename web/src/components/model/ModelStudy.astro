@@ -80,7 +80,7 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
         <thead>
           <tr>
             <th scope="col">{s.cols.set}</th>
-            <th scope="col">{s.cols.model}</th>
+            <th scope="col" class="model">{s.cols.model}</th>
             <th scope="col" class="spread-col">{s.cols.spread}</th>
             <th scope="col" class="n">{s.cols.auc}</th>
             <th scope="col" class="n">{s.cols.balanced}</th>
@@ -104,8 +104,9 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
                     <span>{s.models[r.model]}</span>
                     {sameAsFacebook(r.model, g.set) && <span class="same">{s.sameAs}</span>}
                   </th>
-                  <td class="spread-col" aria-hidden="true">
-                    <div class="spread">
+                  <td class="spread-col">
+                    <span class="visually-hidden">{fill(s.spreadRange, { lo: num(r.auc.p025, 3), hi: num(r.auc.p975, 3) })}</span>
+                    <div class="spread" aria-hidden="true">
                       <span class="chance" style={`left:${at(0.5)}%`} />
                       <span class="range" style={`left:${at(r.auc.p025)}%;width:${at(r.auc.p975) - at(r.auc.p025)}%`} />
                       <span class="punch" style={`left:${at(r.auc.mean)}%`} />
@@ -143,7 +144,7 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
   <div class="study-grid">
     {
       perms.length > 0 && (
-        <section class="card card-lift study-card" aria-labelledby="perm-title">
+        <section class="card card-lift study-card perm-card" aria-labelledby="perm-title">
           <h3 id="perm-title">{s.perm.heading}</h3>
           <p class="body">{s.perm.body}</p>
           <ul class="perms">
@@ -170,56 +171,62 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
               </li>
             ))}
           </ul>
-          <p class="fine">{s.perm.legend}</p>
-          <p class="fine">
-            {fill(s.perm.floor, { count, floor: num(1 / (count + 1), 3) })}
-            {allAtFloor && ` ${fill(s.perm.atFloor, { floor: num(1 / (count + 1), 3) })}`}
-          </p>
+          <div class="perm-notes">
+            <p class="fine">{s.perm.legend}</p>
+            <p class="fine">
+              {fill(s.perm.floor, { count, floor: num(1 / (count + 1), 3) })}
+              {allAtFloor && ` ${fill(s.perm.atFloor, { floor: num(1 / (count + 1), 3) })}`}
+            </p>
+          </div>
         </section>
       )
     }
 
-    <section class="card card-lift study-card" aria-labelledby="stab-title">
-      <h3 id="stab-title">{s.stab.heading}</h3>
-      <p class="body">{fill(s.stab.body, { boot: st.bootstraps })}</p>
-      <dl class="stab-sum">
-        <div>
-          <dt>{s.stab.resamples}</dt>
-          <dd>{st.bootstraps}</dd>
-        </div>
-        <div>
-          <dt>{s.stab.median}</dt>
-          <dd>{fill(s.stab.terms, { n: num(st.sizeMedian, 0) })}</dd>
-        </div>
-        <div>
-          <dt>{s.stab.full}</dt>
-          <dd>{fill(s.stab.terms, { n: st.fullTerms })}</dd>
-        </div>
-        <div>
-          <dt>{s.stab.reproduced}</dt>
-          <dd>{fill(s.stab.of, { k: st.reproduced, n: st.bootstraps })}</dd>
-        </div>
-      </dl>
-      <table class="freq">
+    <section class="card card-lift study-card stab-card" aria-labelledby="stab-title">
+      <div class="stab-text">
+        <h3 id="stab-title">{s.stab.heading}</h3>
+        <p class="body">{fill(s.stab.body, { boot: st.bootstraps })}</p>
+        <dl class="stab-sum">
+          <div>
+            <dt>{s.stab.resamples}</dt>
+            <dd>{st.bootstraps}</dd>
+          </div>
+          <div>
+            <dt>{s.stab.median}</dt>
+            <dd>{fill(s.stab.terms, { n: num(st.sizeMedian, 0) })}</dd>
+          </div>
+          <div>
+            <dt>{s.stab.full}</dt>
+            <dd>{fill(s.stab.terms, { n: st.fullTerms })}</dd>
+          </div>
+          <div>
+            <dt>{s.stab.reproduced}</dt>
+            <dd>{fill(s.stab.of, { k: st.reproduced, n: st.bootstraps })}</dd>
+          </div>
+        </dl>
+        {st.maxColumns !== null && <p class="fine">{fill(s.stab.note, { cap: st.maxColumns })}</p>}
+      </div>
+      {/* Explicit table roles: below 40rem the rows are laid out as grids, which can strip the implicit ones. */}
+      <table class="freq" role="table">
         <caption class="visually-hidden">{fill(s.stab.label, { n: st.top.length })}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{s.stab.cols.feature}</th>
-            <th scope="col" class="n">{s.stab.cols.freq}</th>
-            <th scope="col"><span class="visually-hidden">{s.stab.axis}</span></th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">{s.stab.cols.feature}</th>
+            <th scope="col" role="columnheader" class="n">{s.stab.cols.freq}</th>
+            <th scope="col" role="columnheader" class="bar-h"><span class="visually-hidden">{s.stab.axis}</span></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {
             st.top.map((f) => (
-              <tr>
-                <th scope="row">
+              <tr role="row">
+                <th scope="row" role="rowheader">
                   <span>{byKey.get(f.key)?.[lang] ?? f.key}</span>
                   <code>{f.key}</code>
                 </th>
-                <td class="n">{`${num(f.freq * 100, 0)}%`}</td>
-                <td class="fbar" aria-hidden="true">
-                  <span style={`width:${f.freq * 100}%`} />
+                <td role="cell" class="n">{`${num(f.freq * 100, 0)}%`}</td>
+                <td role="cell" class="fbar">
+                  <span aria-hidden="true" style={`width:${f.freq * 100}%`} />
                 </td>
               </tr>
             ))
@@ -229,11 +236,10 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
           <tr>
             <td />
             <td />
-            <td><HTape min={0} max={100} ticks={freqTicks} title={s.stab.axis} /></td>
+            <td class="tape"><HTape min={0} max={100} ticks={freqTicks} title={s.stab.axis} /></td>
           </tr>
         </tfoot>
       </table>
-      {study.maxColumns !== null && <p class="fine">{fill(s.stab.note, { cap: study.maxColumns })}</p>}
     </section>
   </div>
 
@@ -326,8 +332,11 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
     width: 100%;
     border-collapse: collapse;
   }
+  /* Separate borders so the sticky model column carries its own rules when the table scrolls. */
   .study-table table {
     min-width: 50rem;
+    border-collapse: separate;
+    border-spacing: 0;
   }
   thead th {
     padding: 0 0.6rem 0.35rem 0;
@@ -359,6 +368,13 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
   th.model {
     min-width: 10.5rem;
   }
+  /* The model column stays in view while the table scrolls sideways. */
+  .study-table th.model {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--stock-hi);
+  }
   .study-table tbody tr:last-child > * {
     border-bottom: 1px dashed var(--print);
   }
@@ -381,13 +397,15 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
     font-stretch: 80%;
     font-size: 1.05rem;
   }
-  th code,
-  .freq th code {
+  th code {
     display: block;
     font-size: 0.72rem;
     font-weight: 400;
     color: var(--ink-2);
     overflow-wrap: anywhere;
+  }
+  .freq th code {
+    overflow-wrap: break-word;
   }
   .same {
     display: inline-block;
@@ -463,12 +481,10 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
     color: var(--ink);
   }
 
-  /* The permutation and the stability cards. */
+  /* The permutation and the stability cards, each full width. */
   .study-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: clamp(1rem, 2vw, 1.75rem);
-    align-items: start;
     margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
   }
   .study-card {
@@ -477,15 +493,21 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
   }
   .body {
     margin: 0.6rem 0 0;
+    max-width: 78ch;
     font-size: 0.9375rem;
     line-height: 1.55;
   }
+  /* The two permuted models side by side. */
   .perms {
     display: grid;
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
     margin: 1.1rem 0 0;
     padding: 0;
     list-style: none;
+  }
+  .perm-notes {
+    max-width: 78ch;
   }
   .perm-name {
     display: flex;
@@ -531,6 +553,13 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
     color: var(--ink);
   }
 
+  /* Stability: the summary on the left, the frequency table on the right. */
+  .stab-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.1rem clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
   .stab-sum {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +587,7 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
     text-transform: uppercase;
   }
   .freq {
-    margin-top: 1.1rem;
+    margin-top: 0.3rem;
   }
   .freq tbody th {
     width: 52%;
@@ -611,13 +640,13 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
     line-height: 1.55;
   }
 
-  @media (max-width: 56rem) {
+  @media (max-width: 58rem) {
     .hint {
       display: block;
     }
   }
   @media (max-width: 66rem) {
-    .study-grid {
+    .stab-card {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -630,9 +659,63 @@ const freqTicks = [0, 25, 50, 75, 100].map((v) => ({ v, label: v % 50 === 0 ? St
       grid-column: auto;
     }
   }
+  /* Phones: the feature on its own line, its bar and percentage beneath. */
   @media (max-width: 40rem) {
+    .freq,
+    .freq thead,
+    .freq tbody,
+    .freq tfoot {
+      display: block;
+    }
+    .freq tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 3.5rem;
+    }
     .freq tbody th {
+      grid-column: 1 / -1;
       width: auto;
+    }
+    .freq thead th.bar-h {
+      grid-column: 1 / -1;
+      padding: 0;
+      border: 0;
+    }
+    .freq tbody th {
+      padding-bottom: 0.2rem;
+      border-bottom: 0;
+    }
+    .freq tbody td {
+      padding-top: 0;
+    }
+    .freq .n {
+      width: auto;
+    }
+    .freq tbody .n,
+    .freq .fbar {
+      display: flex;
+      align-items: center;
+      grid-row: 2;
+    }
+    .freq tbody .n {
+      grid-column: 2;
+      justify-content: flex-end;
+    }
+    .freq .fbar {
+      grid-column: 1;
+      width: auto;
+      min-width: 0;
+    }
+    .freq .fbar span {
+      flex: none;
+    }
+    .freq tfoot td {
+      display: none;
+    }
+    .freq tfoot td.tape {
+      display: block;
+      grid-column: 1;
+      width: auto;
+      min-width: 0;
     }
   }
 </style>

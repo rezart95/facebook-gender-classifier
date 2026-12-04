@@ -78,10 +78,10 @@ export const en = {
       {
         code: "COL 80",
         head: "Then a machine guesses.",
-        body: "A logistic regression on {k} activity and personality features sends every card to a pile, judged only on cards it never saw ({folds}-fold cross-validation). It gets {acc}% right and finds {recall}% of the M cards. Always answering F would score {base}% while finding none of them: with unbalanced labels, accuracy alone misleads. This runs on the synthetic deck and is not a study result; the real models come next.",
+        body: "A logistic regression on {k} activity and personality features sends every card to a pile, judged only on cards it never saw ({folds}-fold cross-validation). It gets {acc}% right and finds {recall}% of the M cards. Always answering F would score {base}% while finding none of them: with unbalanced labels, accuracy alone misleads. This runs on the synthetic deck and is not a study result; the study’s own 2026 models are on the model page, still on synthetic placeholders.",
       },
     ],
-    modelLink: "Open the model: the 2019 weights and this classifier",
+    modelLink: "Open the model: the 2019 weights, this classifier and the 2026 study models",
     written: "written",
     received: "received",
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],

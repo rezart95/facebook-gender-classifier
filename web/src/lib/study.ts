@@ -26,10 +26,13 @@ export interface Study {
   repetitions: number;
   outer: number;
   inner: number;
+  /** step()'s candidate cap in the stepwise nested-CV runs (their grid), null when uncapped. */
   maxColumns: number | null;
   runs: StudyRun[];
   stability: {
     id: string;
+    /** step()'s candidate cap in the stability run, null when uncapped. */
+    maxColumns: number | null;
     bootstraps: number;
     sizeMedian: number;
     fullTerms: number;

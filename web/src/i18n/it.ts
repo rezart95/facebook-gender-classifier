@@ -80,10 +80,10 @@ export const it: Strings = {
       {
         code: "COL 80",
         head: "Poi una macchina indovina.",
-        body: "Una regressione logistica su {k} variabili di attività e personalità manda ogni scheda in una pila, giudicata solo su schede mai viste ({folds}-fold cross-validation). Indovina il {acc}% e trova il {recall}% delle schede M. Rispondere sempre F darebbe il {base}% senza trovarne nessuna: con etichette sbilanciate, l’accuratezza da sola inganna. Gira sul mazzo sintetico e non è un risultato dello studio; i modelli veri arrivano dopo.",
+        body: "Una regressione logistica su {k} variabili di attività e personalità manda ogni scheda in una pila, giudicata solo su schede mai viste ({folds}-fold cross-validation). Indovina il {acc}% e trova il {recall}% delle schede M. Rispondere sempre F darebbe il {base}% senza trovarne nessuna: con etichette sbilanciate, l’accuratezza da sola inganna. Gira sul mazzo sintetico e non è un risultato dello studio; i modelli dello studio del 2026 sono nella pagina del modello, ancora su segnaposto sintetici.",
       },
     ],
-    modelLink: "Apri il modello: i pesi del 2019 e questo classificatore",
+    modelLink: "Apri il modello: i pesi del 2019, questo classificatore e i modelli dello studio del 2026",
     written: "scritti",
     received: "ricevuti",
     months: ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],

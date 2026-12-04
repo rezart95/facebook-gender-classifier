@@ -83,12 +83,19 @@ const dirs = (await readdir(results, { withFileTypes: true })).filter((d) => d.i
 
 const studyRuns = [];
 let scheme;
+// The candidate cap step() worked under, from the stepwise runs' own grids: they must agree.
+const stepCaps = new Set();
 for (const dir of dirs.filter((d) => d.startsWith("2026-nested_cv-synthetic-")).sort()) {
   const run = await readRun(dir);
   const { model, feature_set: featureSet, repetitions, outer_folds: outer, inner_folds: inner, profile } = run.params;
   const here = { profile, repetitions, outer, inner };
   if (scheme && JSON.stringify(scheme) !== JSON.stringify(here)) throw new Error(`${dir}: a different CV scheme`);
   scheme = here;
+  if (model === "stepwise_aic") {
+    const grid = run.params.grid ?? [];
+    if (grid.length === 0) throw new Error(`${dir}: a stepwise run with no grid`);
+    for (const point of grid) stepCaps.add(point.max_columns ?? null);
+  }
   const m = await overall(dir);
   const entry = {
     id: dir,
@@ -117,6 +124,9 @@ for (const model of MODELS) {
   }
 }
 if (studyRuns.length !== MODELS.length * SETS.length) throw new Error("unexpected nested-CV runs in data/results");
+if (stepCaps.size !== 1) throw new Error(`the stepwise nested-CV runs disagree on step()'s candidate cap: ${[...stepCaps].join(", ")}`);
+const [maxColumns] = stepCaps;
+if (maxColumns !== null && !(Number.isInteger(maxColumns) && maxColumns > 0)) throw new Error(`a bad step() candidate cap: ${maxColumns}`);
 
 const stabilityDirs = dirs.filter((d) => d.startsWith("2026-stability-synthetic-"));
 if (stabilityDirs.length !== 1) throw new Error("data/results needs exactly one synthetic stability run");
@@ -131,10 +141,11 @@ const top = importance
   .slice(0, TOP);
 const study = {
   ...scheme,
-  maxColumns: stabilityRun.params.max_columns,
+  maxColumns,
   runs: studyRuns,
   stability: {
     id: stabilityDir,
+    maxColumns: stabilityRun.params.max_columns ?? null,
     bootstraps: need(sm, stabilityDir, "bootstrap.count"),
     sizeMedian: need(sm, stabilityDir, "size.median"),
     fullTerms: need(sm, stabilityDir, "full.terms"),
