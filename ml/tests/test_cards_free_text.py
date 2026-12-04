@@ -54,7 +54,7 @@ def test_plain_text_years_and_reviewed_phrases_pass() -> None:
 def test_a_long_numeric_fact_is_refused() -> None:
     facts = {"x": {"value": 3401234567, "source": "a form"}}
     with pytest.raises(CardError, match="facts.yaml `x`"):
-        resolve_fact(facts, "x", None)
+        resolve_fact(facts, "x", None, "synthetic")
 
 
 def test_every_committed_fact_passes_the_screen() -> None:

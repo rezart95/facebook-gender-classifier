@@ -1,11 +1,13 @@
-"""Rows 2b writes only when something went wrong; the card fails closed on both.
+"""Rows 2b writes only when something went wrong, and the source-gated template blocks.
 
-`<metric>.n_finite`: written when some repetition was non-finite, so the mean is over a subset.
-The card refuses to cite such a metric rather than average a subset in silence.
+`<metric>.n_finite`: written when some repetition was non-finite. The card states how many
+repetitions were undefined instead of a mean over the rest (undefined.py).
 `glm_errors`: bootstrap resamples whose fit failed, shown beside "reproduced N of B". A run
 from before 2b wrote it has none: counted as 0 in a synthetic render, refused in a private one.
 Shares of training rows: a share times `model.n_used` is a count of people, which may be a small
 cell, so such a share is shown only as yes or no (the `yesno` format: above zero or not).
+`<!-- synthetic-only -->` blocks: kept in a synthetic render, dropped in any other; a block
+that is nested or not closed, or a stray marker, is refused in every render.
 """
 
 from __future__ import annotations
@@ -18,17 +20,8 @@ from fbgc_ml.cards.render import Resolved
 GLM_ERRORS = "glm_errors"
 SHARE_OF_ROWS = frozenset({"separation.share_fitted_extreme"})
 YES_NO_NOTE = " (shown only as whether it is above zero)"
+MARKER = "synthetic-only"
 BLOCK = re.compile(r"<!-- synthetic-only -->\n(.*?)<!-- /synthetic-only -->\n\n?", re.DOTALL)
-
-
-def check_all_finite(run_id: str, name: str, metrics: dict[str, float]) -> None:
-    """Refuse `name` when its metric (itself or the part before the last dot) has n_finite."""
-    for stem in dict.fromkeys((name, name.rpartition(".")[0])):
-        if stem and f"{stem}.n_finite" in metrics:
-            raise CardError(
-                f"run {run_id} has `{stem}.n_finite`: some repetition of `{stem}` was not finite, "
-                f"so the card will not average the rest ({name!r})"
-            )
 
 
 def check_share_shown_as_flag(name: str, fmt: str | None) -> str:
@@ -46,9 +39,18 @@ def absent_glm_errors(source: str, run_id: str) -> Resolved:
     return Resolved("0", f"run `{run_id}` has no `{GLM_ERRORS}` row (counted as 0, synthetic only)")
 
 
+def _block(match: re.Match[str], source: str) -> str:
+    body = match.group(1)
+    if MARKER in body:
+        raise CardError("a synthetic-only block is nested or not closed in a template")
+    return body + "\n" if source == "synthetic" else ""
+
+
 def for_source(text: str, source: str) -> str:
     """Keep the synthetic-only blocks of a template in a synthetic render, drop them otherwise."""
-    kept = BLOCK.sub(lambda m: m.group(1) + "\n" if source == "synthetic" else "", text)
-    if "synthetic-only" in kept:
+    kept = BLOCK.sub(lambda match: _block(match, source), text)
+    if MARKER in kept:
         raise CardError("a synthetic-only block is not closed in a template")
+    if "<!--" in kept:  # e.g. a marker in other letter case: hidden text must never ship
+        raise CardError("a template holds an HTML comment other than a synthetic-only block")
     return kept

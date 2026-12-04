@@ -1,4 +1,7 @@
-"""The 2026 section fails closed: source-gated prose, the means note, n_finite, glm_errors."""
+"""The 2026 section fails closed: source-gated prose, the means note, glm_errors.
+
+A metric with an n_finite row is covered in test_cards_undefined.py.
+"""
 
 from dataclasses import replace
 from pathlib import Path
@@ -14,18 +17,26 @@ from fbgc_ml.modern.permutation_run import PERMUTED_MODELS
 
 REPO = Path(__file__).resolve().parents[2]
 LIGHT = "one result, not an ablation"
+TOY = "an invented toy value"
 
 
 def sources(source: str, **extra: Run | None) -> CardSources:
-    """Synthetic data and runs; a private source gets invented 2019 runs and no n/a aliases."""
+    """Synthetic data and runs; a private source gets invented 2019 runs, no n/a aliases and
+    an invented toy value for every fact the owner has not supplied (a null stops it)."""
     data = load_synthetic(REPO / "data" / "synthetic")
     runs = load_runs("synthetic", REPO / "data" / "results")
+    facts = load_facts()
     if source == "private":
         runs["replication_2019"] = runs["replication_2026"]
         runs["stability_2019"] = runs["stability_2026"]
+        facts = {key: supplied(entry) for key, entry in facts.items()}
     runs.update(extra)
     unavailable = unavailable_aliases("synthetic") if source == "synthetic" else frozenset()
-    return CardSources(source, runs, load_facts(), data.participants, data.catalogue, unavailable)
+    return CardSources(source, runs, facts, data.participants, data.catalogue, unavailable)
+
+
+def supplied(entry: dict) -> dict:
+    return {**entry, "value": TOY if entry["value"] is None else entry["value"]}
 
 
 def with_metrics(source: str, alias: str, **metrics: float) -> CardSources:
@@ -56,15 +67,18 @@ def test_the_card_says_values_are_means_and_the_range_is_percentiles() -> None:
     assert "`p025`" in text and "`p975`" in text and "not a confidence" in text
 
 
-def test_a_metric_with_an_n_finite_row_is_refused() -> None:
+def test_a_metric_with_an_n_finite_row_is_stated_not_averaged() -> None:
+    """Was a refusal; now the cell states how many repetitions were undefined (synthetic R=3)."""
     toy = with_metrics("synthetic", "cv_logit_enet_all", **{"roc_auc.n_finite": 2.0})
-    with pytest.raises(CardError, match=r"roc_auc\.n_finite"):
-        toy.metric("cv_logit_enet_all", "roc_auc.mean", "f3")
-    with pytest.raises(CardError, match=r"roc_auc\.n_finite"):
-        toy.metric("cv_logit_enet_all", "roc_auc.p975", "f3")
+    for name in ("roc_auc.mean", "roc_auc.p975"):
+        found = toy.metric("cv_logit_enet_all", name, "f3")
+        assert found.text == "undefined in 1 of 3 repetitions"
+        assert "`roc_auc.n_finite`" in found.note and "`params.repetitions`" in found.note
     assert toy.metric("cv_logit_enet_all", "pr_auc.mean", "f3").text  # another metric is fine
-    with pytest.raises(CardError, match=r"roc_auc\.n_finite"):
-        render_cards(toy)
+    assert "| undefined in 1 of 3 repetitions[^" in render_cards(toy)["model-card.md"]
+    inconsistent = with_metrics("synthetic", "cv_logit_enet_all", **{"roc_auc.n_finite": 3.0})
+    with pytest.raises(CardError, match=r"roc_auc\.n_finite"):  # R of R finite: no row is due
+        render_cards(inconsistent)
 
 
 def without_glm_errors(source: str) -> CardSources:

@@ -6,11 +6,16 @@ a phone-like number, any run of four or more digits (one of the reviewed YEARS s
 excepted), and anything shaped like a name: two capitalised words in a row (a title or an
 initial counts as a word), or a capitalised word before "et al.". A phrase a card legitimately
 needs is added to ALLOWED_PHRASES, on purpose and after review; nothing else is exempt.
+A fact the owner has not supplied (`value: null`) prints a placeholder in the synthetic render
+only: a private render stops, naming the fact.
 """
 
 from __future__ import annotations
 
 import re
+from pathlib import Path
+
+import yaml
 
 from fbgc_ml.cards.placeholders import YEARS, CardError, format_value
 from fbgc_ml.cards.render import Resolved
@@ -51,13 +56,21 @@ def screen_free_text(text: str, what: str) -> str:
     return text
 
 
-def resolve_fact(facts: dict[str, dict], key: str, fmt: str | None) -> Resolved:
+def load_facts() -> dict[str, dict]:
+    text = Path(__file__).with_name("facts.yaml").read_text(encoding="utf-8")
+    return yaml.safe_load(text)
+
+
+def resolve_fact(facts: dict[str, dict], key: str, fmt: str | None, render: str) -> Resolved:
+    """The fact `key` for a `render` ("synthetic" or "private"), its note screened first."""
     if key not in facts:
         raise CardError(f"facts.yaml has no entry {key!r}")
     entry = facts[key]
     source = screen_free_text(str(entry["source"]), f"facts.yaml `{key}` source")
     value = entry.get("value")
     if value is None:
+        if render != "synthetic":
+            raise CardError(f"facts.yaml `{key}` is not supplied: a {render} render needs it")
         return Resolved(NOT_SUPPLIED, f"facts.yaml `{key}`: not supplied yet ({source})")
     screen_free_text(str(value), f"facts.yaml `{key}`")  # a number is screened as its digits too
     return Resolved(format_value(value, fmt), f"facts.yaml `{key}`: {source}")
