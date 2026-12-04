@@ -11,23 +11,16 @@ count) where a total is shown, so the renderer refuses either below the smallest
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 
 import pandas as pd
-import yaml
 
 from fbgc_core.catalogue_model import Catalogue
 from fbgc_ml.cards.agree import parse, reproduced
 from fbgc_ml.cards.constants import code_value, thesis_value
 from fbgc_ml.cards.derived import calculate
-from fbgc_ml.cards.facts import NOT_SUPPLIED, resolve_fact
+from fbgc_ml.cards.facts import NOT_SUPPLIED, load_facts, resolve_fact
 from fbgc_ml.cards.features import feature_count
-from fbgc_ml.cards.guards_2026 import (
-    GLM_ERRORS,
-    absent_glm_errors,
-    check_all_finite,
-    check_share_shown_as_flag,
-)
+from fbgc_ml.cards.guards_2026 import GLM_ERRORS, absent_glm_errors, check_share_shown_as_flag
 from fbgc_ml.cards.people import count_people
 from fbgc_ml.cards.placeholders import CardError, Placeholder, format_value
 from fbgc_ml.cards.render import Resolved
@@ -41,14 +34,10 @@ from fbgc_ml.cards.sources_2026 import (
     is_participant_count,
     metric_name,
 )
+from fbgc_ml.cards.undefined import refuse_comparison, undefined_cell
 
 __all__ = ["NOT_SUPPLIED", "SYNTHETIC_NA", "CardSources", "load_facts"]
 SYNTHETIC_NA = "n/a in the synthetic render"
-
-
-def load_facts() -> dict[str, dict]:
-    text = Path(__file__).with_name("facts.yaml").read_text(encoding="utf-8")
-    return yaml.safe_load(text)
 
 
 @dataclass(frozen=True)
@@ -75,7 +64,7 @@ class CardSources:
         if kind == "calc":
             return self.number(*calculate(argument), fmt)
         if kind == "fact":
-            return resolve_fact(self.facts, argument, fmt)
+            return resolve_fact(self.facts, argument, fmt, self.source)
         if kind == "param":
             return self.param(argument, fmt)
         if kind in ("metric", "m2026"):
@@ -111,7 +100,9 @@ class CardSources:
             raise CardError(f"no results folder for {alias}")
         if name not in run.metrics:
             raise CardError(f"run {run.record['run_id']} has no metric {name!r}")
-        check_all_finite(run.record["run_id"], name, run.metrics)
+        undefined = undefined_cell(run.record, name, run.metrics)
+        if undefined is not None:
+            return undefined
         value = run.metrics[name]
         count = complement = None
         if is_participant_count(name) and float(value).is_integer():
@@ -138,6 +129,7 @@ class CardSources:
     def agree(self, argument: str, fmt: str | None) -> Resolved:
         alias, name, kind, reference, decimals = parse(argument)
         found = self.metric(alias, name, "f6")
+        refuse_comparison(found, argument)
         if found.text in (SYNTHETIC_NA, PENDING_2B):
             return Resolved(format_value(found.text, fmt), found.note)
         verdict, note = reproduced(float(found.text), kind, reference, decimals)

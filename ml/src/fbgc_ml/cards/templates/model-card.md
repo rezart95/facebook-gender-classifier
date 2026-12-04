@@ -107,6 +107,10 @@ share: a share of the training rows would give away how many people that is.
 Point values are means across the cross-validation repetitions (2b). A range runs from the
 `p025` to the `p975` percentile point of the repetitions (two and a half percent in each tail): a
 spread across repetitions, not a confidence interval. All values are out-of-fold.
+A cell that reads "undefined in ... of ... repetitions" or "undefined in every repetition" is a
+metric those repetitions could not compute (a calibration line, for one, when the predictions
+saturate at zero or one): the card shows no mean over the rest, only how many repetitions were
+undefined out of how many were run, both counts taken from the run.
 2b runs the permutation test only for the elastic-net logit and LightGBM on all features. The
 table gives each run's number of repetitions and, beside each permutation p, the number of
 label permutations B. With B permutations the smallest p the test can give is one divided by
