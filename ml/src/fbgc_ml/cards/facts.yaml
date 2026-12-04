@@ -37,5 +37,7 @@ consent_wording:
   value: null
   source: the repository owner, from the DPSS consent form
 launch_gate:
-  value: null
+  value: >-
+    not yet passed: the real results stay on the owner's machine and are not published until
+    the written approval required by parent spec rule ten is on file
   source: the repository owner, the launch-gate decision (parent spec rule 10)
