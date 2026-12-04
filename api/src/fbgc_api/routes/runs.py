@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import APIRouter, Query
@@ -52,23 +53,24 @@ def metrics(
     return Items[MetricItem](items=[MetricItem.model_validate(row) for row in records(table)])
 
 
-def catalogue_key(snapshot: Snapshot, feature_key: str) -> str | None:
-    """The 2026 key of a coefficient: itself, or the key whose legacy (2019) name it is."""
-    catalogue = snapshot.data.catalogue
-    if feature_key in snapshot.data.features.columns:
-        return feature_key
-    return catalogue.legacy_to_key().get(feature_key)
+def catalogue_keys(snapshot: Snapshot) -> Callable[[str], str | None]:
+    """Resolve a coefficient to its 2026 key: itself, or the key whose legacy (2019) name it is.
+    The legacy map is built once per call, not once per row."""
+    columns = set(snapshot.data.features.columns)
+    legacy = snapshot.data.catalogue.legacy_to_key()
+    return lambda feature_key: feature_key if feature_key in columns else legacy.get(feature_key)
 
 
 @router.get("/v1/runs/{run_id}/coefficients", response_model=Items[CoefficientItem])
 def coefficients(run_id: str, snapshot: SnapshotDep) -> Items[CoefficientItem]:
     table = run_table(snapshot, run_id, "coefficients")
+    catalogue_key = catalogue_keys(snapshot)
     items = [
         CoefficientItem.model_validate(
             {
                 **row,
                 "odds_ratio": None if row["estimate"] is None else odds_ratio(row["estimate"]),
-                "catalogue_key": catalogue_key(snapshot, str(row["feature_key"])),
+                "catalogue_key": catalogue_key(str(row["feature_key"])),
             }
         )
         for row in records(table)

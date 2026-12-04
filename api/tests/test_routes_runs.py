@@ -89,10 +89,17 @@ def test_group_tests_by_family_and_sort(client: TestClient) -> None:
 
 
 def test_catalogue_key_maps_legacy_names_and_refuses_unknown(snapshot) -> None:
-    legacy = next(s for s in snapshot.data.catalogue.features if s.legacy_name)
-    assert runs.catalogue_key(snapshot, legacy.legacy_name) in (legacy.key, legacy.legacy_name)
-    assert runs.catalogue_key(snapshot, "not_a_feature") is None
-    assert runs.catalogue_key(snapshot, "(Intercept)") is None
+    columns = set(snapshot.data.features.columns)
+    legacy = next(
+        s
+        for s in snapshot.data.catalogue.features
+        if s.legacy_name and s.legacy_name not in columns
+    )
+    catalogue_key = runs.catalogue_keys(snapshot)
+    assert catalogue_key(str(legacy.legacy_name)) == legacy.key != legacy.legacy_name
+    assert catalogue_key(legacy.key) == legacy.key
+    assert catalogue_key("not_a_feature") is None
+    assert catalogue_key("(Intercept)") is None
 
 
 def test_filters_narrow_and_unknown_families_are_empty(client: TestClient) -> None:

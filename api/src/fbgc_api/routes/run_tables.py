@@ -76,8 +76,10 @@ def group_tests(
     if query.sort == "p_bh":
         table = table.sort_values(["p_bh", "feature_key"], na_position="last")
     elif query.sort == "abs_g":
-        order = table["g"].abs().rank(ascending=False, method="first", na_option="bottom")
-        table = table.assign(order=order).sort_values(["order"]).drop(columns="order")
+        order = table["g"].abs().rank(ascending=False, method="min", na_option="bottom")
+        table = (
+            table.assign(order=order).sort_values(["order", "feature_key"]).drop(columns="order")
+        )
     else:
         table = table.sort_values("feature_key")
     return Items[GroupTestItem](items=[GroupTestItem.model_validate(r) for r in records(table)])
