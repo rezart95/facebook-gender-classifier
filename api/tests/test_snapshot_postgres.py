@@ -21,10 +21,12 @@ pytestmark = [
 def test_the_read_is_repeatable_read_and_read_only() -> None:
     assert READER is not None
     engine = sa.create_engine(READER, hide_parameters=True)
-    with snapshot_connection(engine) as connection:
-        isolation = connection.execute(sa.text("SHOW transaction_isolation")).scalar_one()
-        read_only = connection.execute(sa.text("SHOW transaction_read_only")).scalar_one()
-    engine.dispose()
+    try:
+        with snapshot_connection(engine) as connection:
+            isolation = connection.execute(sa.text("SHOW transaction_isolation")).scalar_one()
+            read_only = connection.execute(sa.text("SHOW transaction_read_only")).scalar_one()
+    finally:
+        engine.dispose()
     assert (isolation, read_only) == ("repeatable read", "on")
 
 
