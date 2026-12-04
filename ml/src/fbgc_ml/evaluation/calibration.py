@@ -53,7 +53,10 @@ def calibration_line(y: np.ndarray, probability: np.ndarray) -> tuple[float, flo
     """(calibration intercept, calibration slope); perfect calibration gives (0, 1).
 
     (NaN, NaN) when the recalibration fit is undefined: one class only, too few rows, no
-    convergence, or separation (glm.fit stopped at a boundary or fitted 0 or 1).
+    convergence, or separation (glm.fit stopped at a boundary or fitted 0 or 1). The two are
+    separate fits: the slope comes from the logistic recalibration, the intercept from a fit with
+    the slope fixed at 1, so (NaN, slope) is possible: the slope stands when only the
+    calibration-in-the-large fit is undefined (saturated predictions).
     """
     y, probability = _complete(y, probability)
     if len(y) < 2 or y.min() == y.max():
