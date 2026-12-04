@@ -10,6 +10,13 @@ import pytest
 from fbgc_ml.results.folder import RunResults, new_run, write_results
 from fbgc_ml.tracking.mlflow_log import TrackingError, log_run, logged_metrics, quiet_mlflow
 
+# MLflow's own SQLAlchemy models use the deprecated `noload` strategy; the repo's pytest config
+# ignores that warning, but `pytest -W error` re-raises it inside mapper configuration (and the
+# failed configuration then sticks for the process). Ignored only for the tests that open a store.
+MLFLOW_NOLOAD = pytest.mark.filterwarnings(
+    "ignore:The ``noload`` loader strategy is deprecated:sqlalchemy.exc.SADeprecationWarning"
+)
+
 
 def a_run() -> RunResults:
     run = new_run(
@@ -46,6 +53,7 @@ def test_only_whole_run_metrics_with_finite_values_are_logged() -> None:
     assert logged_metrics(a_run()) == {"s1_1.student.t": -5.3}
 
 
+@MLFLOW_NOLOAD
 def test_a_run_is_logged_to_a_local_store(tmp_path: Path) -> None:
     results = a_run()
     folder = write_results(tmp_path / "results", results)
@@ -63,6 +71,7 @@ def test_a_run_is_logged_to_a_local_store(tmp_path: Path) -> None:
     assert store.is_file() and (store.parent / "mlflow-artifacts").is_dir()
 
 
+@MLFLOW_NOLOAD
 def test_logging_a_run_opens_no_network_connection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

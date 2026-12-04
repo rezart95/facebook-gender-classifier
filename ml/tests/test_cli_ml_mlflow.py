@@ -11,6 +11,13 @@ from typer.testing import CliRunner
 from fbgc_core.db.migrate import upgrade_to_head
 from fbgc_pipeline.cli import app
 
+# MLflow's own SQLAlchemy models use the deprecated `noload` strategy; the repo's pytest config
+# ignores that warning, but `pytest -W error` re-raises it inside mapper configuration (and the
+# failed configuration then sticks for the process). Ignored only for the tests that open a store.
+MLFLOW_NOLOAD = pytest.mark.filterwarnings(
+    "ignore:The ``noload`` loader strategy is deprecated:sqlalchemy.exc.SADeprecationWarning"
+)
+
 
 def invoke(*args: str):
     result = CliRunner().invoke(app, ["ml", *args])
@@ -18,6 +25,7 @@ def invoke(*args: str):
     return result
 
 
+@MLFLOW_NOLOAD
 def test_the_tracked_chain_records_the_mlflow_run_id(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

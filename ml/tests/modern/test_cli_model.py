@@ -9,6 +9,8 @@ import sqlalchemy as sa
 from typer.testing import CliRunner
 
 from fbgc_core.db.migrate import upgrade_to_head
+from fbgc_ml.cli.modern_common import overall
+from fbgc_ml.results.folder import RunResults
 from fbgc_pipeline.cli import app
 
 TABLES = ("model_runs", "predictions", "feature_importance", "calibration_bins", "model_metrics")
@@ -65,9 +67,6 @@ def test_the_2019_stability_run_needs_the_three_files(zone) -> None:
 
 
 def test_overall_leaves_out_a_nan_so_the_json_stays_valid() -> None:
-    from fbgc_ml.cli.modern_common import overall  # after fbgc_pipeline.cli: import order
-    from fbgc_ml.results.folder import RunResults
-
     rows = {"metric": ["roc_auc.mean", "roc_auc.sd"], "value": [0.7, np.nan]}
     frame = pd.DataFrame({**rows, "repeat": np.nan, "fold": np.nan})
     values = overall(RunResults({}, {"metrics": frame}), ("roc_auc.mean", "roc_auc.sd"))

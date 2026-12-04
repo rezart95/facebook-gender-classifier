@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from fbgc_ml.evaluation.calibration import calibration_bins, calibration_line
+from fbgc_ml.evaluation.calibration import calibration_bins, calibration_intercept, calibration_line
 from fbgc_ml.evaluation.metrics import METRICS, binary_metrics
 from fbgc_ml.evaluation.permutation import permutation_p
 from fbgc_ml.evaluation.threshold import choose_threshold
@@ -75,3 +75,15 @@ def test_calibration_is_nan_when_the_fit_separates_or_has_one_class() -> None:
     for y in (np.zeros(40), np.ones(40), np.array([])):
         out = calibration_line(y, p[: len(y)])
         assert np.isnan(out[0]) and np.isnan(out[1])
+
+
+def test_saturated_probabilities_give_nan_without_a_warning() -> None:
+    """mu (1 - mu) sums to exactly 0 for a huge offset: no division, NaN, no RuntimeWarning."""
+    y = np.array([0.0, 1.0, 1.0, 0.0, 1.0, 0.0])
+    huge = np.array([-800.0, 800.0, 800.0, -800.0, 800.0, 800.0])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert np.isnan(calibration_intercept(y, huge))
+        for edge in (1e-12, 1.0 - 1e-12, 0.0, 1.0):
+            for p in (np.where(y == 1.0, edge, 1.0 - edge), np.where(y == 1.0, 1.0 - edge, edge)):
+                assert np.isnan(calibration_line(y, p)[0])  # the slope is not asserted here

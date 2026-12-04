@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from fbgc_ml.cli.analyses import group_tests, split_2019
+# `ml_app` is bound first: the submodules import `fbgc_pipeline.cli`, whose import registers the
+# plugins and so loads `fbgc_ml.cli:ml_app`; commands are added to the same object below.
 from fbgc_ml.cli.app import ml_app
+
+# isort: split
+from fbgc_ml.cli.analyses import group_tests, split_2019
 from fbgc_ml.cli.cards import cards
 from fbgc_ml.cli.model import model
 from fbgc_ml.cli.publish import publish

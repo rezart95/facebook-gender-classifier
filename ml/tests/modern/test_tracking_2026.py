@@ -3,9 +3,17 @@
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from fbgc_ml.results.folder import RunResults, new_run, write_results
 from fbgc_ml.tracking.mlflow_log import log_run, logged_metrics, quiet_mlflow
+
+# MLflow's own SQLAlchemy models use the deprecated `noload` strategy; the repo's pytest config
+# ignores that warning, but `pytest -W error` re-raises it inside mapper configuration (and the
+# failed configuration then sticks for the process). Ignored only for the tests that open a store.
+MLFLOW_NOLOAD = pytest.mark.filterwarnings(
+    "ignore:The ``noload`` loader strategy is deprecated:sqlalchemy.exc.SADeprecationWarning"
+)
 
 
 def a_nested_run() -> RunResults:
@@ -34,6 +42,7 @@ def test_rows_with_a_repeat_or_a_fold_stay_in_the_folder() -> None:
     assert logged_metrics(a_nested_run()) == {"roc_auc.mean": 0.61}
 
 
+@MLFLOW_NOLOAD
 def test_a_nested_run_is_tagged_with_its_model_and_feature_set(tmp_path: Path) -> None:
     results = a_nested_run()
     folder = write_results(tmp_path / "results", results)
