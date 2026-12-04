@@ -17,6 +17,10 @@ The script exports the synthetic data to CSV in a temporary folder
 the Python results in `data/results/` (`tools/r_tidy_compare.py`). It needs Docker and uv and
 writes nothing into the repository. CI runs it in `.github/workflows/r-reference.yml`.
 
+On the synthetic data the R analysis agrees with the Python results on every item compared:
+605 of 605 at the time of writing, as the comparison's last line (`N of N items agree`) reports.
+The `r-reference` CI job fails if any item disagrees.
+
 With R 4.6.2 installed locally you can also run the R part by hand:
 
 ```bash

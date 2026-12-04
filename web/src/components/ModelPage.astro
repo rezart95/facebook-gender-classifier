@@ -1,6 +1,7 @@
 ---
 // The model page: the 2019 model as published (salmon), four first-person notes on what I would do
-// differently today, and the 2026 demo classifier on the synthetic deck. No real participant data.
+// differently today, the 2026 demo classifier on the synthetic deck, and the study's 2026 models as
+// committed synthetic results (a placeholder until the launch gate). No real participant data.
 import catalogue from "../data/catalogue.json";
 import type { Lang } from "../i18n";
 import { modelPage } from "../i18n/model";
@@ -9,6 +10,7 @@ import { readSynthetic } from "../lib/density";
 import { REPO, THESIS_PDF } from "../lib/facts";
 import Model2019 from "./model/Model2019";
 import Model2026, { type DemoData } from "./model/Model2026";
+import ModelStudy from "./model/ModelStudy.astro";
 
 interface Props {
   lang: Lang;
@@ -63,6 +65,10 @@ const data: DemoData = {
 
   <section class="wrap now-block" aria-labelledby="m2026-title">
     <Model2026 client:load data={data} s={p.y2026} lang={lang} />
+  </section>
+
+  <section class="wrap study-block" aria-labelledby="study-title">
+    <ModelStudy lang={lang} s={p.study} />
   </section>
 
   <section class="wrap close" aria-label={p.close.thesis}>
@@ -127,6 +133,9 @@ const data: DemoData = {
     line-height: 1.55;
   }
   .now-block {
+    margin-top: var(--section);
+  }
+  .study-block {
     margin-top: var(--section);
   }
   .close {
