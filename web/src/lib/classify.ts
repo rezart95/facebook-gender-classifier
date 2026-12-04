@@ -1,6 +1,7 @@
 // A small, honest demo classifier for the landing story, fitted at build time on the SYNTHETIC deck.
 // Logistic regression (L2) on standardized features, scored with 5-fold cross-validation so every
-// card is predicted by a model that never saw it. Not a study result: the real models are part 2.
+// card is predicted by a model that never saw it. Not a study result: the study's own models (part 2)
+// are summarised in components/model/ModelStudy.astro.
 import { readSynthetic } from "./density";
 
 export const DEMO_FEATURES = [
