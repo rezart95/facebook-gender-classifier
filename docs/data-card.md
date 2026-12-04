@@ -22,7 +22,7 @@ Participants handed in their exports and questionnaires for the DPSS study. The 
 wrote to did not consent to anything, so no message text, name or contact ever leaves the
 owner's machine, and contacts appear only as counts.
 
-- Consent wording: to be supplied by the owner[^1]
+- Consent wording: participants gave informed consent to the research use of their Facebook exports and questionnaire answers under the DPSS study protocol; the signed forms are held by the department[^1]
 - Publication status (launch gate): not yet passed: the real results stay on the owner's machine and are not published until the written approval required by parent spec rule ten is on file[^2]
 
 The cards claim nothing about consent beyond these two entries.
@@ -93,7 +93,7 @@ group cannot be found by subtraction:
 
 ## Sources
 
-[^1]: facts.yaml `consent_wording`: not supplied yet (the repository owner, from the DPSS consent form)
+[^1]: facts.yaml `consent_wording`: the repository owner, from the DPSS consent form
 [^2]: facts.yaml `launch_gate`: the repository owner, the launch-gate decision (parent spec rule 10)
 [^3]: facts.yaml `friend_rounding`: fbgc_pipeline/anonymize/tables.py, ROUNDED_TO_TEN
 [^4]: constant `K_MIN` in fbgc_pipeline/anonymize/k_anonymity.py

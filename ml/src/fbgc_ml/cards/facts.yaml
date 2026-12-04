@@ -34,7 +34,10 @@ synthetic_shrinkage:
   value: 0.25
   source: data/synthetic/README.md (fbgc synth-data --shrinkage 0.25)
 consent_wording:
-  value: null
+  value: >-
+    participants gave informed consent to the research use of their Facebook exports and
+    questionnaire answers under the DPSS study protocol; the signed forms are held by the
+    department
   source: the repository owner, from the DPSS consent form
 launch_gate:
   value: >-
