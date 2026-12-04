@@ -10,8 +10,9 @@ from fbgc_api.settings import ApiSettings
 
 
 def openapi_document() -> dict[str, Any]:
-    """Built without a database: the schema depends on the routes, not on the data."""
-    return create_app(ApiSettings(rate_limits_enabled=False)).openapi()
+    """Built without a database and without reading FBGC_API_* (a bad value there must not break
+    the drift test): the schema depends on the routes, not on the data or the settings."""
+    return create_app(ApiSettings.model_construct(rate_limits_enabled=False)).openapi()
 
 
 def openapi_text() -> str:

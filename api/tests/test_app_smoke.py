@@ -104,8 +104,14 @@ def test_rate_limits_through_the_whole_stack(client: TestClient, api_settings: A
         # A new version on the same data: /v1/meta answers in full, never 304.
         meta = fresh.get("/v1/meta", headers={"If-None-Match": old_etag})
         assert meta.status_code == 200 and meta.json()["git_commit"] == "a-newer-commit"
-        # A catalogue route copied in by add_routes shares the one read bucket with /v1/meta.
-        assert [fresh.get("/v1/catalogue").status_code for _ in range(3)] == [200, 200, 429]
+        # The old version's ETag on a cached read route: answered in full, never 304 (/v1/meta is
+        # never cached, so only a route like this proves the version is part of the ETag).
+        stale = fresh.get("/v1/catalogue", headers={"If-None-Match": old_etag})
+        assert stale.status_code == 200 and stale.headers["etag"] != old_etag
+        # A catalogue route copied in by add_routes shares the one read bucket with /v1/meta
+        # (3 reads a minute: meta, the stale read and one more are served, the next is refused).
+        junk = fresh.get("/v1/catalogue", headers={"If-None-Match": '"old"'})
+        assert [junk.status_code, fresh.get("/v1/catalogue").status_code] == [200, 429]
         assert fresh.get("/healthz").status_code == 200
         body = {"features": [KEY], "cv_folds": 0}
         assert fresh.post("/v1/compute/logit", json=body).status_code == 200

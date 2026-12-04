@@ -104,8 +104,12 @@ def nested_run(label: pd.Series) -> RunResults:
 
 
 def labelled(url: str) -> pd.Series:
-    with sa.create_engine(url).connect() as connection:
-        rows = connection.execute(sa.text("SELECT pid, gender FROM participants")).all()
+    engine = sa.create_engine(url)
+    try:
+        with engine.connect() as connection:
+            rows = connection.execute(sa.text("SELECT pid, gender FROM participants")).all()
+    finally:
+        engine.dispose()
     gender = pd.Series({pid: g for pid, g in rows}).sort_index()
     return gender.map({"M": 1.0, "F": 0.0}).dropna()
 

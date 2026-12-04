@@ -27,7 +27,13 @@ class InProcessPool:
 
 @pytest.fixture
 def client(api_settings: ApiSettings, snapshot: Snapshot) -> Iterator[TestClient]:
-    limits = {"rate_limits_enabled": True, "read_limit": "1/minute", "logit_limit": "2/minute"}
+    limits = {
+        "rate_limits_enabled": True,
+        "read_limit": "1/minute",
+        "logit_limit": "2/minute",
+        "group_test_limit": "2/minute",
+        "threshold_limit": "2/minute",
+    }
     app = create_app(api_settings.model_copy(update=limits), routers=(compute.build,))
     app.state.snapshot, app.state.pool = snapshot, InProcessPool(compute_data(snapshot))
     started = TestClient(app)  # no `with`: the lifespan (snapshot load, pool) does not run
@@ -45,7 +51,23 @@ def test_logit_has_its_own_limit_and_headers(client: TestClient) -> None:
     assert "retry-after" in refused.headers and refused.headers["cache-control"] == "no-store"
 
 
-def test_compute_routes_are_outside_the_read_bucket(client: TestClient) -> None:
+def test_group_test_has_its_own_limit_outside_the_read_bucket(client: TestClient) -> None:
     body = {"feature": KEY, "resamples": 200}
-    codes = [client.post("/v1/compute/group-test", json=body).status_code for _ in range(3)]
-    assert codes == [200, 200, 200]  # 30/minute, not the 1/minute read limit
+    answers = [client.post("/v1/compute/group-test", json=body) for _ in range(3)]
+    assert [a.status_code for a in answers] == [200, 200, 429]  # 2/minute here, not 1/minute
+    assert answers[0].headers["x-ratelimit-limit"] == "2"
+    refused = answers[2]
+    assert refused.json()["error"]["code"] == "rate_limited" and "retry-after" in refused.headers
+
+
+def test_threshold_has_its_own_limit_outside_the_read_bucket(
+    client: TestClient, snapshot: Snapshot
+) -> None:
+    run_id = next(r for r, run in snapshot.runs.items() if "predictions" in run.tables)
+    body = {"run_id": run_id, "threshold": 0.5}
+    answers = [client.post("/v1/compute/threshold", json=body) for _ in range(3)]
+    assert [a.status_code for a in answers] == [200, 200, 429]
+    assert answers[0].headers["x-ratelimit-limit"] == "2"
+    refused = answers[2]
+    assert refused.json()["error"]["code"] == "rate_limited" and "retry-after" in refused.headers
+    assert refused.headers["cache-control"] == "no-store"

@@ -48,15 +48,19 @@ def test_a_role_that_cannot_be_verified_is_refused(seeded_url: str) -> None:
 def changed_copy(seeded_url: str, folder: Path, *statements: str) -> str:
     """A copy of the seeded database with some rows changed (the session copy stays intact)."""
     copy = folder / "changed.sqlite"
-    source = sa.create_engine(seeded_url).raw_connection()
-    target = sa.create_engine(f"sqlite:///{copy.as_posix()}").raw_connection()
-    source.driver_connection.backup(target.driver_connection)
-    source.close()
-    with target.driver_connection as connection:
-        connection.execute("PRAGMA foreign_keys = OFF")
-        for statement in statements:
-            connection.execute(statement)
-    target.close()
+    engines = sa.create_engine(seeded_url), sa.create_engine(f"sqlite:///{copy.as_posix()}")
+    source, target = (engine.raw_connection() for engine in engines)
+    try:
+        source.driver_connection.backup(target.driver_connection)
+        with target.driver_connection as connection:
+            connection.execute("PRAGMA foreign_keys = OFF")
+            for statement in statements:
+                connection.execute(statement)
+    finally:
+        source.close()
+        target.close()
+        for engine in engines:
+            engine.dispose()
     return f"sqlite:///{copy.as_posix()}"
 
 

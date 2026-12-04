@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from fbgc_api.openapi_doc import openapi_document, openapi_text
@@ -35,3 +36,12 @@ def test_the_cli_writes_the_document(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["api", "openapi", "--out", str(out)])
     assert result.exit_code == 0, result.output
     assert out.read_text(encoding="utf-8") == openapi_text()
+
+
+def test_the_document_ignores_the_api_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    expected = openapi_text()
+    monkeypatch.setenv("FBGC_API_COMPUTE_WORKERS", "not-a-number")
+    monkeypatch.setenv("FBGC_API_RATE_LIMITS_ENABLED", "maybe")
+    monkeypatch.setenv("FBGC_API_GIT_COMMIT", "from-the-environment")
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://x:y@db.example.org/z")
+    assert openapi_text() == expected == COMMITTED.read_text(encoding="utf-8")

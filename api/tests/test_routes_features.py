@@ -9,6 +9,7 @@ from fbgc_api.app import create_app
 from fbgc_api.compute.distribution import distribution, summary
 from fbgc_api.routes import features
 from fbgc_api.settings import ApiSettings
+from fbgc_api.snapshot.model import Snapshot
 
 KEY = "msg_contacts_female_share"
 
@@ -74,3 +75,23 @@ def test_summary_and_distribution_edge_cases() -> None:
     assert out["n_dropped"] == 1
     assert out["groups"]["F"]["values"] == [2.0]
     assert out["groups"]["F"]["summary"]["n_missing"] == 1
+
+
+def test_matrix_values_equal_the_snapshot_and_a_missing_cell_is_null(
+    client: TestClient, snapshot: Snapshot
+) -> None:
+    keys = ["msg_count", "msg_chars_mean", KEY]
+    body = client.get("/v1/features/matrix", params={"keys": ",".join(keys)}).json()
+    features = snapshot.data.features
+    missing = features["msg_chars_mean"].isna()
+    assert missing.sum() == 3
+    for pid in (body["pids"][0], body["pids"][-1], *features.index[missing]):
+        row = body["pids"].index(pid)
+        for key in keys:
+            expected = features.loc[pid, key]
+            assert body["columns"][key][row] == (None if np.isnan(expected) else expected), (
+                pid,
+                key,
+            )
+    nulls = [i for i, value in enumerate(body["columns"]["msg_chars_mean"]) if value is None]
+    assert [body["pids"][i] for i in nulls] == list(features.index[missing])
